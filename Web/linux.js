@@ -38,9 +38,23 @@
     const notice = document.createElement('div');
     notice.setAttribute('role', 'status');
     notice.id = 'vector-linux-preview';
-    notice.textContent = 'Linux local preview · Inventory is available. AI and Marketplace automation are disconnected.';
+    notice.append('Linux local preview · Inventory is available. AI and Marketplace automation are disconnected. ');
+    const browserLink = document.createElement('a');
+    browserLink.href = '/desktop/'; browserLink.textContent = 'Open Facebook browser';
+    browserLink.style.color = '#a6fff2'; browserLink.style.fontWeight = '600';
+    notice.append(browserLink);
     Object.assign(notice.style, {position:'sticky',top:'0',zIndex:'9999',padding:'9px 16px',background:'#183442',color:'#fff',font:'14px system-ui',textAlign:'center'});
     document.body.prepend(notice);
+    const localize = () => {
+      const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+      while (walker.nextNode()) {
+        const node = walker.currentNode;
+        if (['SCRIPT','STYLE'].includes(node.parentElement?.tagName)) continue;
+        node.data = node.data.replace(/on this Mac/gi, 'in this local preview').replace(/this Mac/gi, 'this computer');
+      }
+    };
+    localize();
+    new MutationObserver(localize).observe(document.body, {childList:true, subtree:true});
     const status = document.querySelector('.mp-sample');
     if (status) status.textContent = 'Local preview';
   };
