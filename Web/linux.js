@@ -29,7 +29,7 @@
   const allowed = new Set(['load', 'save', 'backup', 'export', 'runtimeStatus', 'chromeStatus']);
   const deliver = response => window.vectorReceive(response);
   async function request(message) {
-    if (!allowed.has(message.method)) throw Error('This action is unavailable in the Linux preview.');
+    if (!(window.VECTOR_PLATFORM && message.method === 'worker') && !allowed.has(message.method)) throw Error('This action is unavailable in the Linux preview.');
     if (message.method === 'save' && (conflict || !Number.isInteger(revision)))
       throw Error('The workspace changed elsewhere. Reload this page before saving.');
     const body = {id: message.id, method: message.method, args: message.args || {}};
@@ -66,16 +66,34 @@
     const pending = message.method === 'save' ? (saveChain = saveChain.catch(() => {}).then(run)) : run();
     pending.then(value => deliver({id:message.id, ok:true, value}), error => deliver({id:message.id, ok:false, error:String(error.message || error)}));
   }};
+  function openWorker() {
+    if (document.getElementById('vector-worker')) return;
+    const panel=document.createElement('section'); panel.id='vector-worker'; panel.setAttribute('role','dialog'); panel.setAttribute('aria-label','Find listings');
+    Object.assign(panel.style,{position:'fixed',inset:'8% 5%',zIndex:'10000',overflow:'auto',background:'#10212c',color:'#e7f4f6',border:'1px solid #42636d',borderRadius:'16px',padding:'24px',boxShadow:'0 20px 80px #000b',font:'14px system-ui'});
+    panel.innerHTML='<button type="button" data-close style="float:right">Close</button><h2>Find Marketplace listings</h2><p>Find and review only. No seller messages are sent. Marketplace search location is not verified; check it in the browser.</p><form><label>Search terms <input name="query" required maxlength="120"></label> <label>Delay in minutes <input name="delay" type="number" min="0" value="0"></label><p><label><input type="checkbox" name="consent" required> I authorize this find-only search.</label></p><button type="submit">Queue search</button></form><p role="alert" data-error></p><p data-status>Loading…</p><button type="button" data-pause>Pause</button> <a href="/desktop/" style="color:#9bf5e8">Open browser for sign-in or verification</a><div data-jobs></div>';
+    document.body.append(panel); let timer, busy=false, serial=0;
+    const error=panel.querySelector('[data-error]'), status=panel.querySelector('[data-status]'), jobs=panel.querySelector('[data-jobs]'), pause=panel.querySelector('[data-pause]');
+    const call=async args=>request({id:'worker-'+(++serial),method:'worker',args});
+    const show=async()=>{if(busy||!panel.isConnected)return;busy=true;try{const state=await call({action:'status'});if(!panel.isConnected)return;status.textContent=state.paused?'Paused · '+(state.reason||'Review the browser before resuming.'):'Search queue active';pause.textContent=state.paused?'Resume':'Pause';pause.dataset.action=state.paused?'resume':'pause';jobs.replaceChildren();for(const job of state.jobs||[]){const card=document.createElement('article');Object.assign(card.style,{borderTop:'1px solid #34515c',marginTop:'16px',paddingTop:'12px'});const heading=document.createElement('strong');heading.textContent=job.query+' · '+job.state;card.append(heading);if(['queued','running'].includes(job.state)){const cancel=document.createElement('button');cancel.textContent='Cancel';cancel.type='button';cancel.style.marginLeft='12px';cancel.onclick=()=>act({action:'cancel',id:job.id});card.append(cancel)}const list=document.createElement('ul');for(const item of job.items||[]){const li=document.createElement('li');li.textContent=item.title;try{const u=new URL(item.url);if(u.protocol==='https:'&&u.hostname==='www.facebook.com'&&/^\/marketplace\/item\/\d+\/?$/.test(u.pathname)&&!u.search&&!u.hash){const label=document.createElement('span');label.textContent=' · '+u.href;li.append(label)}}catch{}list.append(li)}card.append(list);jobs.append(card)}error.textContent=''}catch(e){error.textContent=e.message}finally{busy=false}};
+    const act=async args=>{try{await call(args);await show()}catch(e){error.textContent=e.message}};
+    panel.querySelector('[data-close]').onclick=()=>{clearInterval(timer);panel.remove()};
+    pause.onclick=()=>act({action:pause.dataset.action});
+    panel.querySelector('form').onsubmit=event=>{event.preventDefault();const f=new FormData(event.currentTarget);if(!f.get('consent'))return;act({action:'enqueue',query:String(f.get('query')).trim(),delayMinutes:Number(f.get('delay')),permission:'find_only'});};
+    void show();timer=setInterval(show,3000);
+  }
   window.vectorLinuxReady = () => {
     const notice = document.createElement('div');
     notice.setAttribute('role', 'status');
     notice.id = 'vector-linux-preview';
-    notice.append(window.VECTOR_PLATFORM ? 'Your workspace · AI and Marketplace automation are disconnected. ' : 'Linux local preview · Inventory is available. AI and Marketplace automation are disconnected. ');
+    notice.append(window.VECTOR_PLATFORM ? 'Your workspace · Find-only search available. ' : 'Linux local preview · Inventory is available. AI and Marketplace automation are disconnected. ');
     const browserLink = document.createElement('a');
     browserLink.href = '/desktop/'; browserLink.textContent = 'Open Facebook browser';
     browserLink.style.color = '#a6fff2'; browserLink.style.fontWeight = '600';
     notice.append(browserLink);
     if (window.VECTOR_PLATFORM) {
+      const workerButton = document.createElement('button'); workerButton.textContent = 'Find listings'; workerButton.type = 'button';
+      Object.assign(workerButton.style,{marginLeft:'16px',padding:'5px 10px',cursor:'pointer'}); notice.append(workerButton);
+      workerButton.onclick = openWorker;
       const account = document.createElement('a'); account.href = '/account/?manage'; account.textContent = 'Account';
       Object.assign(account.style, {color:'#a6fff2',fontWeight:'600',marginLeft:'18px'}); notice.append(account);
       const logout = document.createElement('button'); logout.type = 'button'; logout.textContent = 'Sign out';
