@@ -1,0 +1,78 @@
+# One isolated API + Chromium pair per UUID. The provisioner supplies all variables.
+services:
+  api:
+    image: ${VECTOR_API_IMAGE:?VECTOR_API_IMAGE is required}
+    user: "1000:1000"
+    init: true
+    restart: unless-stopped
+    read_only: true
+    security_opt:
+      - no-new-privileges:true
+    cap_drop: [ALL]
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,size=64m
+    environment:
+      HOST: 0.0.0.0
+      PORT: "3000"
+      VECTOR_DATA_DIR: /data
+      VECTOR_SOCKET: /run/vector/chrome.sock
+    volumes:
+      - workspace-data:/data
+      - bridge-socket:/run/vector
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000/healthz').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 5s
+      timeout: 3s
+      retries: 12
+      start_period: 5s
+    networks:
+      workspace-api:
+        aliases:
+          - api-${VECTOR_WORKSPACE:?VECTOR_WORKSPACE is required}
+
+  browser:
+    image: ${VECTOR_BROWSER_IMAGE:?VECTOR_BROWSER_IMAGE is required}
+    user: "1000:1000"
+    init: true
+    restart: unless-stopped
+    security_opt:
+      - no-new-privileges:true
+      - seccomp=/app/docker/browser/seccomp.json
+    cap_drop: [ALL]
+    shm_size: 1gb
+    depends_on:
+      api:
+        condition: service_healthy
+    volumes:
+      - chromium-profile:/data/chromium
+      - type: volume
+        source: bridge-socket
+        target: /run/vector
+        read_only: true
+        volume:
+          nocopy: true
+    healthcheck:
+      test: ["CMD", "python3", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:6080/vnc.html',timeout=2).close()"]
+      interval: 5s
+      timeout: 3s
+      retries: 12
+      start_period: 10s
+    networks:
+      workspace-browser:
+        aliases:
+          - browser-${VECTOR_WORKSPACE:?VECTOR_WORKSPACE is required}
+
+networks:
+  workspace-api:
+    name: ${VECTOR_PROJECT:?VECTOR_PROJECT is required}-${VECTOR_WORKSPACE:?VECTOR_WORKSPACE is required}-api
+    internal: true
+  workspace-browser:
+    name: ${VECTOR_PROJECT:?VECTOR_PROJECT is required}-${VECTOR_WORKSPACE:?VECTOR_WORKSPACE is required}-browser
+
+volumes:
+  workspace-data:
+    name: ${VECTOR_PROJECT:?VECTOR_PROJECT is required}-${VECTOR_WORKSPACE:?VECTOR_WORKSPACE is required}-data
+  chromium-profile:
+    name: ${VECTOR_PROJECT:?VECTOR_PROJECT is required}-${VECTOR_WORKSPACE:?VECTOR_WORKSPACE is required}-chromium
+  bridge-socket:
+    name: ${VECTOR_PROJECT:?VECTOR_PROJECT is required}-${VECTOR_WORKSPACE:?VECTOR_WORKSPACE is required}-bridge
