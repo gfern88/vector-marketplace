@@ -1,0 +1,73 @@
+# Single-host control plane. Only the gateway publishes a loopback port.
+name: ${VECTOR_PROJECT:-vector}
+services:
+  postgres:
+    image: postgres:17-alpine@sha256:84962f84a57fd2e6333de040999ad81cb6497e10bbf428579955fec06c5db325
+    user: postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: vector
+      POSTGRES_DB: vector
+      POSTGRES_PASSWORD: ${VECTOR_DB_PASSWORD:?Run scripts/platform.sh}
+    volumes:
+      - postgres:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "vector"]
+      interval: 3s
+      retries: 20
+    networks: [database]
+  provisioner:
+    image: ${VECTOR_PROJECT:-vector}-provisioner:local
+    restart: unless-stopped
+    group_add: ["${DOCKER_SOCKET_GID:?Run scripts/platform.sh}"]
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    read_only: true
+    network_mode: none
+    tmpfs: ["/tmp:rw,nosuid,size=32m"]
+    environment:
+      VECTOR_PROJECT: ${VECTOR_PROJECT:-vector}
+      VECTOR_GATEWAY: ${VECTOR_PROJECT:-vector}-gateway
+      VECTOR_API_IMAGE: ${VECTOR_PROJECT:-vector}-api:local
+      VECTOR_BROWSER_IMAGE: ${VECTOR_PROJECT:-vector}-browser:local
+    volumes:
+      - ${VECTOR_DOCKER_SOCKET:-/var/run/docker.sock}:/var/run/docker.sock
+      - control:/run/control
+    healthcheck:
+      test: ["CMD-SHELL", "test -S /run/control/provision.sock"]
+      interval: 2s
+      retries: 20
+  gateway:
+    image: ${VECTOR_PROJECT:-vector}-gateway:local
+    container_name: ${VECTOR_PROJECT:-vector}-gateway
+    restart: unless-stopped
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    read_only: true
+    ports: ["127.0.0.1:3100:3100"]
+    depends_on:
+      postgres: {condition: service_healthy}
+      provisioner: {condition: service_healthy}
+    environment:
+      DATABASE_URL: postgresql://vector:${VECTOR_DB_PASSWORD}@postgres:5432/vector
+      PUBLIC_ORIGIN: ${PUBLIC_ORIGIN:-http://127.0.0.1:3100}
+    volumes:
+      - type: volume
+        source: control
+        target: /run/control
+        read_only: true
+        volume: {nocopy: true}
+    networks:
+      edge: {gw_priority: 1}
+      database: {}
+    healthcheck:
+      test: ["CMD", "node", "-e", "const u=new URL(process.env.PUBLIC_ORIGIN);require('http').get({host:'127.0.0.1',port:3100,path:'/healthz',headers:{host:u.host}},r=>process.exit(r.statusCode===200?0:1))"]
+      interval: 3s
+      retries: 15
+networks:
+  edge: {}
+  database:
+    internal: true
+volumes:
+  postgres:
+  control:

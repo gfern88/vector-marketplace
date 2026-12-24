@@ -133,17 +133,25 @@ class WorkspaceProvisioner:
                 "docker", "ps", "--all",
                 "--filter", f"label=com.docker.compose.project={project}",
                 "--filter", f"label=com.docker.compose.service={service}",
-                "--format", "{{.State}}",
+                "--format", "{{.State}} {{.Status}}",
             ], self.base_env, 20)
-            states.append([line.strip().lower() for line in result.stdout.splitlines() if line.strip()])
+            services = []
+            for line in result.stdout.splitlines():
+                state, _, detail = line.strip().lower().partition(" ")
+                if state == "running" and "(healthy)" not in detail:
+                    state = "starting" if "starting" in detail else "unhealthy"
+                if state:
+                    services.append(state)
+            states.append(services)
         if not states[0] and not states[1]:
             return "absent"
         if states[0] == ["running"] and states[1] == ["running"]:
-            return "running"
+            attached = self._gateway_networks()
+            return "running" if all(net in attached for net in self.network_names(workspace)) else "failed"
         all_states = states[0] + states[1]
-        if len(states[0]) == 1 and len(states[1]) == 1 and all(s in {"exited", "dead", "paused"} for s in all_states):
+        if len(states[0]) == 1 and len(states[1]) == 1 and all(s in {"exited", "dead"} for s in all_states):
             return "stopped"
-        if any(s in {"created", "restarting", "removing"} for s in all_states):
+        if any(s in {"created", "restarting", "removing", "starting"} for s in all_states):
             return "starting"
         return "failed"
 

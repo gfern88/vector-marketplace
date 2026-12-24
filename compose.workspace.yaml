@@ -3,7 +3,6 @@ services:
   api:
     image: ${VECTOR_API_IMAGE:?VECTOR_API_IMAGE is required}
     user: "1000:1000"
-    init: true
     restart: unless-stopped
     read_only: true
     security_opt:
@@ -33,13 +32,17 @@ services:
   browser:
     image: ${VECTOR_BROWSER_IMAGE:?VECTOR_BROWSER_IMAGE is required}
     user: "1000:1000"
-    init: true
     restart: unless-stopped
     security_opt:
       - no-new-privileges:true
       - seccomp=/app/docker/browser/seccomp.json
     cap_drop: [ALL]
+    # Permit the seccomp profile's chroot rule for Chromium's user namespace.
+    # The unprivileged browser has no effective capabilities.
+    cap_add: [SYS_CHROOT]
     shm_size: 1gb
+    tmpfs: ["/tmp:rw,nosuid,size=512m"]
+    hostname: browser-${VECTOR_WORKSPACE:?VECTOR_WORKSPACE is required}
     depends_on:
       api:
         condition: service_healthy
@@ -52,7 +55,11 @@ services:
         volume:
           nocopy: true
     healthcheck:
-      test: ["CMD", "python3", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:6080/vnc.html',timeout=2).close()"]
+      test:
+        - CMD-SHELL
+        - >-
+          xwininfo -root -tree | grep -qi chromium &&
+          python3 -c "import urllib.request; urllib.request.urlopen('http://127.0.0.1:6080/vnc.html',timeout=2).close()"
       interval: 5s
       timeout: 3s
       retries: 12

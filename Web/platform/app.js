@@ -1,95 +1,399 @@
 (() => {
   'use strict';
-  const app = document.getElementById('app'), session = document.getElementById('session');
-  const escape = value => String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const app = document.getElementById('app'),
+    session = document.getElementById('session');
+  const escape = (value) =>
+    String(value ?? '').replace(
+      /[&<>"']/g,
+      (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c],
+    );
   const logoutKey = 'vector-platform-logout';
-  function announceLogout() { try { localStorage.setItem(logoutKey, String(Date.now()) + Math.random()); } catch {} }
-  window.addEventListener('storage', event => { if (event.key === logoutKey && event.newValue) { app.replaceChildren(); location.replace('/account/'); } });
-  let user = null, poll = null, invitation = new URLSearchParams(location.hash.slice(1)).get('invite');
+  function announceLogout() {
+    try {
+      localStorage.setItem(logoutKey, String(Date.now()) + Math.random());
+    } catch {}
+  }
+  window.addEventListener('storage', (event) => {
+    if (event.key === logoutKey && event.newValue) {
+      app.replaceChildren();
+      location.replace('/account/');
+    }
+  });
+  let user = null,
+    poll = null,
+    invitation = new URLSearchParams(location.hash.slice(1)).get('invite');
   async function api(path, options = {}) {
-    const headers = {...options.headers};
+    const headers = { ...options.headers };
     if (options.body != null) headers['Content-Type'] = 'application/json';
-    const response = await fetch('/api/v1' + path, {credentials:'same-origin', ...options, headers});
-    let body; try { body = await response.json(); } catch { body = {}; }
-    if (!response.ok) { const error = new Error(body.error || 'The request could not be completed.'); error.status = response.status; throw error; }
+    const response = await fetch('/api/v1' + path, { credentials: 'same-origin', ...options, headers });
+    let body;
+    try {
+      body = await response.json();
+    } catch {
+      body = {};
+    }
+    if (!response.ok) {
+      const error = new Error(body.error || 'The request could not be completed.');
+      error.status = response.status;
+      throw error;
+    }
     return body;
   }
-  const post = (path, body = {}) => api(path,{method:'POST',body:JSON.stringify(body)});
-  function setError(error) { const el = document.getElementById('error'); if (el) el.textContent = error?.message || String(error); }
+  const post = (path, body = {}) => api(path, { method: 'POST', body: JSON.stringify(body) });
+  function setError(error) {
+    const el = document.getElementById('error');
+    if (el) el.textContent = error?.message || String(error);
+  }
   function showSession() {
-    session.innerHTML = user ? '<div class="session"><span>'+escape(user.email)+'</span><button id="logout" class="quiet">Sign out</button></div>' : '';
-    if (user) document.getElementById('logout').onclick = async () => {
-      try { await post('/auth/logout'); user=null; clearInterval(poll); announceLogout(); location.replace('/account/'); } catch (error) { setError(error); }
-    };
+    session.innerHTML = user
+      ? '<div class="session"><span>' +
+        escape(user.email) +
+        '</span><button id="logout" class="quiet">Sign out</button></div>'
+      : '';
+    if (user)
+      document.getElementById('logout').onclick = async () => {
+        try {
+          await post('/auth/logout');
+          user = null;
+          clearInterval(poll);
+          announceLogout();
+          location.replace('/account/');
+        } catch (error) {
+          setError(error);
+        }
+      };
   }
   function auth() {
-    clearInterval(poll); showSession();
+    clearInterval(poll);
+    showSession();
     const accepting = !!invitation;
-    app.innerHTML = '<section class="auth"><span class="eyebrow">'+(accepting?'You’re invited':'Welcome back')+'</span><h1>'+(accepting?'Create your account':'Sign in to your workspace')+'</h1><p>'+(accepting?'Choose a password with at least 12 characters to accept your invitation and open your workspace.':'Access your inventory and your dedicated Marketplace browser.')+'</p><form class="panel" id="auth-form">'+(accepting?'':'<label class="field">Email<input name="email" type="email" autocomplete="username" required></label>')+'<label class="field">Password<input name="password" type="password" autocomplete="'+(accepting?'new-password':'current-password')+'" '+(accepting?'minlength="12" ':'')+'required></label><p class="error" id="error" role="alert"></p><button class="primary" type="submit">'+(accepting?'Accept invitation':'Sign in')+'</button></form></section>';
-    document.getElementById('auth-form').onsubmit = async event => {
-      event.preventDefault(); const form=event.currentTarget, button=form.querySelector('button'), fields=new FormData(form); button.disabled=true; setError('');
+    app.innerHTML =
+      '<section class="auth"><span class="eyebrow">' +
+      (accepting ? 'You’re invited' : 'Welcome back') +
+      '</span><h1>' +
+      (accepting ? 'Create your account' : 'Sign in to your workspace') +
+      '</h1><p>' +
+      (accepting
+        ? 'Choose a password with at least 12 characters to accept your invitation and open your workspace.'
+        : 'Access your inventory and your dedicated Marketplace browser.') +
+      '</p><form class="panel" id="auth-form">' +
+      (accepting
+        ? ''
+        : '<label class="field">Email<input name="email" type="email" autocomplete="username" required></label>') +
+      '<label class="field">Password<input name="password" type="password" autocomplete="' +
+      (accepting ? 'new-password' : 'current-password') +
+      '" ' +
+      (accepting ? 'minlength="12" ' : '') +
+      'required></label><p class="error" id="error" role="alert"></p><button class="primary" type="submit">' +
+      (accepting ? 'Accept invitation' : 'Sign in') +
+      '</button></form></section>';
+    document.getElementById('auth-form').onsubmit = async (event) => {
+      event.preventDefault();
+      const form = event.currentTarget,
+        button = form.querySelector('button'),
+        fields = new FormData(form);
+      button.disabled = true;
+      setError('');
       try {
-        const result = accepting ? await post('/auth/accept',{token:invitation,password:fields.get('password')}) : await post('/auth/login',{email:fields.get('email'),password:fields.get('password')});
-        user=result.user; if (accepting) { invitation=null; history.replaceState(null,'',location.pathname); } showSession(); await route();
-      } catch (error) { setError(error); } finally { button.disabled=false; }
+        const result = accepting
+          ? await post('/auth/accept', { token: invitation, password: fields.get('password') })
+          : await post('/auth/login', { email: fields.get('email'), password: fields.get('password') });
+        announceLogout();
+        user = result.user;
+        if (accepting) {
+          invitation = null;
+          history.replaceState(null, '', location.pathname);
+        }
+        showSession();
+        await route();
+      } catch (error) {
+        setError(error);
+      } finally {
+        button.disabled = false;
+      }
     };
   }
-  async function route() { showSession(); if (user.role === 'admin') await admin(); else await workspace(); }
+  async function route() {
+    showSession();
+    if (user.role === 'admin') await admin();
+    else await workspace();
+  }
   async function workspace() {
     clearInterval(poll);
-    app.innerHTML='<section class="workspace"><span class="eyebrow">Your workspace</span><h1>Getting things ready</h1><p class="sub">Your inventory and dedicated browser are kept in your workspace.</p><div class="panel"><div class="orb" aria-hidden="true"></div><div><h2 id="workspace-title">Checking status…</h2><p class="sub" id="workspace-detail">This may take a moment.</p><p class="error" id="error" role="alert"></p><button id="retry" hidden>Retry workspace</button></div></div></section>';
-    const retry=document.getElementById('retry');
-    retry.onclick=async()=>{retry.disabled=true;setError('');try{await post('/workspace/retry');await refresh()}catch(error){setError(error)}finally{retry.disabled=false}};
-    let busy=false, finished=false;
-    async function refresh() {
-      if(busy)return;busy=true;
+    app.innerHTML =
+      '<section class="workspace"><span class="eyebrow">Your workspace</span><h1>Getting things ready</h1><p class="sub">Your inventory and dedicated browser are kept in your workspace.</p><div class="panel"><div class="orb" aria-hidden="true"></div><div><h2 id="workspace-title">Checking status…</h2><p class="sub" id="workspace-detail">This may take a moment.</p><p class="error" id="error" role="alert"></p><button id="retry" hidden>Retry workspace</button></div></div></section>';
+    const retry = document.getElementById('retry');
+    retry.onclick = async () => {
+      retry.disabled = true;
+      setError('');
       try {
-        const {state}=await api('/workspace');
-        if (state==='running') { finished=true; clearInterval(poll); location.replace('/'); return; }
-        const messages={starting:['Starting your workspace','Your dedicated workspace is starting. This page will update automatically.'],stopped:['Workspace stopped','Your workspace was stopped by an administrator. Contact your administrator to start it.'],failed:['Workspace needs attention','The workspace could not start. Retry when you’re ready.'],absent:['Workspace not ready','Your workspace has not been provisioned yet. Contact your administrator.']};
-        const [title,detail]=messages[state] || ['Checking workspace','Waiting for a workspace status.'];
-        document.getElementById('workspace-title').textContent=title;document.getElementById('workspace-detail').textContent=detail;retry.hidden=state!=='failed';setError('');
-      } catch(error) { if(error.status===401){finished=true;user=null;auth();return} setError(error); } finally { busy=false; }
+        await post('/workspace/retry');
+        await refresh();
+      } catch (error) {
+        setError(error);
+      } finally {
+        retry.disabled = false;
+      }
+    };
+    let busy = false,
+      finished = false;
+    async function refresh() {
+      if (busy) return;
+      busy = true;
+      try {
+        const { state } = await api('/workspace');
+        if (state === 'running') {
+          finished = true;
+          clearInterval(poll);
+          if (!new URLSearchParams(location.search).has('manage')) {
+            location.replace('/');
+            return;
+          }
+          app.querySelector('h1').textContent = 'Account';
+          document.getElementById('workspace-title').textContent = 'Workspace running';
+          document.getElementById('workspace-detail').innerHTML =
+            '<a href="/" style="color:inherit">Return to inventory</a>';
+          retry.hidden = true;
+          return;
+        }
+        const messages = {
+          starting: [
+            'Starting your workspace',
+            'Your dedicated workspace is starting. This page will update automatically.',
+          ],
+          stopped: [
+            'Workspace stopped',
+            'Your workspace was stopped by an administrator. Contact your administrator to start it.',
+          ],
+          failed: ['Workspace needs attention', 'The workspace could not start. Retry when you’re ready.'],
+          absent: [
+            'Workspace not ready',
+            'Your workspace has not been provisioned yet. Contact your administrator.',
+          ],
+        };
+        const [title, detail] = messages[state] || ['Checking workspace', 'Waiting for a workspace status.'];
+        document.getElementById('workspace-title').textContent = title;
+        document.getElementById('workspace-detail').textContent = detail;
+        retry.hidden = state !== 'failed';
+        setError('');
+      } catch (error) {
+        if (error.status === 401) {
+          finished = true;
+          user = null;
+          auth();
+          return;
+        }
+        setError(error);
+      } finally {
+        busy = false;
+      }
     }
-    await refresh(); if (!finished) poll=setInterval(refresh,3000);
+    await refresh();
+    if (!finished) poll = setInterval(refresh, 3000);
   }
   async function admin() {
     clearInterval(poll);
-    app.innerHTML='<section><div class="intro"><div><span class="eyebrow">Administration</span><h1>Manage workspaces</h1><p>Invite people and monitor their workspace status.</p></div></div><p class="error" id="error" role="alert"></p><div class="grid"><section class="panel"><h2>People & workspaces</h2><p class="sub">Account access and workspace lifecycle.</p><div class="list" id="users">Loading…</div></section><div><section class="panel"><h2>Invite someone</h2><p class="sub">Create a private link for one person. Share it with them directly.</p><form id="invite-form"><label class="field">Email<input name="email" type="email" autocomplete="email" required></label><button class="primary" type="submit">Create invitation</button></form><div id="invite-result"></div></section><section class="panel" style="margin-top:18px"><h2>Invitations</h2><p class="sub">Review or revoke pending invitations.</p><div class="list" id="invitations">Loading…</div></section></div></div></section>';
-    const form=document.getElementById('invite-form');
+    app.innerHTML =
+      '<section><div class="intro"><div><span class="eyebrow">Administration</span><h1>Manage workspaces</h1><p>Invite people and monitor their workspace status.</p></div></div><p class="error" id="error" role="alert"></p><div class="grid"><section class="panel"><h2>People & workspaces</h2><p class="sub">Account access and workspace lifecycle.</p><div class="list" id="users">Loading…</div></section><div><section class="panel"><h2>Invite someone</h2><p class="sub">Create a private link for one person. Share it with them directly.</p><form id="invite-form"><label class="field">Email<input name="email" type="email" autocomplete="email" required></label><button class="primary" type="submit">Create invitation</button></form><div id="invite-result"></div></section><section class="panel" style="margin-top:18px"><h2>Invitations</h2><p class="sub">Review or revoke pending invitations.</p><div class="list" id="invitations">Loading…</div></section></div></div></section>';
+    const form = document.getElementById('invite-form');
     let displayedInvitation = null;
-    const clearInvite = id => { if (displayedInvitation?.id === id) { displayedInvitation = null; document.getElementById('invite-result').replaceChildren(); } };
-    const validInvite = i => !i.acceptedAt && !i.revokedAt && Number.isFinite(Date.parse(i.expiresAt)) && Date.parse(i.expiresAt) > Date.now();
-    const actionsFor = person => {
-      if (person.status === 'archived') return [];
-      if (person.status === 'suspended') return ['resume','archive'];
-      if (person.status !== 'active') return [];
-      const workspace = person.state === 'failed' ? ['retry','stop'] : person.state === 'stopped' || person.state === 'absent' ? ['start'] : person.state === 'running' || person.state === 'starting' ? ['stop'] : [];
-      return [...workspace,'suspend','archive'];
+    const clearInvite = (id) => {
+      if (displayedInvitation?.id === id) {
+        displayedInvitation = null;
+        document.getElementById('invite-result').replaceChildren();
+      }
     };
-    form.onsubmit=async event=>{event.preventDefault();const button=form.querySelector('button');button.disabled=true;setError('');try{const result=await post('/admin/invitations',{email:new FormData(form).get('email')});const link=location.origin+'/account/#invite='+encodeURIComponent(result.token);displayedInvitation={id:result.id,expiresAt:result.expiresAt};const expiry=Date.parse(result.expiresAt);if(Number.isFinite(expiry)){const id=result.id;setTimeout(()=>clearInvite(id),Math.max(0,Math.min(2147483647,expiry-Date.now())))}const output=document.getElementById('invite-result');output.innerHTML='<div class="invite-result"><strong>Invitation link</strong><p class="sub">Copy this link now and share it privately.</p><input readonly aria-label="Invitation link"><button id="copy-invite" type="button">Copy link</button><p class="success" id="copy-status" role="status"></p></div>';output.querySelector('input').value=link;document.getElementById('copy-invite').onclick=async()=>{try{await navigator.clipboard.writeText(link);document.getElementById('copy-status').textContent='Link copied.'}catch{output.querySelector('input').select();document.getElementById('copy-status').textContent='Select and copy the link above.'}};form.reset();await refresh()}catch(error){setError(error)}finally{button.disabled=false}};
-    let refreshing = false;
-    async function refresh(){
-      if (refreshing) return; refreshing = true;
+    const validInvite = (i) =>
+      !i.acceptedAt &&
+      !i.revokedAt &&
+      Number.isFinite(Date.parse(i.expiresAt)) &&
+      Date.parse(i.expiresAt) > Date.now();
+    const actionsFor = (person) => {
+      if (person.status === 'archived') return [];
+      if (person.status === 'suspended') return ['resume', 'archive'];
+      if (person.status !== 'active') return [];
+      const workspace =
+        person.state === 'failed'
+          ? ['retry', 'stop']
+          : person.state === 'stopped' || person.state === 'absent'
+            ? ['start']
+            : person.state === 'running' || person.state === 'starting'
+              ? ['stop']
+              : [];
+      return [...workspace, 'suspend', 'archive'];
+    };
+    form.onsubmit = async (event) => {
+      event.preventDefault();
+      const button = form.querySelector('button');
+      button.disabled = true;
+      setError('');
       try {
-        const [people,invites]=await Promise.all([api('/admin/users'),api('/admin/invitations')]);
-        const users=document.getElementById('users'), list=document.getElementById('invitations');
-        users.innerHTML=people.users.length?people.users.map((p,index)=>'<div class="row"><div><strong>'+escape(p.email)+'</strong><div class="meta">Account: '+escape(p.status)+' · Workspace: <span class="pill">'+escape(p.state)+'</span></div></div><div class="actions">'+actionsFor(p).map(action=>'<button type="button" '+(action==='archive'?'class="danger" ':'')+'data-user="'+index+'" data-action="'+action+'">'+action[0].toUpperCase()+action.slice(1)+'</button>').join('')+'</div></div>').join(''):'<p class="sub">No users yet.</p>';
-        users.querySelectorAll('[data-user]').forEach(button=>button.onclick=async()=>{const person=people.users[Number(button.dataset.user)],action=button.dataset.action;if(action==='archive'&&!confirm('Archive '+person.email+'?'))return;button.disabled=true;setError('');try{await post('/admin/users/'+encodeURIComponent(person.id)+'/'+action);await refresh()}catch(error){setError(error)}finally{button.disabled=false}});
-        if(displayedInvitation){const current=invites.invitations.find(i=>i.id===displayedInvitation.id);if((current&&!validInvite(current))||!validInvite(displayedInvitation))clearInvite(displayedInvitation.id);}
-        list.innerHTML=invites.invitations.length?invites.invitations.map((i,index)=>'<div class="row"><div><strong>'+escape(i.email)+'</strong><div class="meta">'+(i.acceptedAt?'Accepted':i.revokedAt?'Revoked':!validInvite(i)?'Expired':'Expires '+escape(new Date(i.expiresAt).toLocaleString()))+'</div></div>'+(validInvite(i)?'<button type="button" data-revoke="'+index+'">Revoke</button>':'')+'</div>').join(''):'<p class="sub">No invitations yet.</p>';
-        list.querySelectorAll('[data-revoke]').forEach(button=>button.onclick=async()=>{button.disabled=true;setError('');try{await api('/admin/invitations/'+encodeURIComponent(invites.invitations[Number(button.dataset.revoke)].id),{method:'DELETE'});await refresh()}catch(error){setError(error)}finally{button.disabled=false}});
-      } catch(error){ if(error.status===401){user=null;auth();return}setError(error); } finally { refreshing = false; }
+        const result = await post('/admin/invitations', { email: new FormData(form).get('email') });
+        const link = location.origin + '/account/#invite=' + encodeURIComponent(result.token);
+        displayedInvitation = { id: result.id, expiresAt: result.expiresAt };
+        const expiry = Date.parse(result.expiresAt);
+        if (Number.isFinite(expiry)) {
+          const id = result.id;
+          setTimeout(() => clearInvite(id), Math.max(0, Math.min(2147483647, expiry - Date.now())));
+        }
+        const output = document.getElementById('invite-result');
+        output.innerHTML =
+          '<div class="invite-result"><strong>Invitation link</strong><p class="sub">Copy this link now and share it privately.</p><input readonly aria-label="Invitation link"><button id="copy-invite" type="button">Copy link</button><p class="success" id="copy-status" role="status"></p></div>';
+        output.querySelector('input').value = link;
+        document.getElementById('copy-invite').onclick = async () => {
+          try {
+            await navigator.clipboard.writeText(link);
+            document.getElementById('copy-status').textContent = 'Link copied.';
+          } catch {
+            output.querySelector('input').select();
+            document.getElementById('copy-status').textContent = 'Select and copy the link above.';
+          }
+        };
+        form.reset();
+        await refresh();
+      } catch (error) {
+        setError(error);
+      } finally {
+        button.disabled = false;
+      }
+    };
+    let refreshing = false;
+    async function refresh() {
+      if (refreshing) return;
+      refreshing = true;
+      try {
+        const [people, invites] = await Promise.all([api('/admin/users'), api('/admin/invitations')]);
+        const users = document.getElementById('users'),
+          list = document.getElementById('invitations');
+        users.innerHTML = people.users.length
+          ? people.users
+              .map(
+                (p, index) =>
+                  '<div class="row"><div><strong>' +
+                  escape(p.email) +
+                  '</strong><div class="meta">Account: ' +
+                  escape(p.status) +
+                  ' · Workspace: <span class="pill">' +
+                  escape(p.state) +
+                  '</span></div></div><div class="actions">' +
+                  actionsFor(p)
+                    .map(
+                      (action) =>
+                        '<button type="button" ' +
+                        (action === 'archive' ? 'class="danger" ' : '') +
+                        'data-user="' +
+                        index +
+                        '" data-action="' +
+                        action +
+                        '">' +
+                        action[0].toUpperCase() +
+                        action.slice(1) +
+                        '</button>',
+                    )
+                    .join('') +
+                  '</div></div>',
+              )
+              .join('')
+          : '<p class="sub">No users yet.</p>';
+        users.querySelectorAll('[data-user]').forEach(
+          (button) =>
+            (button.onclick = async () => {
+              const person = people.users[Number(button.dataset.user)],
+                action = button.dataset.action;
+              if (action === 'archive' && !confirm('Archive ' + person.email + '?')) return;
+              button.disabled = true;
+              setError('');
+              try {
+                await post('/admin/users/' + encodeURIComponent(person.id) + '/' + action);
+                await refresh();
+              } catch (error) {
+                setError(error);
+              } finally {
+                button.disabled = false;
+              }
+            }),
+        );
+        if (displayedInvitation) {
+          const current = invites.invitations.find((i) => i.id === displayedInvitation.id);
+          if ((current && !validInvite(current)) || !validInvite(displayedInvitation))
+            clearInvite(displayedInvitation.id);
+        }
+        list.innerHTML = invites.invitations.length
+          ? invites.invitations
+              .map(
+                (i, index) =>
+                  '<div class="row"><div><strong>' +
+                  escape(i.email) +
+                  '</strong><div class="meta">' +
+                  (i.acceptedAt
+                    ? 'Accepted'
+                    : i.revokedAt
+                      ? 'Revoked'
+                      : !validInvite(i)
+                        ? 'Expired'
+                        : 'Expires ' + escape(new Date(i.expiresAt).toLocaleString())) +
+                  '</div></div>' +
+                  (validInvite(i)
+                    ? '<button type="button" data-revoke="' + index + '">Revoke</button>'
+                    : '') +
+                  '</div>',
+              )
+              .join('')
+          : '<p class="sub">No invitations yet.</p>';
+        list.querySelectorAll('[data-revoke]').forEach(
+          (button) =>
+            (button.onclick = async () => {
+              button.disabled = true;
+              setError('');
+              try {
+                await api(
+                  '/admin/invitations/' +
+                    encodeURIComponent(invites.invitations[Number(button.dataset.revoke)].id),
+                  { method: 'DELETE' },
+                );
+                await refresh();
+              } catch (error) {
+                setError(error);
+              } finally {
+                button.disabled = false;
+              }
+            }),
+        );
+      } catch (error) {
+        if (error.status === 401) {
+          user = null;
+          auth();
+          return;
+        }
+        setError(error);
+      } finally {
+        refreshing = false;
+      }
     }
     await refresh();
-    if (user?.role === 'admin') poll=setInterval(() => {
-      const active=document.activeElement;
-      if (displayedInvitation || !active || (!active.closest('#users') && !active.closest('#invitations'))) void refresh();
-    },5000);
+    if (user?.role === 'admin')
+      poll = setInterval(() => {
+        const active = document.activeElement;
+        if (displayedInvitation || !active || (!active.closest('#users') && !active.closest('#invitations')))
+          void refresh();
+      }, 5000);
   }
-  async function init(){
-    if(invitation){auth();return}
-    try{({user}=await api('/auth/me'));await route()}catch(error){if(error.status===401)auth();else{app.innerHTML='<section class="auth"><h1>Unable to connect</h1><p class="error" id="error" role="alert"></p><button onclick="location.reload()">Try again</button></section>';setError(error)}}
+  async function init() {
+    if (invitation) {
+      auth();
+      return;
+    }
+    try {
+      ({ user } = await api('/auth/me'));
+      await route();
+    } catch (error) {
+      if (error.status === 401) auth();
+      else {
+        app.innerHTML =
+          '<section class="auth"><h1>Unable to connect</h1><p class="error" id="error" role="alert"></p><button onclick="location.reload()">Try again</button></section>';
+        setError(error);
+      }
+    }
   }
   init();
 })();

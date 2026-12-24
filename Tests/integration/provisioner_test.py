@@ -59,6 +59,10 @@ class FakeDocker:
             project = next(x.rsplit("=", 1)[1] for x in argv if x.startswith("label=com.docker.compose.project="))
             service = next(x.rsplit("=", 1)[1] for x in argv if x.startswith("label=com.docker.compose.service="))
             value = self.states.get(project, {}).get(service, "")
+            if value == "running":
+                value = "running Up 10 seconds (healthy)"
+            elif value == "exited":
+                value = "exited Exited (1) 1 second ago"
             return subprocess.CompletedProcess(argv, 0, value, "")
         raise AssertionError(f"unexpected Docker command: {argv}")
 
@@ -108,6 +112,18 @@ class ProvisionerTests(unittest.TestCase):
         self.assertNotIn("-v", down)
         self.assertEqual(self.docker.networks, {})
         self.assertEqual(self.app.perform(WORKSPACE, "status"), "absent")
+
+    def test_status_requires_healthy_services_and_both_gateway_routes(self):
+        self.app.perform(WORKSPACE, "start")
+        self.assertEqual(self.app.status(WORKSPACE), "running")
+        services = self.docker.states[self.app.project(WORKSPACE)]
+        services["browser"] = "running Up 3 seconds (health: starting)"
+        self.assertEqual(self.app.status(WORKSPACE), "starting")
+        services["browser"] = "running Up 1 minute (unhealthy)"
+        self.assertEqual(self.app.status(WORKSPACE), "failed")
+        services["browser"] = "running"
+        self.docker.networks.pop(self.app.network_names(WORKSPACE)[1])
+        self.assertEqual(self.app.status(WORKSPACE), "failed")
 
     def test_status_maps_partial_and_transitional_states(self):
         project = self.app.project(WORKSPACE)

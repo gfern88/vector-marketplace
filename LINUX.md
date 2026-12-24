@@ -1,6 +1,6 @@
 # Marketplace AI for Linux
 
-This branch contains a local development preview for one workspace. You can open the dashboard, add inventory, reload saved data and view Chromium through noVNC. The preview includes a read-only companion status bridge. AI requests, listing publication, automated searches and messages are disabled.
+For invitations, account authentication and per-user containers, see the [multi-user deployment](PLATFORM.md). This page covers the local preview for one workspace. You can open the dashboard, add inventory, reload saved data and view Chromium through noVNC. The preview includes a read-only companion status bridge. AI requests, listing publication, automated searches and messages are disabled.
 
 Use synthetic data only. The inherited dashboard still has Canadian settings and controls for features that aren't connected. Keep real accounts and Mac backups out of this preview. The local gateway password protects one instance. It does not provide multi-user isolation.
 
@@ -53,8 +53,9 @@ This uses a disposable Compose project, generated test credentials and a synthet
 | Linux web generation, Fastify bridge, SQLite, revision checks, local backups and export | Integrated in the preview |
 | Chromium, noVNC, private Unix socket and status handshake | Integrated and tested with synthetic data |
 | Legacy backup preparation, durable job attempts and AUD transport calculations | Standalone code with tests, pending integration |
-| Invites, PostgreSQL, independent workspaces and unattended worker | Planned |
+| Invites, PostgreSQL and independent workspaces | Integrated in the separate [multi-user deployment](PLATFORM.md) |
+| Unattended worker | Planned |
 | AI providers, live Marketplace workflows, Australian location data, scheduling and calendar providers | Planned |
 | Live courier integrations | Deferred |
 
-The [implementation brief](LINUX-DOCKER-PLAN.md) describes the target release. Preserve the Mac build and its existing tests while introducing server ownership of jobs. The next milestone is two independently provisioned workspaces with no cross-workspace data, browser or socket access.
+The [implementation brief](LINUX-DOCKER-PLAN.md) describes the target release. Preserve the Mac build and its existing tests while introducing server ownership of jobs. The next milestone is unattended workspace processing with server-enforced permissions.

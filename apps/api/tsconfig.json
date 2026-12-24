@@ -9,5 +9,5 @@
     "erasableSyntaxOnly": true,
     "types": ["node"]
   },
-  "include": ["./*.ts", "../../packages/**/*.ts"]
+  "include": ["./*.ts", "../platform/*.ts", "../../packages/**/*.ts"]
 }
