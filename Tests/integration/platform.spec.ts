@@ -57,3 +57,43 @@ test('dashboard bridge carries workspace identity on every request', async ({ pa
   }));
   expect(header).toBe('synthetic-workspace');
 });
+
+test('administrator-stopped workspaces cannot be retried by a member', async ({ page }) => {
+  await page.route('**/api/v1/auth/me', route => route.fulfill({json:{user:{id:'u',email:'member@example.invalid',role:'user',status:'active'}}}));
+  await page.route('**/api/v1/workspace', route => route.fulfill({json:{state:'stopped'}}));
+  await page.goto(new URL('/account/',url!).href);
+  await expect(page.getByRole('heading',{name:'Workspace stopped'})).toBeVisible();
+  await expect(page.getByText('Contact your administrator to start it.',{exact:false})).toBeVisible();
+  await expect(page.getByRole('button',{name:'Retry workspace'})).toBeHidden();
+});
+
+test('admin status updates preserve invitation entry', async ({ page }) => {
+  let state = 'starting';
+  await page.route('**/api/v1/auth/me', route => route.fulfill({json:{user:{id:'a',email:'admin@example.invalid',role:'admin',status:'active'}}}));
+  await page.route('**/api/v1/admin/users', route => route.fulfill({json:{users:[{id:'u',email:'member@example.invalid',status:'active',state}]}}));
+  await page.route('**/api/v1/admin/invitations', route => route.fulfill({json:{invitations:[]}}));
+  await page.goto(new URL('/account/',url!).href);
+  await expect(page.getByText('starting',{exact:true})).toBeVisible();
+  await page.getByLabel('Email').fill('draft@example.invalid');
+  state='running';
+  await expect(page.getByText('running',{exact:true})).toBeVisible({timeout:8000});
+  await expect(page.getByLabel('Email')).toHaveValue('draft@example.invalid');
+});
+
+test('a sign-out event clears another dashboard tab', async ({ context, page }) => {
+  const dashboard = new URL('/dashboard-test',url!).href;
+  await page.route(dashboard, route => route.fulfill({contentType:'text/html',body:'<html><body><div id="sensitive">Private inventory</div></body></html>'}));
+  await page.goto(dashboard);
+  await page.evaluate(() => { (window as any).VECTOR_PLATFORM = true; });
+  await page.addScriptTag({path:'Web/linux.js'});
+  const other = await context.newPage();
+  await other.route('**/api/v1/auth/me', route => route.fulfill({json:{user:{id:'a',email:'admin@example.invalid',role:'admin',status:'active'}}}));
+  await other.route('**/api/v1/auth/logout', route => route.fulfill({json:{ok:true}}));
+  await other.route('**/api/v1/admin/users', route => route.fulfill({json:{users:[]}}));
+  await other.route('**/api/v1/admin/invitations', route => route.fulfill({json:{invitations:[]}}));
+  await other.goto(new URL('/account/',url!).href);
+  await other.getByRole('button',{name:'Sign out'}).click();
+  await expect(page).toHaveURL(/\/account\//);
+  await expect(page.locator('#sensitive')).toHaveCount(0);
+  await other.close();
+});

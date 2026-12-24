@@ -2,6 +2,15 @@
 (() => {
   'use strict';
   window.VECTOR_LINUX_PREVIEW = true;
+  const logoutKey = 'vector-platform-logout';
+  if (window.VECTOR_PLATFORM) {
+    window.addEventListener('storage', event => {
+      if (event.key === logoutKey && event.newValue) {
+        document.body.replaceChildren();
+        window.location.replace('/account/');
+      }
+    });
+  }
   let revision = null, conflict = false, saveChain = Promise.resolve();
   const allowed = new Set(['load', 'save', 'backup', 'export', 'runtimeStatus', 'chromeStatus']);
   const deliver = response => window.vectorReceive(response);
@@ -60,6 +69,8 @@
       logout.onclick = async () => { logout.disabled = true; try {
         const response = await fetch('/api/v1/auth/logout', {method:'POST',headers:{'Content-Type':'application/json'},body:'{}'});
         if (!response.ok && response.status !== 401) throw Error('Could not sign out. Try again.');
+        try { localStorage.setItem(logoutKey, String(Date.now()) + Math.random()); } catch {}
+        document.body.replaceChildren();
         window.location.replace('/account/');
       } catch (error) { logout.disabled = false; alert(error.message); } };
       notice.append(logout);
