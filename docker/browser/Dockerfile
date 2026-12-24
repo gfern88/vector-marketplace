@@ -17,6 +17,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
       /home/vector/.config /etc/chromium/native-messaging-hosts
 
 COPY Extension/ /opt/marketplace/Extension/
+COPY apps/native-host/linux-extension/background.js /opt/marketplace/Extension/background.js
 COPY apps/native-host/vector_native_host.py /usr/local/bin/vector-native-host
 COPY docker/browser/com.vector.marketplace.json /etc/chromium/native-messaging-hosts/com.vector.marketplace.json
 COPY docker/browser/entrypoint.sh /usr/local/bin/vector-browser-entrypoint
@@ -25,8 +26,8 @@ RUN chmod 0755 /usr/local/bin/vector-native-host /usr/local/bin/vector-browser-e
     && chmod 0644 /etc/chromium/native-messaging-hosts/com.vector.marketplace.json \
     && chown -R 1000:1000 /data/chromium /run/vector /home/vector
 
-# The installed Linux companion is status-only in the local preview.
-RUN sed -i 's/on this Mac/on this Linux host/g; s/the desktop app and Chrome/the local preview and Chromium/g; s/Marketplace AI reads visible Marketplace listings, photos, controls, and relevant conversation text for the tasks you enable. It sends this data to the Marketplace AI app on this Linux host and, when needed, your selected AI provider. Marketplace AI has no cloud backend and does not sell data./This local preview supports connection status only. Connecting opens Facebook Marketplace in Chromium. No listing, messaging or AI tasks run in this preview./' /opt/marketplace/Extension/popup.html
+# The Linux companion only supports an explicit, find-only search request.
+RUN sed -i 's/on this Mac/on this Linux host/g; s/the desktop app and Chrome/the local preview and Chromium/g; s/Marketplace AI reads visible Marketplace listings, photos, controls, and relevant conversation text for the tasks you enable. It sends this data to the Marketplace AI app on this Linux host and, when needed, your selected AI provider. Marketplace AI has no cloud backend and does not sell data./This Linux preview can search visible Marketplace listings only after you choose Connect Marketplace. It returns titles and item links to the local preview. It does not contact sellers, publish listings, or run AI tasks./' /opt/marketplace/Extension/popup.html
 
 USER 1000:1000
 WORKDIR /home/vector

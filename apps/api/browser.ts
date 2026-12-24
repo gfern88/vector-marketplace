@@ -50,10 +50,7 @@ function accept(socket: Socket) {
           ready = true;
           socket.write(frame({event:'ready'}));
         } else if (typeof m?.id === 'string') {
-          pending.get(m.id)?.(m.ok === true && m.value?.connected === true ? {
-            connected:true, tabConnected:m.value.tabConnected === true,
-            version:m.value.version, protocol:m.value.protocol, readiness:m.value.readiness
-          } : offline());
+          pending.get(m.id)?.(m.ok === true ? m.value : offline());
         }
       } catch { return socket.destroy(); }
     }
@@ -61,12 +58,12 @@ function accept(socket: Socket) {
 }
 
 export async function browserRequest(method: string, args: Record<string, unknown>): Promise<unknown> {
-  if (method !== 'status') throw new Error('Only browser status is available.');
+  if (method !== 'status' && method !== 'searchMarketplace') throw new Error('Unsupported browser request.');
   const socket = client;
   if (!socket || !ready || socket.destroyed || pending.size >= 32) return offline();
   const id = randomUUID();
   return new Promise(resolve => {
-    const timer = setTimeout(() => socket.destroy(), 5000);
+    const timer = setTimeout(() => socket.destroy(), method === 'searchMarketplace' ? 45_000 : 5000);
     pending.set(id, value => {
       clearTimeout(timer);
       pending.delete(id);
@@ -104,4 +101,19 @@ export async function startBrowserBridge(path = process.env.VECTOR_SOCKET): Prom
     client?.destroy();
     await new Promise<void>(resolve => server.close(() => resolve()));
   };
+}
+
+export type MarketplaceSearchResult = {state:'completed'|'offline'|'challenge'|'failed',items?:{title:string,url:string}[]};
+export async function searchMarketplace(query:string):Promise<MarketplaceSearchResult>{
+  const clean=query.trim();
+  if(!clean||clean.length>120)return {state:'failed'};
+  const value=await browserRequest('searchMarketplace',{query:clean});
+  if(!value||typeof value!=='object')return {state:'offline'};
+  const result=value as Record<string,unknown>;
+  if(result.connected===false)return {state:'offline'};
+  if(['completed','offline','challenge','failed'].includes(String(result.state))){
+    if(result.state==='completed'&&Array.isArray(result.items))return {state:'completed',items:result.items.filter((x):x is {title:string,url:string}=>!!x&&typeof x==='object'&&typeof (x as any).title==='string'&&typeof (x as any).url==='string').slice(0,50)};
+    return {state:result.state as MarketplaceSearchResult['state']};
+  }
+  return {state:'failed'};
 }
