@@ -1,6 +1,22 @@
 # Single-host control plane. Only the gateway publishes a loopback port.
 name: ${VECTOR_PROJECT:-vector}
 services:
+  osrm:
+    profiles: [routing]
+    image: ghcr.io/project-osrm/osrm-backend@sha256:e1929ae2818226284d7ef007329098a30851c11528ab3712bc9c8d68da78278b
+    command: ["osrm-routed", "--algorithm", "mld", "--threads", "2", "/data/australia.osrm"]
+    user: "65534:65534"
+    restart: unless-stopped
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    volumes:
+      - type: bind
+        source: ${VECTOR_OSRM_DATA:-./build/osrm}
+        target: /data
+        read_only: true
+        bind: {create_host_path: false}
+    networks: [edge]
   postgres:
     image: postgres:17-alpine@sha256:84962f84a57fd2e6333de040999ad81cb6497e10bbf428579955fec06c5db325
     user: postgres
@@ -51,6 +67,7 @@ services:
     environment:
       DATABASE_URL: postgresql://vector:${VECTOR_DB_PASSWORD}@postgres:5432/vector
       VECTOR_WORKER_CONTROL: "1"
+      VECTOR_OSRM_URL: ${VECTOR_OSRM_URL:-}
       PUBLIC_ORIGIN: ${PUBLIC_ORIGIN:-http://127.0.0.1:3100}
     volumes:
       - type: volume

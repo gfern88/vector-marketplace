@@ -121,10 +121,34 @@ function challenge(url) {
 }
 
 // Runs in the isolated extension world. Validate the document again at read time.
-function readCards(expected) {
+function readCards(expected, area) {
   if (document.querySelector('input[type=password],input[autocomplete="one-time-code"]'))
     return { state: 'challenge' };
   if (location.href !== expected || document.readyState === 'loading') return { state: 'waiting' };
+  // Require one visible filter control with the selected locality, mailing
+  // state or postcode, and exact kilometre radius. Do not use listing text.
+  const words = (value) =>
+    value
+      .normalize('NFKD')
+      .replace(/[\u0300-\u036f]/g, '')
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, ' ')
+      .trim();
+  const matches = [...document.querySelectorAll('button,[role="button"]')].some((control) => {
+    if (!control.getClientRects().length) return false;
+    const text = (control.innerText || control.getAttribute('aria-label') || '').trim();
+    const distance = text.match(/(?:^|[^\d.,])([0-9]+)\s*(?:km|kilometres?)\b/i);
+    if (!distance || Number(distance[1]) !== area.radiusKm) return false;
+    const label = words(text.split(distance[0])[0]);
+    if (label.match(/\b\d{4}\b/g)?.some((code) => code !== area.postcode)) return false;
+    const name = words(area.name);
+    return [words(area.state), area.postcode].some((region) =>
+      [name + ' ' + region, 'location ' + name + ' ' + region, 'search location ' + name + ' ' + region].some(
+        (prefix) => label === prefix || label.startsWith(prefix + ' '),
+      ),
+    );
+  });
+  if (!matches) return { state: 'location' };
   const items = [],
     seen = new Set();
   for (const a of document.querySelectorAll('a[href*="/marketplace/item/"]')) {
@@ -165,6 +189,9 @@ async function dispatch(m) {
   if (m.method !== 'searchMarketplace') throw Error('Unsupported command.');
   const query = m.args?.query;
   if (typeof query !== 'string' || !query.trim() || query.length > 120) return { state: 'failed' };
+  const area = m.args?.area;
+  if (!area?.name || !area.state || !area.postcode || !Number.isInteger(area.radiusKm))
+    return { state: 'location' };
   const session = port,
     id = tabId;
   if (id === null) return { state: 'offline' };
@@ -186,6 +213,7 @@ async function dispatch(m) {
     if (check?.result !== false) return { state: 'challenge' };
     if (Date.now() > m.expiresAt) return { state: 'failed' };
     await chrome.tabs.update(id, { url: expected });
+    let mismatch = false;
     while (connected() && Date.now() < deadline) {
       await new Promise((resolve) => setTimeout(resolve, 350));
       const current = await chrome.tabs.get(id);
@@ -195,12 +223,16 @@ async function dispatch(m) {
       const [read] = await chrome.scripting.executeScript({
         target: { tabId: id },
         func: readCards,
-        args: [expected],
+        args: [expected, area],
       });
       if (!connected()) return { state: 'offline' };
+      if (read?.result?.state === 'location') {
+        mismatch = true;
+        continue;
+      }
       if (read?.result?.state && read.result.state !== 'waiting') return read.result;
     }
-    return { state: 'failed' };
+    return { state: mismatch ? 'location' : 'failed' };
   } catch {
     const tab = await chrome.tabs.get(id).catch(() => null);
     if (!tab || !connected()) return { state: 'offline' };

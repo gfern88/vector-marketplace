@@ -41,9 +41,23 @@ def build_linux(html):
     public.mkdir(parents=True, exist_ok=True)
     for directory in ('vendor', 'assets'):
         shutil.copytree(ROOT / 'Web' / directory, public / directory, dirs_exist_ok=True)
-    for name in ('polish.css', 'linux.js'):
+    for name in ('polish.css', 'linux.js', 'australia.js', 'australia.css'):
         shutil.copyfile(ROOT / 'Web' / name, public / name)
-    page = html.replace('</head>', '<script src="linux.js"></script></head>', 1)
+    # The native bundle remains Canadian. Remove its demo map and localise
+    # only the Linux build, including exported workspace metadata.
+    page = html.replace('</head>', '<link rel="stylesheet" href="australia.css"><script src="australia.js"></script><script src="linux.js"></script></head>', 1)
+    page = re.sub(r'(<script id="mp-geo-data" type="application/json">).*?(</script>)', r'\g<1>{}\2', page, flags=re.S)
+    page = re.sub(r'function renderMap\(\)\{.*?(?=function financeData\(\))', '', page, count=1, flags=re.S)
+    page = page.replace('Toronto, ON', '').replace("'Toronto'", "''").replace('CAD', 'AUD')
+    page = page.replace("const money=n=>'$'+n.toLocaleString('en-CA')", "const money=n=>new Intl.NumberFormat('en-AU',{style:'currency',currency:'AUD',minimumFractionDigits:0,maximumFractionDigits:2}).format(n)")
+    page = page.replace("toLocaleDateString('en-CA')", "toLocaleDateString('en-AU',{timeZone:window.vectorZone})")
+    page = page.replace('toLocaleDateString()', "toLocaleDateString('en-AU',{timeZone:window.vectorZone})")
+    page = page.replace('toLocaleTimeString()', "toLocaleTimeString('en-AU',{timeZone:window.vectorZone})")
+    page = page.replace('toLocaleTimeString([], {', "toLocaleTimeString('en-AU',{timeZone:window.vectorZone,")
+    page = page.replace("en-CA","en-AU").replace("JSON.stringify({version:1,rows,","JSON.stringify({version:1,currency:'AUD',rows,")
+    page = page.replace('function validateWorkspace(data){', "function validateWorkspace(data){if(data.currency!=='AUD')throw Error('Review legacy currency before opening this workspace.');")
+
+
     page = page.replace('on this Mac', 'in this local preview').replace('this Mac', 'this computer')
     (public / 'index.html').write_text(page)
     return public

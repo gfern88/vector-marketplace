@@ -25,10 +25,34 @@ The launcher generates a private database password at `$XDG_STATE_HOME/vector/<p
 4. **Stop** preserves the account and its sessions but closes access to the workspace until **Start**. **Suspend** revokes all sessions and stops the workspace. **Resume** starts it again and requires a fresh sign-in. **Archive** permanently disables the account, reserves its email and removes its containers and networks. Named volumes remain. There is no restore, purge or password-reset UI yet.
 5. Use `./scripts/platform.sh down` to remove the gateway, workspace containers and control services while retaining data. Use `up` again to rebuild and reconcile enabled workspaces. Avoid running bare Compose teardown on the control project while member projects are active.
 
+## Australian workspace
+
+1. Open **Location & costs**. Search by locality, state or four-digit postcode and choose the matching result. Check the suggested time zone, enter a radius in kilometres and indicate whether you can collect purchases. **Save preferences** stores these settings and the current transport fields in your private workspace. The pickup setting describes the buyer. Confirm seller availability separately.
+2. The [offline directory](packages/places/README.md) uses a pinned GeoNames extract. Coverage and time zone suggestions are approximate. Use **My locality is missing** for a manual area, enter a four-digit postcode and choose the time zone yourself. Known postal-only entries are unavailable for pickup. Manual areas have no coordinates.
+3. Enter AUD values for one item, including non-travel expenses and your own limits. For petrol, diesel or EV, enter consumption per 100 km, energy price and both driving legs. Optional costs include wear, parking, tolls and time. For Uber Parcel or another courier, enter the fee as an estimate, quote or actual cost. No booking or quote request is sent.
+4. **Calculate deal** splits travel costs across the specified item count. The first items receive any remaining cents. The first share is used for profit, return and the maximum offer. Unknown transport costs leave those values unknown. The calculator does not write back to inventory, change buying limits or send offers.
+5. Older unmarked Linux data requires confirmation that all amounts are already AUD. Confirmation backs up the snapshot and adds a currency marker. Cancel for an original download. Explicit foreign-currency data is blocked for review. There is no exchange-rate conversion.
+
+## Optional driving routes
+
+Manual kilometres work without a routing server. For self-hosted routing, obtain a current [Australian OpenStreetMap extract](https://download.geofabrik.de/australia-oceania/australia.html) and choose a new directory on a host with space and memory for the graph. Use public map data only. The preparation script makes the generated graph readable by the unprivileged routing service.
+
+```sh
+export VECTOR_OSRM_DATA="$PWD/build/osrm"
+mkdir -p build
+./scripts/prepare-routing.sh /path/to/australia-latest.osm.pbf "$VECTOR_OSRM_DATA"
+export COMPOSE_PROFILES=routing VECTOR_OSRM_URL=http://osrm:5000
+./scripts/platform.sh up
+```
+
+Keep these exports for subsequent operations including shutdown. Prepare updates in a fresh directory and switch the data path when restarting. The optional [OSRM](https://github.com/Project-OSRM/osrm-backend) container reads the graph without publishing a host port. Alternatively set only `VECTOR_OSRM_URL` to a trusted OSRM server reachable by the gateway. The configured server receives locality coordinates for both legs. [© OpenStreetMap contributors](https://www.openstreetmap.org/copyright).
+
+Select a destination to estimate both driving legs between locality centres. Check the actual pickup address and route independently. Missing or identical map points, a failed route or an unavailable server require manual distances. Clear the destination to enter kilometres.
+
 ## Find-only searches
 
-1. Open **Find listings** in a member workspace. Enter a query of up to 120 characters. Choose a delay from zero to 10,080 whole minutes. Tick the permission box for this search and select **Queue search**. The worker accepts one-off searches only. Duplicate active queries share one job.
-2. The companion must have been explicitly connected in that workspace's Chromium popup. Without a connection the search stays queued and retries after 30 seconds. Use the disposable test below to exercise the flow without Facebook. **Search area and radius are unverified.** The worker uses Marketplace’s current filters. Results are for review only.
+1. Save an area in **Location & costs** and set matching filters in Marketplace via noVNC. Open **Find listings** in a member workspace. Enter a query of up to 120 characters. Choose a delay from zero to 10,080 whole minutes. Tick the permission box for this search and select **Queue search**. The worker accepts one-off searches only. Duplicate active queries share one job.
+2. The companion must have been explicitly connected in that workspace's Chromium popup. Without a connection the search stays queued and retries after 30 seconds. Use the disposable test below to exercise the flow without Facebook. Each job retains its original area and radius. The companion checks for a visible control with the requested locality, state or postcode, and kilometre radius. A missing or mismatched control pauses the queue. Adjust the filters manually and resume. This check cannot guarantee that individual listings fall inside the radius. Results are for review only.
 3. Opening **Open Facebook browser** pauses dispatch and waits for any current read to finish before granting desktop control. A detected login or verification challenge also pauses the queue. Close all desktop views and choose **Resume** in **Find listings** when ready. Closing the dashboard or signing out alone leaves authorised work scheduled. Choose **Pause** first to stop new reads or **Cancel** to discard a particular job. Cancelling a running read discards its result and cannot undo navigation already started.
 4. Return to **Find listings** to check status and copy listing links. Each search stores up to 50 visible titles and canonical links. The panel shows active jobs and the 50 most recent finished jobs. Records remain in the workspace SQLite volume, separate from the dashboard document. Inventory exports and JSON backups exclude this queue.
 
@@ -55,3 +79,13 @@ npm test
 ```
 
 The last command requires Docker, an unused port 3100 and a Playwright browser. It creates a randomly named project, bootstraps a synthetic admin, runs account and two-user tests, then removes its containers and test volumes. It exercises separate inventories, single-use invitations, private noVNC access, session revocation and persistence after resume. A synthetic socket client answers a search after every dashboard has navigated away. Separate extension tests simulate tab navigation, titles, links and sign-in challenges. It never requires a Facebook login.
+
+
+For an optional end-to-end routing test, use the tiny synthetic road graph below in a disposable test environment. Never use this graph for actual travel.
+
+```sh
+mkdir -p build
+./scripts/prepare-routing.sh Tests/fixtures/routing.osm build/test-roads
+VECTOR_OSRM_DATA="$PWD/build/test-roads" COMPOSE_PROFILES=routing \
+  VECTOR_OSRM_URL=http://osrm:5000 VECTOR_ROUTE_FIXTURE=yes ./scripts/test-platform.sh
+```

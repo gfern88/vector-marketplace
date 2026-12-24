@@ -92,6 +92,50 @@ test('two isolated workspaces, live desktop revocation and persistent inventory'
     expect((await worker(a, second.id, { action: 'status' })).status()).toBe(403);
     expect((await worker(a, first.id, { action: 'enqueue', query: 'No consent' })).status()).toBe(400);
     expect((await worker(a, first.id, { action: 'send' })).status()).toBe(400);
+    expect(
+      (
+        await worker(a, first.id, { action: 'enqueue', query: 'Missing location', permission: 'find_only' })
+      ).status(),
+    ).toBe(400);
+    await a.getByRole('button', { name: 'Location & costs' }).click();
+    const au = a.locator('#au-settings');
+    await au.locator('[name=homeSearch]').fill('Darwin 0800');
+    await au.locator('[name=home]').selectOption({ label: 'Darwin, NT 0800' });
+    await expect(au.locator('[name=timezone]')).toHaveValue('Australia/Darwin');
+    await au.locator('[name=radius]').fill('35');
+    await au.locator('[name=pickup]').check();
+    await au.locator('button[type=submit]').click();
+    await expect(au.locator('[data-saved]')).toContainText('Saved');
+    expect((await queue(b, second.id)).place).toBeNull();
+    if (process.env.VECTOR_ROUTE_FIXTURE === 'yes') {
+      const route = await post(
+        a,
+        'bridge',
+        {
+          method: 'australia',
+          id: 'route',
+          args: {
+            action: 'estimate',
+            destinationId: 'au:nt:0800:darwin%20city',
+            resaleCents: 20000,
+            purchaseCents: 9000,
+            otherCents: 500,
+            minProfitCents: 3000,
+            minRoiBps: 3000,
+            maxOfferCents: 12000,
+            itemCount: 1,
+            profile: { method: 'petrol', energyMilliUnitsPer100Km: 10000, energyCentsPerUnit: 200 },
+          },
+        },
+        first.id,
+      );
+      const result = (await route.json()).value;
+      expect(result.source).toBe('osrm');
+      expect(result.outboundMetres).toBeGreaterThan(0);
+      expect(result.returnMetres).toBeGreaterThan(0);
+      expect(result.profitCents).toBeLessThan(10500);
+    }
+    await a.getByRole('button', { name: 'Close', exact: true }).click();
     if (process.env.VECTOR_SYNTHETIC_COMPANION === 'yes') {
       const project = process.env.VECTOR_PROJECT!;
       expect(project).toMatch(/^vt[0-9a-f]{10}$/);

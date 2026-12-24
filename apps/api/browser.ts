@@ -1,4 +1,5 @@
 // One browser per private workspace volume. Only status and explicitly scheduled find-only reads are supported.
+import type { Area } from './australia.ts';
 import { randomUUID } from 'node:crypto';
 import { createConnection, createServer, type Socket } from 'node:net';
 import { chmod, lstat, unlink } from 'node:fs/promises';
@@ -121,17 +122,18 @@ export async function startBrowserBridge(path = process.env.VECTOR_SOCKET): Prom
 }
 
 export type MarketplaceSearchResult = {
-  state: 'completed' | 'offline' | 'challenge' | 'failed';
+  state: 'completed' | 'offline' | 'challenge' | 'location' | 'failed';
   items?: { title: string; url: string }[];
 };
-export async function searchMarketplace(query: string): Promise<MarketplaceSearchResult> {
+export async function searchMarketplace(query: string, area?: Area): Promise<MarketplaceSearchResult> {
   const clean = query.trim();
   if (!clean || clean.length > 120) return { state: 'failed' };
-  const value = await browserRequest('searchMarketplace', { query: clean });
+  const value = await browserRequest('searchMarketplace', { query: clean, area });
   if (!value || typeof value !== 'object') return { state: 'offline' };
   const result = value as Record<string, unknown>;
   if (result.connected === false) return { state: 'offline' };
-  if (result.state === 'offline' || result.state === 'challenge') return { state: result.state };
+  if (result.state === 'offline' || result.state === 'challenge' || result.state === 'location')
+    return { state: result.state };
   if (result.state !== 'completed' || !Array.isArray(result.items)) return { state: 'failed' };
   const items: NonNullable<MarketplaceSearchResult['items']> = [];
   for (const item of result.items.slice(0, 50)) {

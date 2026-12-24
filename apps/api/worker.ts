@@ -1,14 +1,16 @@
+import type { Area } from './australia.ts';
 import { randomUUID } from 'node:crypto';
 import type { DatabaseSync } from 'node:sqlite';
 
 type Item = { title: string; url: string };
-type Result = { state: 'completed' | 'offline' | 'challenge' | 'failed'; items?: Item[] };
+type Result = { state: 'completed' | 'offline' | 'challenge' | 'location' | 'failed'; items?: Item[] };
 type Job = {
   id: string;
   query: string;
   state: 'queued' | 'running' | 'completed' | 'failed' | 'cancelled';
   dueAt: number;
   items: string;
+  area: string | null;
 };
 
 const retryDelay = 30_000;
@@ -44,8 +46,9 @@ function searchItems(items: Item[] | undefined): Item[] {
  */
 export function createWorker(
   db: DatabaseSync,
-  execute: (query: string) => Promise<Result>,
+  execute: (query: string, area: Area | null) => Promise<Result>,
   permitted: () => Promise<boolean>,
+  area?: () => Area | null,
 ) {
   db.exec(`
     CREATE TABLE IF NOT EXISTS search_worker_control (
@@ -70,17 +73,25 @@ export function createWorker(
     UPDATE search_worker_jobs SET state = 'queued' WHERE state = 'running';
   `);
 
+  if (
+    !db
+      .prepare('PRAGMA table_info(search_worker_jobs)')
+      .all()
+      .some((c) => c.name === 'area')
+  ) {
+    db.exec('ALTER TABLE search_worker_jobs ADD COLUMN area TEXT');
+  }
   const control = db.prepare('SELECT paused,reason FROM search_worker_control WHERE singleton=1');
   const updateControl = db.prepare('UPDATE search_worker_control SET paused=?,reason=? WHERE singleton=1');
   const readJobs = db.prepare(
-    `SELECT id,query,state,due_at AS dueAt,items FROM search_worker_jobs
+    `SELECT id,query,state,due_at AS dueAt,items,area FROM search_worker_jobs
      WHERE state IN ('queued','running') OR rowid IN (
        SELECT rowid FROM search_worker_jobs WHERE state NOT IN ('queued','running') ORDER BY rowid DESC LIMIT 50
      ) ORDER BY rowid`,
   );
   const insert = db.prepare(`
-    INSERT INTO search_worker_jobs(id,query,query_key,state,due_at)
-    VALUES (?,?,?,'queued',?) ON CONFLICT DO NOTHING
+    INSERT INTO search_worker_jobs(id,query,query_key,state,due_at,area)
+    VALUES (?,?,?,'queued',?,?) ON CONFLICT DO NOTHING
   `);
   const cancel = db.prepare(
     "UPDATE search_worker_jobs SET state='cancelled' WHERE id=? AND state IN ('queued','running')",
@@ -90,7 +101,7 @@ export function createWorker(
     WHERE id = (SELECT id FROM search_worker_jobs WHERE state='queued' AND due_at<=? ORDER BY due_at,rowid LIMIT 1)
       AND NOT EXISTS (SELECT 1 FROM search_worker_jobs WHERE state='running')
       AND (SELECT paused FROM search_worker_control WHERE singleton=1)=0
-    RETURNING id,query
+    RETURNING id,query,area
   `);
   const due = db.prepare("SELECT 1 FROM search_worker_jobs WHERE state='queued' AND due_at<=? LIMIT 1");
   const saveResult = db.prepare(
@@ -102,7 +113,11 @@ export function createWorker(
 
   function status() {
     const { paused, reason } = control.get() as { paused: number; reason: string };
-    const jobs = (readJobs.all() as Job[]).map((job) => ({ ...job, items: JSON.parse(job.items) as Item[] }));
+    const jobs = (readJobs.all() as Job[]).map((job) => ({
+      ...job,
+      area: job.area ? (JSON.parse(job.area) as Area) : null,
+      items: JSON.parse(job.items) as Item[],
+    }));
     return { paused: Boolean(paused), reason, jobs };
   }
 
@@ -121,7 +136,13 @@ export function createWorker(
         if (typeof delay !== 'number' || !Number.isInteger(delay) || delay < 0 || delay > 10_080) {
           throw new Error('Choose a delay of 0 to 10080 minutes.');
         }
-        insert.run(randomUUID(), query, query.toLowerCase(), Date.now() + delay * 60_000);
+        insert.run(
+          randomUUID(),
+          query,
+          query.toLowerCase(),
+          Date.now() + delay * 60_000,
+          area ? JSON.stringify(area()) : null,
+        );
         break;
       }
       case 'cancel':
@@ -149,10 +170,10 @@ export function createWorker(
       .catch(() => false);
     if (closed || control.get()?.paused || !due.get(Date.now())) return;
     if (!allowed) return;
-    const job = claim.get(Date.now()) as { id: string; query: string } | undefined;
+    const job = claim.get(Date.now()) as { id: string; query: string; area: string | null } | undefined;
     if (!job) return;
     const result = await Promise.resolve()
-      .then(() => execute(job.query))
+      .then(() => execute(job.query, job.area ? JSON.parse(job.area) : null))
       .catch((): Result => ({ state: 'failed' }));
     const finished = result.state === 'completed' || result.state === 'failed';
     const next = result.state === 'offline' ? Date.now() + retryDelay : Date.now();
@@ -164,8 +185,8 @@ export function createWorker(
         JSON.stringify(searchItems(result.items)),
         job.id,
       );
-      if (result.state === 'challenge' && control.get()?.reason !== 'manual')
-        updateControl.run(1, 'challenge');
+      if ((result.state === 'challenge' || result.state === 'location') && control.get()?.reason !== 'manual')
+        updateControl.run(1, result.state);
       else if (saved.changes && !control.get()?.paused)
         updateControl.run(0, result.state === 'offline' ? 'offline' : '');
       db.exec('COMMIT');

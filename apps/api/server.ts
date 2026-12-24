@@ -2,6 +2,7 @@ import fastify from 'fastify';
 import staticFiles from '@fastify/static';
 import { homedir } from 'node:os';
 import { join, resolve } from 'node:path';
+import { australianWorkspace } from './australia.ts';
 import { createWorker } from './worker.ts';
 import { browserRequest, searchMarketplace, startBrowserBridge } from './browser.ts';
 import { openWorkspace, StaleWorkspaceError } from './store.ts';
@@ -53,7 +54,15 @@ export function createApp({
   const allowedHosts = new Set(loopbacks.map((host) => (port === 80 ? host : `${host}:${port}`)));
   const app = fastify({ bodyLimit: maxSnapshotBytes * 2 + 1024, trustProxy: false });
   const workspace = openWorkspace(directory);
-  const worker = permitted ? createWorker(workspace.database, searchMarketplace, permitted) : undefined;
+  const au = australianWorkspace(workspace.database);
+  const worker = permitted
+    ? createWorker(
+        workspace.database,
+        (query, area) => (area ? searchMarketplace(query, area) : Promise.resolve({ state: 'failed' })),
+        permitted,
+        au.area,
+      )
+    : undefined;
   app.addHook('onReady', async () => worker?.start());
   app.addHook('onClose', async () => {
     await worker?.close();
@@ -107,20 +116,37 @@ export function createApp({
     const invalid = (message: string) => reply.code(400).send(errorEnvelope(id, message));
 
     switch (method) {
+      case 'australia': {
+        try {
+          return result(await au.command(args));
+        } catch (error) {
+          return invalid(
+            error instanceof Error && error.constructor === Error
+              ? error.message
+              : 'Check the location and costs.',
+          );
+        }
+      }
       case 'worker': {
         if (!worker || !permitted)
           return reply.code(403).send(errorEnvelope(id, 'Platform workspace required.'));
+        if (args.action === 'enqueue' && !au.area())
+          return invalid('Save a search locality and radius in Location & costs first.');
         if (args.action === 'resume' && !(await permitted()))
           return invalid('Close all workspace desktop views and check connectivity before resuming.');
         try {
-          return result(worker.command(args));
+          return result({ ...worker.command(args), ...au.status() });
         } catch {
           return invalid('Check the search, permission and delay before trying again.');
         }
       }
       case 'load': {
         const { state, revision } = workspace.load();
-        return result({ state, dataPath: directory }, revision);
+        const { settings } = au.status();
+        return result(
+          { state, dataPath: directory, ...('timezone' in settings ? { timezone: settings.timezone } : {}) },
+          revision,
+        );
       }
       case 'save': {
         if (typeof revision !== 'number' || !Number.isSafeInteger(revision) || revision < 0) {

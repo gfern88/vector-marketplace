@@ -41,7 +41,7 @@ def build(archive):
             special_zone = "Australia/Eucla"
         elif state == "NSW" and (lga == "Broken Hill" or name in {"Silverton", "Stephens Creek"}):
             special_zone = "Australia/Broken_Hill"
-        postal = postcode in POSTAL_CODES or any(low <= int(postcode) <= high for low, high in POSTAL_RANGES)
+        postal = name.casefold().endswith((" dc", " gpo", " lpo", " mail centre", " po boxes")) or postcode in POSTAL_CODES or any(low <= int(postcode) <= high for low, high in POSTAL_RANGES)
         quality = int(accuracy or 0)
         usable = (not postal and postcode not in ISLANDS and quality >= 4 and lat and lon
                   and -55 <= float(lat) <= -9 and 96 <= float(lon) <= 168)

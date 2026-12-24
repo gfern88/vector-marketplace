@@ -1,3 +1,4 @@
+import { estimateDeal } from '../api/australia.ts';
 import fastify from 'fastify';
 import staticFiles from '@fastify/static';
 import { readFile } from 'node:fs/promises';
@@ -50,10 +51,12 @@ export async function gateway(pool: Pool, perform: Provisioner = provision) {
   const ready = async (id: string) => (await workspaces.state(id)) === 'running';
   disconnect = desktops(app, pool, origin, ready);
   if (process.env.VECTOR_WORKER_CONTROL === '1') {
-    const control = permissionServer(async id => {
+    const control = permissionServer(async (id) => {
       const result = await pool.query(
         `SELECT 1 FROM workspaces w JOIN users u ON u.id=w.user_id
-         WHERE u.id=$1 AND u.role='user' AND u.status='active' AND w.enabled AND w.state='running'`, [id]);
+         WHERE u.id=$1 AND u.role='user' AND u.status='active' AND w.enabled AND w.state='running'`,
+        [id],
+      );
       return result.rowCount === 1 && !disconnect.occupied(id);
     });
     app.addHook('onReady', async () => {
@@ -61,7 +64,7 @@ export async function gateway(pool: Pool, perform: Provisioner = provision) {
       await once(control, 'listening');
     });
     app.addHook('preClose', async () => {
-      if (control.listening) await new Promise<void>(done => control.close(() => done()));
+      if (control.listening) await new Promise<void>((done) => control.close(() => done()));
     });
   }
   app.addHook('onClose', async () => workspaces.close());
@@ -88,6 +91,8 @@ export async function gateway(pool: Pool, perform: Provisioner = provision) {
       decorateReply: false,
       cacheControl: false,
     });
+  for (const file of ['australia.js', 'australia.css'])
+    app.get('/' + file, async (_req, reply) => reply.sendFile(file, web));
   app.get('/linux.js', async (_req, reply) => reply.sendFile('linux.js', web));
   app.get('/polish.css', async (_req, reply) => reply.sendFile('polish.css', web));
   app.register(staticFiles, {
@@ -149,7 +154,14 @@ export async function gateway(pool: Pool, perform: Provisioner = provision) {
       return reply.code(403).send({ error: 'Workspace changed. Sign in again.' });
     if (!(await ready(user.id))) return reply.code(409).send({ error: 'Workspace unavailable.' });
     const { request } = await import('node:http');
-    const content = Buffer.from(JSON.stringify(req.body));
+    // The workspace API is on an internal network. Only the gateway can reach
+    // the operator's routing service. Get the authenticated owner's saved origin.
+    const body = req.body as { method?: string; id?: string; args?: Record<string, unknown> } | null;
+    const routed =
+      body?.method === 'australia' &&
+      body.args?.action === 'estimate' &&
+      body.args.destinationId !== undefined;
+    const content = Buffer.from(JSON.stringify(routed ? { ...body, args: { action: 'status' } } : req.body));
     const response = await new Promise<{ status: number; data: Buffer }>((resolve, reject) => {
       const proxy = request(
         {
@@ -175,6 +187,21 @@ export async function gateway(pool: Pool, perform: Provisioner = provision) {
       proxy.setTimeout(15000, () => proxy.destroy(new Error('Workspace timeout')));
       proxy.end(content);
     });
+    if (routed && response.status === 200 && body?.args) {
+      const { value } = JSON.parse(response.data.toString());
+      try {
+        return { id: body.id, ok: true, value: await estimateDeal(body.args, value.place) };
+      } catch {
+        return reply
+          .code(400)
+          .send({
+            id: body.id,
+            ok: false,
+            error:
+              'Check your saved home and destination. Where map points are missing or identical, enter driving distances manually.',
+          });
+      }
+    }
     return reply.code(response.status).type('application/json').send(response.data);
   });
   return app;

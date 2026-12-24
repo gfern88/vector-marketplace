@@ -11,6 +11,7 @@ COPY package*.json ./
 RUN npm ci --omit=dev --ignore-scripts --no-audit --no-fund && \
     install -d -m 0700 -o node -g node /run/vector /data
 COPY apps/api apps/api
+COPY packages packages
 COPY --from=web /src/build/linux/web build/linux/web
 USER node
 ENV HOST=0.0.0.0 PORT=3000 VECTOR_DATA_DIR=/data VECTOR_SOCKET=/run/vector/chrome.sock

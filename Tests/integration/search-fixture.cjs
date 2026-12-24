@@ -19,7 +19,13 @@ socket.on('data', (part) => {
     if (m.event === 'ready') console.log('ready');
     else if (m.method === 'status')
       send({ id: m.id, ok: true, value: { connected: true, tabConnected: true } });
-    else if (!search && m.method === 'searchMarketplace' && m.args.query === 'Synthetic desk') {
+    else if (
+      !search &&
+      m.method === 'searchMarketplace' &&
+      m.args.query === 'Synthetic desk' &&
+      m.args.area?.postcode === '0800' &&
+      m.args.area.radiusKm === 35
+    ) {
       search = m.id;
       console.log('running');
     } else process.exit(3);

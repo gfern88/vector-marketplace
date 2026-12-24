@@ -2,7 +2,7 @@
 
 For invitations, account authentication and per-user containers, see the [multi-user deployment](PLATFORM.md). This page covers the local preview for one workspace. You can open the dashboard, add inventory, reload saved data and view Chromium through noVNC. The preview includes a read-only companion status bridge. AI requests, listing publication, automated searches and messages are disabled.
 
-Use synthetic data only. The inherited dashboard still has Canadian settings and controls for features that aren't connected. Keep real accounts and Mac backups out of this preview. The local gateway password protects one instance. It does not provide multi-user isolation.
+Use synthetic data only. Use **Location & costs** for the [Australian directory and AUD deal calculator](PLATFORM.md#australian-workspace). Enter both driving legs manually in the single-user Compose preview. The optional OSRM service runs with the multi-user deployment. Some inherited controls remain disconnected. Keep real accounts and Mac backups out of this preview. The local gateway password protects one instance. It does not provide multi-user isolation.
 
 ## Run the Docker preview
 
@@ -52,10 +52,11 @@ This uses a disposable Compose project, generated test credentials and a synthet
 | --- | --- |
 | Linux web generation, Fastify bridge, SQLite, revision checks, local backups and export | Integrated in the preview |
 | Chromium, noVNC, private Unix socket and status handshake | Integrated and tested with synthetic data |
-| Legacy backup preparation, durable job attempts and AUD transport calculations | Standalone code with tests, pending integration |
+| Legacy backup preparation and durable job attempts | Standalone code with tests, pending integration |
 | Invites, PostgreSQL and independent workspaces | Integrated in the separate [multi-user deployment](PLATFORM.md) |
 | Unattended worker | Explicit find-only searches in the multi-user deployment, tested with synthetic listings |
-| AI providers, live Marketplace workflows, Australian location data, scheduling and calendar providers | Planned |
+| Australian location, time zone, local pickup and AUD travel costs | Integrated in both dashboards |
+| AI providers, live Marketplace workflows, scheduling and calendar providers | Planned |
 | Live courier integrations | Deferred |
 
-The [implementation brief](LINUX-DOCKER-PLAN.md) describes the target release. Preserve the Mac build and its existing tests while introducing server ownership of jobs. The next milestone is Australian localisation, including verified search locations and kilometre-based pickup estimates.
+The [implementation brief](LINUX-DOCKER-PLAN.md) describes the target release. Preserve the Mac build and its existing tests while introducing server ownership of jobs.

@@ -34,7 +34,7 @@
   let revision = null,
     conflict = false,
     saveChain = Promise.resolve();
-  const allowed = new Set(['load', 'save', 'backup', 'export', 'runtimeStatus', 'chromeStatus']);
+  const allowed = new Set(['load', 'save', 'backup', 'export', 'runtimeStatus', 'chromeStatus', 'australia']);
   const deliver = (response) => window.vectorReceive(response);
   async function request(message) {
     if (!(window.VECTOR_PLATFORM && message.method === 'worker') && !allowed.has(message.method))
@@ -64,6 +64,36 @@
     if ((message.method === 'load' || message.method === 'save') && !Number.isInteger(result.revision))
       throw Error('Local service did not return a workspace revision.');
     if (message.method === 'load' || message.method === 'save') revision = result.revision;
+    if (message.method === 'load') {
+      window.vectorZone = result.value.timezone;
+      if (result.value.state) {
+        const original = result.value.state;
+        const data = JSON.parse(original);
+        if (data.version === 1 && data.currency !== 'AUD') {
+          if (
+            data.currency ||
+            !window.confirm(
+              'This older workspace has no currency marker and may contain Canadian dollar amounts. Confirm only if every amount is already in AUD. No conversion will occur. Cancel to download the original for review.',
+            )
+          ) {
+            const file = URL.createObjectURL(new Blob([original], { type: 'application/json' }));
+            const link = document.createElement('a');
+            link.href = file;
+            link.download = 'workspace-currency-review.json';
+            link.click();
+            setTimeout(() => URL.revokeObjectURL(file), 1000);
+            conflict = true;
+            throw Error('Workspace paused for currency review. The original has not been changed.');
+          }
+          await request({ method: 'backup', id: 'before-aud', args: {} });
+          data.currency = 'AUD';
+          result.value.state = JSON.stringify(data);
+          await request({ method: 'save', id: 'confirm-aud', args: { state: result.value.state } });
+        }
+      }
+    }
+    if (message.method === 'australia' && message.args.action === 'save')
+      window.vectorZone = result.value.settings.timezone;
     if (message.method === 'export' && result.value?.saved && typeof result.value.text === 'string') {
       const url = URL.createObjectURL(new Blob([result.value.text], { type: 'application/json' }));
       const link = document.createElement('a');
@@ -126,7 +156,7 @@
     #vector-worker ul{padding-left:18px}
     #vector-worker li{margin:10px 0}
     #vector-worker li span{display:block;color:#adc7cf;user-select:all}
-    </style><button type="button" data-close style="float:right">Close</button><h2>Find Marketplace listings</h2><p>Find and review only. No seller messages are sent. Marketplace search location is not verified. Check it in the browser.</p><form><label>Search terms <input name="query" required maxlength="120"></label> <label>Delay in minutes <input name="delay" type="number" min="0" max="10080" value="0"></label><p><label><input type="checkbox" name="consent" required> I authorise this find-only search.</label></p><button type="submit">Queue search</button></form><p role="alert" data-error></p><p data-status>Loading…</p><button type="button" data-pause>Pause</button> <a href="/desktop/" style="color:#9bf5e8">Open browser for sign-in or verification</a><div data-jobs></div>`;
+    </style><button type="button" data-close style="float:right">Close</button><h2>Find Marketplace listings</h2><p>Find and review only. No seller messages are sent. Set the same location and radius in Marketplace before queuing a search.</p><p data-area></p><form><label>Search terms <input name="query" required maxlength="120"></label> <label>Delay in minutes <input name="delay" type="number" min="0" max="10080" value="0"></label><p><label><input type="checkbox" name="consent" required> I authorise this find-only search.</label></p><button type="submit">Queue search</button></form><p role="alert" data-error></p><p data-status>Loading…</p><button type="button" data-pause>Pause</button> <a href="/desktop/" style="color:#9bf5e8">Open browser for sign-in or verification</a><div data-jobs></div>`;
     document.body.append(panel);
     panel.showModal?.();
     let timer,
@@ -148,9 +178,22 @@
       try {
         const state = await call({ action: 'status' });
         if (!panel.isConnected) return;
+        const area = panel.querySelector('[data-area]');
+        area.textContent = state.place
+          ? state.place.name +
+            ', ' +
+            state.place.state +
+            ' ' +
+            state.place.postcode +
+            ' · ' +
+            state.settings.radiusKm +
+            ' km · Local pickup ' +
+            (state.settings.pickup ? 'available' : 'unavailable')
+          : 'Choose a search area in Location & costs.';
         status.textContent = state.paused
           ? 'Paused · ' +
             ({
+              location: 'Check the area and kilometre radius in Marketplace, then resume.',
               manual: 'Close the desktop before resuming.',
               challenge: 'Sign in or complete verification, then resume.',
             }[state.reason] || 'Resume when ready.')
@@ -175,7 +218,24 @@
             job.query +
             ' · ' +
             job.state +
-            (job.state === 'queued' ? ' · ' + new Date(job.dueAt).toLocaleString('en-AU') : '');
+            (job.area
+              ? ' · ' +
+                job.area.name +
+                ' ' +
+                job.area.state +
+                ' ' +
+                job.area.postcode +
+                ' · ' +
+                job.area.radiusKm +
+                ' km'
+              : '') +
+            (job.state === 'queued'
+              ? ' · ' +
+                new Date(job.dueAt).toLocaleString('en-AU', {
+                  timeZone: state.settings?.timezone,
+                  timeZoneName: 'short',
+                })
+              : '');
           card.append(heading);
           if (['queued', 'running'].includes(job.state)) {
             const cancel = document.createElement('button');
@@ -269,6 +329,22 @@
     browserLink.style.color = '#a6fff2';
     browserLink.style.fontWeight = '600';
     notice.append(browserLink);
+    const australia = document.createElement('button');
+    australia.type = 'button';
+    australia.textContent = 'Location & costs';
+    Object.assign(australia.style, {
+      marginLeft: '14px',
+      padding: '6px 12px',
+      borderRadius: '6px',
+      background: '#133444',
+      color: '#a6fff2',
+      border: '1px solid #76cfc9',
+      cursor: 'pointer',
+      font: '600 13px system-ui',
+    });
+    australia.onclick = () =>
+      window.openAustralia((args) => request({ id: 'au-' + Date.now(), method: 'australia', args }));
+    notice.append(australia);
     if (window.VECTOR_PLATFORM) {
       const workerButton = document.createElement('button');
       workerButton.textContent = 'Find listings';

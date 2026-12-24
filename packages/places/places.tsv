@@ -45,7 +45,7 @@ ACT	2606	Lyons	Australia/Sydney	0	-35.3418	149.0782
 ACT	2606	O'Malley	Australia/Sydney	0	-35.3525	149.1128
 ACT	2606	O’Malley	Australia/Sydney	0	-35.3539	149.1084
 ACT	2606	Phillip	Australia/Sydney	0	-35.3453	149.0888
-ACT	2606	Phillip Dc	Australia/Sydney	0
+ACT	2606	Phillip Dc	Australia/Sydney	1
 ACT	2606	Swinger Hill	Australia/Sydney	0
 ACT	2606	Woden	Australia/Sydney	0
 ACT	2607	Farrer	Australia/Sydney	0	-35.3752	149.1037
@@ -112,7 +112,7 @@ ACT	2615	Melba	Australia/Sydney	0	-35.2092	149.0539
 ACT	2615	Spence	Australia/Sydney	0	-35.1987	149.0643
 ACT	2615	Strathnairn	Australia/Sydney	0	-35.2264	148.9944
 ACT	2617	Belconnen	Australia/Sydney	0	-35.2398	149.069
-ACT	2617	Belconnen Dc	Australia/Sydney	0
+ACT	2617	Belconnen Dc	Australia/Sydney	1
 ACT	2617	Bruce	Australia/Sydney	0	-35.2426	149.0941
 ACT	2617	Evatt	Australia/Sydney	0	-35.2105	149.0701
 ACT	2617	Giralang	Australia/Sydney	0	-35.2116	149.0961
@@ -134,7 +134,7 @@ ACT	2620	Tharwa	Australia/Sydney	0	-35.5051	149.0613
 ACT	2620	Top Naas	Australia/Sydney	0
 ACT	2900	Greenway	Australia/Sydney	0	-35.4168	149.0698
 ACT	2900	Tuggeranong	Australia/Sydney	0	-35.4989	149.1284
-ACT	2901	Tuggeranong Dc	Australia/Sydney	0
+ACT	2901	Tuggeranong Dc	Australia/Sydney	1
 ACT	2902	Kambah	Australia/Sydney	0	-35.3868	149.0608
 ACT	2902	Kambah Village	Australia/Sydney	0
 ACT	2903	Erindale Centre	Australia/Sydney	0
@@ -479,7 +479,7 @@ NSW	2015	Beaconsfield	Australia/Sydney	0	-33.9109	151.2008
 NSW	2015	Eveleigh	Australia/Sydney	0	-33.8961	151.1922
 NSW	2016	Redfern	Australia/Sydney	0	-33.8933	151.2063
 NSW	2017	Waterloo	Australia/Sydney	0	-33.8998	151.2081
-NSW	2017	Waterloo Dc	Australia/Sydney	0
+NSW	2017	Waterloo Dc	Australia/Sydney	1
 NSW	2017	Zetland	Australia/Sydney	0	-33.9072	151.2085
 NSW	2018	Eastlakes	Australia/Sydney	0	-33.9264	151.2104
 NSW	2018	Rosebery	Australia/Sydney	0	-33.9159	151.2054
@@ -519,7 +519,7 @@ NSW	2030	Watsons Bay	Australia/Sydney	0	-33.8434	151.2823
 NSW	2031	Clovelly	Australia/Sydney	0	-33.9117	151.262
 NSW	2031	Clovelly West	Australia/Sydney	0
 NSW	2031	Randwick	Australia/Sydney	0	-33.9134	151.2432
-NSW	2031	Randwick Dc	Australia/Sydney	0
+NSW	2031	Randwick Dc	Australia/Sydney	1
 NSW	2031	St Pauls	Australia/Sydney	0
 NSW	2032	Daceyville	Australia/Sydney	0	-33.9274	151.225
 NSW	2032	Kingsford	Australia/Sydney	0	-33.9244	151.2293
@@ -551,7 +551,7 @@ NSW	2042	Enmore	Australia/Sydney	0	-33.8997	151.1709
 NSW	2042	Newtown	Australia/Sydney	0	-33.8981	151.1799
 NSW	2043	Erskineville	Australia/Sydney	0	-33.9036	151.1857
 NSW	2044	St Peters	Australia/Sydney	0	-33.9121	151.1775
-NSW	2044	St Peters Dc	Australia/Sydney	0
+NSW	2044	St Peters Dc	Australia/Sydney	1
 NSW	2044	Sydenham	Australia/Sydney	0	-33.9167	151.1682
 NSW	2044	Tempe	Australia/Sydney	0	-33.9224	151.1617
 NSW	2045	Haberfield	Australia/Sydney	0	-33.8789	151.1395
@@ -588,7 +588,7 @@ NSW	2062	Cammeray	Australia/Sydney	0	-33.8224	151.213
 NSW	2063	Northbridge	Australia/Sydney	0	-33.8102	151.216
 NSW	2064	Artarmon	Australia/Sydney	0	-33.8103	151.1844
 NSW	2065	Crows Nest	Australia/Sydney	0	-33.8261	151.2027
-NSW	2065	Crows Nest Dc	Australia/Sydney	0
+NSW	2065	Crows Nest Dc	Australia/Sydney	1
 NSW	2065	Gore Hill	Australia/Sydney	0	-33.8167	151.1825
 NSW	2065	Greenwich	Australia/Sydney	0	-33.8266	151.1854
 NSW	2065	Naremburn	Australia/Sydney	0	-33.8179	151.1998
@@ -712,7 +712,7 @@ NSW	2101	Narrabeen	Australia/Sydney	0	-33.7175	151.2949
 NSW	2101	Narrabeen Peninsula	Australia/Sydney	0
 NSW	2101	North Narrabeen	Australia/Sydney	0	-33.703	151.2934
 NSW	2102	Warriewood	Australia/Sydney	0	-33.6863	151.2932
-NSW	2102	Warriewood Dc	Australia/Sydney	0
+NSW	2102	Warriewood Dc	Australia/Sydney	1
 NSW	2102	Warriewood Shopping Square	Australia/Sydney	0
 NSW	2103	Mona Vale	Australia/Sydney	0	-33.6759	151.3042
 NSW	2104	Bayview	Australia/Sydney	0	-33.6623	151.2921
@@ -811,7 +811,7 @@ NSW	2137	Concord	Australia/Sydney	0	-33.8582	151.1048
 NSW	2137	Mortlake	Australia/Sydney	0	-33.8409	151.1061
 NSW	2137	North Strathfield	Australia/Sydney	0	-33.8568	151.0878
 NSW	2138	Concord West	Australia/Sydney	0	-33.8464	151.0888
-NSW	2138	Concord West Dc	Australia/Sydney	0
+NSW	2138	Concord West Dc	Australia/Sydney	1
 NSW	2138	Liberty Grove	Australia/Sydney	0	-33.8402	151.0843
 NSW	2138	Rhodes	Australia/Sydney	0	-33.8288	151.086
 NSW	2139	Concord Repatriation Hospital	Australia/Sydney	0
@@ -832,7 +832,7 @@ NSW	2142	South Granville	Australia/Sydney	0	-33.8547	151.0109
 NSW	2143	Birrong	Australia/Sydney	0	-33.8927	151.0216
 NSW	2143	Potts Hill	Australia/Sydney	0	-33.8926	151.0296
 NSW	2143	Regents Park	Australia/Sydney	0	-33.8837	151.028
-NSW	2143	Regents Park Dc	Australia/Sydney	0
+NSW	2143	Regents Park Dc	Australia/Sydney	1
 NSW	2144	Auburn	Australia/Sydney	0	-33.854	151.03
 NSW	2144	Auburn South	Australia/Sydney	0
 NSW	2145	Constitution Hill	Australia/Sydney	0	-33.7939	150.9748
@@ -883,7 +883,7 @@ NSW	2157	Forest Glen	Australia/Sydney	0	-33.5477	151.0155
 NSW	2157	Glenorie	Australia/Sydney	0	-33.596	151.0021
 NSW	2157	Hillside	Australia/Sydney	0	-33.2794	148.2173
 NSW	2158	Dural	Australia/Sydney	0	-33.6951	151.0283
-NSW	2158	Dural Dc	Australia/Sydney	0
+NSW	2158	Dural Dc	Australia/Sydney	1
 NSW	2158	Middle Dural	Australia/Sydney	0	-33.6374	151.0163
 NSW	2158	Round Corner	Australia/Sydney	0
 NSW	2159	Arcadia	Australia/Sydney	0	-33.6199	151.0528
@@ -977,7 +977,7 @@ NSW	2193	Canterbury	Australia/Sydney	0	-33.9134	151.1158
 NSW	2193	Hurlstone Park	Australia/Sydney	0	-33.9088	151.1298
 NSW	2194	Campsie	Australia/Sydney	0	-33.9128	151.1025
 NSW	2195	Lakemba	Australia/Sydney	0	-33.9193	151.0758
-NSW	2195	Lakemba Dc	Australia/Sydney	0
+NSW	2195	Lakemba Dc	Australia/Sydney	1
 NSW	2195	Wiley Park	Australia/Sydney	0	-33.9237	151.0677
 NSW	2196	Punchbowl	Australia/Sydney	0	-33.9285	151.0526
 NSW	2196	Roselands	Australia/Sydney	0	-33.9328	151.0764
@@ -1009,13 +1009,13 @@ NSW	2207	Bexley	Australia/Sydney	0	-33.9534	151.1226
 NSW	2207	Bexley North	Australia/Sydney	0	-33.9418	151.1141
 NSW	2207	Bexley South	Australia/Sydney	0
 NSW	2208	Kingsgrove	Australia/Sydney	0	-33.9394	151.0995
-NSW	2208	Kingsgrove Dc	Australia/Sydney	0
+NSW	2208	Kingsgrove Dc	Australia/Sydney	1
 NSW	2208	Kingsway West	Australia/Sydney	0
 NSW	2209	Beverly Hills	Australia/Sydney	0	-33.9494	151.0794
 NSW	2209	Narwee	Australia/Sydney	0	-33.9466	151.0694
 NSW	2210	Lugarno	Australia/Sydney	0	-33.9824	151.0457
 NSW	2210	Peakhurst	Australia/Sydney	0	-33.9607	151.0577
-NSW	2210	Peakhurst Dc	Australia/Sydney	0
+NSW	2210	Peakhurst Dc	Australia/Sydney	1
 NSW	2210	Peakhurst Heights	Australia/Sydney	0	-33.9745	151.0553
 NSW	2210	Riverwood	Australia/Sydney	0	-33.9476	151.0533
 NSW	2211	Padstow	Australia/Sydney	0	-33.9527	151.0311
@@ -1032,7 +1032,7 @@ NSW	2216	Brighton Le Sands	Australia/Sydney	0	-33.9596	151.154
 NSW	2216	Brighton-Le-Sands	Australia/Sydney	0	-33.9601	151.1511
 NSW	2216	Kyeemagh	Australia/Sydney	0	-33.9496	151.1609
 NSW	2216	Rockdale	Australia/Sydney	0	-33.9534	151.1388
-NSW	2216	Rockdale Dc	Australia/Sydney	0
+NSW	2216	Rockdale Dc	Australia/Sydney	1
 NSW	2217	Beverley Park	Australia/Sydney	0	-33.9774	151.1321
 NSW	2217	Kogarah	Australia/Sydney	0	-33.9657	151.1353
 NSW	2217	Kogarah Bay	Australia/Sydney	0	-33.9815	151.1244
@@ -1090,7 +1090,7 @@ NSW	2232	Grays Point	Australia/Sydney	0	-34.0577	151.0798
 NSW	2232	Jibbon	Australia/Sydney	0	-34.0894	151.1476
 NSW	2232	Kareela	Australia/Sydney	0	-34.0158	151.0816
 NSW	2232	Kirrawee	Australia/Sydney	0	-34.0322	151.0729
-NSW	2232	Kirrawee Dc	Australia/Sydney	0
+NSW	2232	Kirrawee Dc	Australia/Sydney	1
 NSW	2232	Loftus	Australia/Sydney	0	-34.0459	151.0466
 NSW	2232	Marley	Australia/Sydney	0
 NSW	2232	Palona	Australia/Sydney	0
@@ -1352,7 +1352,7 @@ NSW	2287	Minmi	Australia/Sydney	0	-32.8794	151.6191
 NSW	2287	Rankin Park	Australia/Sydney	0	-32.9252	151.6805
 NSW	2287	Summer Hill	Australia/Sydney	0	-33.8915	151.1382
 NSW	2287	Wallsend	Australia/Sydney	0	-32.9033	151.6723
-NSW	2287	Wallsend Dc	Australia/Sydney	0
+NSW	2287	Wallsend Dc	Australia/Sydney	1
 NSW	2287	Wallsend South	Australia/Sydney	0
 NSW	2289	Adamstown	Australia/Sydney	0	-32.9359	151.725
 NSW	2289	Adamstown Heights	Australia/Sydney	0	-32.9484	151.7114
@@ -1397,7 +1397,7 @@ NSW	2300	Newcastle East	Australia/Sydney	0	-32.9276	151.7888
 NSW	2300	The Hill	Australia/Sydney	0	-32.9323	151.7763
 NSW	2302	Newcastle West	Australia/Sydney	0	-32.9269	151.7618
 NSW	2303	Hamilton	Australia/Sydney	0	-32.9231	151.7458
-NSW	2303	Hamilton Dc	Australia/Sydney	0
+NSW	2303	Hamilton Dc	Australia/Sydney	1
 NSW	2303	Hamilton East	Australia/Sydney	0	-32.9276	151.755
 NSW	2303	Hamilton South	Australia/Sydney	0	-32.9348	151.7448
 NSW	2304	Kooragang	Australia/Sydney	0	-32.8819	151.7651
@@ -1528,7 +1528,7 @@ NSW	2323	Freemans Waterhole	Australia/Sydney	0	-32.9899	151.4849
 NSW	2323	Green Hills	Australia/Sydney	0	-32.9176	149.5836
 NSW	2323	Greenhills	Australia/Sydney	0	-32.1333	149.8167
 NSW	2323	Metford	Australia/Sydney	0	-32.7674	151.61
-NSW	2323	Metford Dc	Australia/Sydney	0
+NSW	2323	Metford Dc	Australia/Sydney	1
 NSW	2323	Mount Vincent	Australia/Sydney	0	-32.9322	151.463
 NSW	2323	Mulbring	Australia/Sydney	0	-32.8981	151.4808
 NSW	2323	Pitnacree	Australia/Sydney	0	-32.738	151.5878
@@ -1677,7 +1677,7 @@ NSW	2330	Roughit	Australia/Sydney	0	-32.5718	151.2468
 NSW	2330	Scotts Flat	Australia/Sydney	0	-32.6051	151.2432
 NSW	2330	Sedgefield	Australia/Sydney	0	-32.5462	151.2351
 NSW	2330	Singleton	Australia/Sydney	0	-32.568	151.1751
-NSW	2330	Singleton Dc	Australia/Sydney	0
+NSW	2330	Singleton Dc	Australia/Sydney	1
 NSW	2330	Singleton Heights	Australia/Sydney	0	-32.5432	151.1615
 NSW	2330	St Clair	Australia/Sydney	0	-32.3691	151.2504
 NSW	2330	Warkworth	Australia/Sydney	0	-32.5614	151.0276
@@ -1862,7 +1862,7 @@ NSW	2350	Abington	Australia/Sydney	0	-30.3008	151.243
 NSW	2350	Acacia Park	Australia/Sydney	0
 NSW	2350	Argyle	Australia/Sydney	0
 NSW	2350	Armidale	Australia/Sydney	0	-30.5107	151.6636
-NSW	2350	Armidale Dc	Australia/Sydney	0
+NSW	2350	Armidale Dc	Australia/Sydney	1
 NSW	2350	Armidale East	Australia/Sydney	0
 NSW	2350	Ben Venue	Australia/Sydney	0
 NSW	2350	Bona Vista	Australia/Sydney	0
@@ -2421,7 +2421,7 @@ NSW	2430	Red Head	Australia/Sydney	0	-32.0595	152.5403
 NSW	2430	Saltwater	Australia/Sydney	0	-32.0086	152.5488
 NSW	2430	Tallwoods Village	Australia/Sydney	0	-32.0552	152.5082
 NSW	2430	Taree	Australia/Sydney	0	-31.9016	152.4574
-NSW	2430	Taree Dc	Australia/Sydney	0
+NSW	2430	Taree Dc	Australia/Sydney	1
 NSW	2430	Taree South	Australia/Sydney	0	-31.9387	152.4588
 NSW	2430	Taree West	Australia/Sydney	0
 NSW	2430	Tinonee	Australia/Sydney	0	-31.9396	152.4106
@@ -2636,7 +2636,7 @@ NSW	2450	Bonville	Australia/Sydney	0	-30.369	153.0392
 NSW	2450	Brooklana	Australia/Sydney	0	-30.285	152.8654
 NSW	2450	Bucca	Australia/Sydney	0	-30.1759	153.0909
 NSW	2450	Coffs Harbour	Australia/Sydney	0	-30.2909	153.1178
-NSW	2450	Coffs Harbour Dc	Australia/Sydney	0
+NSW	2450	Coffs Harbour Dc	Australia/Sydney	1
 NSW	2450	Coffs Harbour Jetty	Australia/Sydney	0
 NSW	2450	Coffs Harbour Plaza	Australia/Sydney	0
 NSW	2450	Coramba	Australia/Sydney	0	-30.2121	153.0183
@@ -3058,7 +3058,7 @@ NSW	2477	Uralba	Australia/Sydney	0	-28.873	153.4681
 NSW	2477	Wardell	Australia/Sydney	0	-28.9476	153.4613
 NSW	2477	Wollongbar	Australia/Sydney	0	-28.822	153.4193
 NSW	2478	Ballina	Australia/Sydney	0	-28.8596	153.5605
-NSW	2478	Ballina Dc	Australia/Sydney	0
+NSW	2478	Ballina Dc	Australia/Sydney	1
 NSW	2478	Coolgardie	Australia/Sydney	0	-28.9217	153.4648
 NSW	2478	Cumbalum	Australia/Sydney	0	-28.8218	153.5336
 NSW	2478	East Ballina	Australia/Sydney	0	-28.8578	153.5876
@@ -3125,7 +3125,7 @@ NSW	2480	Leycester	Australia/Sydney	0	-28.7738	153.1783
 NSW	2480	Lillian Rock	Australia/Sydney	0	-28.5331	153.1617
 NSW	2480	Lindendale	Australia/Sydney	0	-28.8273	153.3737
 NSW	2480	Lismore	Australia/Sydney	0	-28.8093	153.2862
-NSW	2480	Lismore Dc	Australia/Sydney	0
+NSW	2480	Lismore Dc	Australia/Sydney	1
 NSW	2480	Lismore Heights	Australia/Sydney	0	-28.8038	153.2991
 NSW	2480	Loftville	Australia/Sydney	0	-28.8383	153.2608
 NSW	2480	Marom Creek	Australia/Sydney	0	-28.9051	153.3624
@@ -3231,7 +3231,7 @@ NSW	2484	Midginbil	Australia/Sydney	0	-28.4932	153.2689
 NSW	2484	Mount Burrell	Australia/Sydney	0	-28.5016	153.1942
 NSW	2484	Mount Warning	Australia/Sydney	0	-28.3873	153.3221
 NSW	2484	Murwillumbah	Australia/Sydney	0	-28.3316	153.3823
-NSW	2484	Murwillumbah Dc	Australia/Sydney	0
+NSW	2484	Murwillumbah Dc	Australia/Sydney	1
 NSW	2484	Murwillumbah South	Australia/Sydney	0	-28.3273	153.3934
 NSW	2484	Nobbys Creek	Australia/Sydney	0	-28.2983	153.3406
 NSW	2484	North Arm	Australia/Sydney	0	-28.3293	153.3432
@@ -3269,7 +3269,7 @@ NSW	2486	Glengarrie	Australia/Sydney	0	-28.2281	153.4022
 NSW	2486	Piggabeen	Australia/Sydney	0	-28.1929	153.4461
 NSW	2486	Terranora	Australia/Sydney	0	-28.2359	153.507
 NSW	2486	Tweed Heads South	Australia/Sydney	0	-28.1992	153.5337
-NSW	2486	Tweed Heads South Dc	Australia/Sydney	0
+NSW	2486	Tweed Heads South Dc	Australia/Sydney	1
 NSW	2486	Upper Duroby	Australia/Sydney	0	-28.2463	153.4406
 NSW	2487	Casuarina	Australia/Sydney	0	-28.2991	153.5718
 NSW	2487	Chinderah	Australia/Sydney	0	-28.2367	153.5543
@@ -3297,7 +3297,7 @@ NSW	2500	North Wollongong	Australia/Sydney	0	-34.4117	150.8955
 NSW	2500	Spring Hill	Australia/Sydney	0	-34.4454	150.8684
 NSW	2500	West Wollongong	Australia/Sydney	0	-34.4238	150.8683
 NSW	2500	Wollongong	Australia/Sydney	0	-34.4244	150.8933
-NSW	2500	Wollongong Dc	Australia/Sydney	0
+NSW	2500	Wollongong Dc	Australia/Sydney	1
 NSW	2500	Wollongong North	Australia/Sydney	0	-34.4057	150.8976
 NSW	2500	Wollongong West	Australia/Sydney	0	-34.4248	150.8642
 NSW	2502	Cringila	Australia/Sydney	0	-34.4716	150.8718
@@ -3350,7 +3350,7 @@ NSW	2526	Kembla Heights	Australia/Sydney	0	-34.4309	150.8078
 NSW	2526	Mount Kembla	Australia/Sydney	0	-34.4317	150.8217
 NSW	2526	Stream Hill	Australia/Sydney	0	-34.4731	150.7814
 NSW	2526	Unanderra	Australia/Sydney	0	-34.4556	150.8407
-NSW	2526	Unanderra Dc	Australia/Sydney	0
+NSW	2526	Unanderra Dc	Australia/Sydney	1
 NSW	2527	Albion Park	Australia/Sydney	0	-34.5821	150.7757
 NSW	2527	Albion Park Rail	Australia/Sydney	0	-34.5661	150.8007
 NSW	2527	Calderwood	Australia/Sydney	0	-34.564	150.7459
@@ -3371,7 +3371,7 @@ NSW	2529	Blackbutt	Australia/Sydney	0	-34.5706	150.834
 NSW	2529	Dunmore	Australia/Sydney	0	-34.599	150.8432
 NSW	2529	Flinders	Australia/Sydney	0	-34.5804	150.8465
 NSW	2529	Oak Flats	Australia/Sydney	0	-34.5624	150.8205
-NSW	2529	Oak Flats Dc	Australia/Sydney	0
+NSW	2529	Oak Flats Dc	Australia/Sydney	1
 NSW	2529	Shell Cove	Australia/Sydney	0	-34.5909	150.8619
 NSW	2529	Shellharbour	Australia/Sydney	0	-34.5783	150.8643
 NSW	2529	Shellharbour City Centre	Australia/Sydney	0	-34.566	150.8374
@@ -3574,7 +3574,7 @@ NSW	2541	Bangalee	Australia/Sydney	0	-34.8435	150.557
 NSW	2541	Bomaderry	Australia/Sydney	0	-34.8452	150.6041
 NSW	2541	North Nowra	Australia/Sydney	0	-34.8577	150.5801
 NSW	2541	Nowra	Australia/Sydney	0	-34.8827	150.6052
-NSW	2541	Nowra Dc	Australia/Sydney	0
+NSW	2541	Nowra Dc	Australia/Sydney	1
 NSW	2541	Nowra East	Australia/Sydney	0
 NSW	2541	Nowra North	Australia/Sydney	0	-34.8582	150.5748
 NSW	2541	South Nowra	Australia/Sydney	0	-34.9092	150.604
@@ -3733,7 +3733,7 @@ NSW	2565	Ingleburn	Australia/Sydney	0	-34.0033	150.8672
 NSW	2565	Macquarie Links	Australia/Sydney	0	-33.9803	150.8724
 NSW	2566	Bow Bowing	Australia/Sydney	0	-34.0169	150.8389
 NSW	2566	Minto	Australia/Sydney	0	-34.0297	150.8508
-NSW	2566	Minto Dc	Australia/Sydney	0
+NSW	2566	Minto Dc	Australia/Sydney	1
 NSW	2566	Minto Heights	Australia/Sydney	0	-34.0357	150.8723
 NSW	2566	Raby	Australia/Sydney	0	-34.019	150.8171
 NSW	2566	St Andrews	Australia/Sydney	0	-34.0219	150.8299
@@ -3742,7 +3742,7 @@ NSW	2567	Currans Hill	Australia/Sydney	0	-34.0449	150.7713
 NSW	2567	Harrington Park	Australia/Sydney	0	-34.026	150.7374
 NSW	2567	Mount Annan	Australia/Sydney	0	-34.0588	150.7581
 NSW	2567	Narellan	Australia/Sydney	0	-34.0445	150.735
-NSW	2567	Narellan Dc	Australia/Sydney	0
+NSW	2567	Narellan Dc	Australia/Sydney	1
 NSW	2567	Narellan Vale	Australia/Sydney	0	-34.0531	150.7449
 NSW	2567	Smeaton Grange	Australia/Sydney	0	-34.0368	150.7574
 NSW	2568	Menangle	Australia/Sydney	0	-34.1347	150.7338
@@ -3868,7 +3868,7 @@ NSW	2580	Currawang	Australia/Sydney	0	-34.9666	149.514
 NSW	2580	Curraweela	Australia/Sydney	0	-34.2537	149.7892
 NSW	2580	Golspie	Australia/Sydney	0	-34.2864	149.6859
 NSW	2580	Goulburn	Australia/Sydney	0	-34.7446	149.7183
-NSW	2580	Goulburn Dc	Australia/Sydney	0
+NSW	2580	Goulburn Dc	Australia/Sydney	1
 NSW	2580	Goulburn North	Australia/Sydney	0
 NSW	2580	Greenwich Park	Australia/Sydney	0	-34.6169	149.9048
 NSW	2580	Gundary	Australia/Sydney	0	-34.8332	149.7929
@@ -4046,7 +4046,7 @@ NSW	2620	Karabar	Australia/Sydney	0	-35.3695	149.2294
 NSW	2620	Letchworth	Australia/Sydney	0
 NSW	2620	Michelago	Australia/Sydney	0	-35.7283	149.1747
 NSW	2620	Queanbeyan	Australia/Sydney	0	-35.3524	149.2296
-NSW	2620	Queanbeyan Dc	Australia/Sydney	0
+NSW	2620	Queanbeyan Dc	Australia/Sydney	1
 NSW	2620	Queanbeyan East	Australia/Sydney	0	-35.348	149.2438
 NSW	2620	Queanbeyan West	Australia/Sydney	0	-35.3582	149.2095
 NSW	2620	Ridgeway	Australia/Sydney	0	-35.3389	149.2609
@@ -4272,7 +4272,7 @@ NSW	2640	Bungowannah	Australia/Sydney	0	-36.0014	146.7674
 NSW	2640	East Albury	Australia/Sydney	0	-36.0812	146.9373
 NSW	2640	Ettamogah	Australia/Sydney	0	-36.0113	146.973
 NSW	2640	Glenroy	Australia/Sydney	0	-36.0524	146.9114
-NSW	2640	Lavington Dc	Australia/Sydney	0
+NSW	2640	Lavington Dc	Australia/Sydney	1
 NSW	2640	Moorwatha	Australia/Sydney	0	-35.9145	146.7298
 NSW	2640	North Albury	Australia/Sydney	0	-36.0588	146.932
 NSW	2640	Ournie	Australia/Sydney	0	-35.9433	147.8418
@@ -4286,7 +4286,7 @@ NSW	2640	Wirlinga	Australia/Sydney	0	-36.0402	147.0243
 NSW	2640	Wymah	Australia/Sydney	0	-36.0202	147.2782
 NSW	2641	Hamilton Valley	Australia/Sydney	0	-36.0322	146.9091
 NSW	2641	Lavington	Australia/Sydney	0	-36.0423	146.9397
-NSW	2641	Lavington Dc	Australia/Sydney	0
+NSW	2641	Lavington Dc	Australia/Sydney	1
 NSW	2641	Springdale Heights	Australia/Sydney	0	-36.0298	146.9499
 NSW	2642	Bidgeemia	Australia/Sydney	0	-35.4049	146.4722
 NSW	2642	Brocklesby	Australia/Sydney	0	-35.8175	146.6719
@@ -4561,7 +4561,7 @@ NSW	2680	Beelbangera	Australia/Sydney	0	-34.2498	146.101
 NSW	2680	Benerembah	Australia/Sydney	0	-34.3568	145.8714
 NSW	2680	Bilbul	Australia/Sydney	0	-34.2749	146.1411
 NSW	2680	Griffith	Australia/Sydney	0	-34.2834	146.0515
-NSW	2680	Griffith Dc	Australia/Sydney	0
+NSW	2680	Griffith Dc	Australia/Sydney	1
 NSW	2680	Griffith East	Australia/Sydney	0
 NSW	2680	Hanwood	Australia/Sydney	0	-34.3381	146.0462
 NSW	2680	Kooba	Australia/Sydney	0	-34.4269	146.1043
@@ -4907,7 +4907,7 @@ NSW	2760	St Marys South	Australia/Sydney	0
 NSW	2761	Colebee	Australia/Sydney	0	-33.7228	150.8555
 NSW	2761	Dean Park	Australia/Sydney	0	-33.7351	150.8579
 NSW	2761	Glendenning	Australia/Sydney	0	-33.7439	150.8537
-NSW	2761	Glendenning Dc	Australia/Sydney	0
+NSW	2761	Glendenning Dc	Australia/Sydney	1
 NSW	2761	Hassall Grove	Australia/Sydney	0	-33.7305	150.8377
 NSW	2761	Oakhurst	Australia/Sydney	0	-33.7392	150.8377
 NSW	2761	Plumpton	Australia/Sydney	0	-33.7521	150.8367
@@ -4986,7 +4986,7 @@ NSW	2778	Linden	Australia/Sydney	0	-33.7147	150.502
 NSW	2778	Woodford	Australia/Sydney	0	-33.7363	150.4773
 NSW	2779	Hazelbrook	Australia/Sydney	0	-33.7206	150.4559
 NSW	2780	Katoomba	Australia/Sydney	0	-33.7121	150.3105
-NSW	2780	Katoomba Dc	Australia/Sydney	0
+NSW	2780	Katoomba Dc	Australia/Sydney	1
 NSW	2780	Leura	Australia/Sydney	0	-33.7124	150.3351
 NSW	2780	Medlow Bath	Australia/Sydney	0	-33.677	150.2855
 NSW	2780	Yosemite	Australia/Sydney	0
@@ -5052,7 +5052,7 @@ NSW	2790	Jenolan Caves	Australia/Sydney	0	-33.8167	150.0333
 NSW	2790	Kanimbla	Australia/Sydney	0	-33.6258	150.1973
 NSW	2790	Lidsdale	Australia/Sydney	0	-33.3823	150.086
 NSW	2790	Lithgow	Australia/Sydney	0	-33.4822	150.1544
-NSW	2790	Lithgow Dc	Australia/Sydney	0
+NSW	2790	Lithgow Dc	Australia/Sydney	1
 NSW	2790	Little Hartley	Australia/Sydney	0	-33.5783	150.1997
 NSW	2790	Littleton	Australia/Sydney	0	-33.4942	150.1373
 NSW	2790	Lowther	Australia/Sydney	0	-33.6267	150.1166
@@ -5244,7 +5244,7 @@ NSW	2800	Narrambla	Australia/Sydney	0
 NSW	2800	Nashdale	Australia/Sydney	0	-33.3011	149.0116
 NSW	2800	Ophir	Australia/Sydney	0	-33.1562	149.206
 NSW	2800	Orange	Australia/Sydney	0	-33.2793	149.0958
-NSW	2800	Orange Dc	Australia/Sydney	0
+NSW	2800	Orange Dc	Australia/Sydney	1
 NSW	2800	Orange East	Australia/Sydney	0
 NSW	2800	Orange Moulder Street	Australia/Sydney	0
 NSW	2800	Panuara	Australia/Sydney	0	-33.5035	148.9405
@@ -5392,7 +5392,7 @@ NSW	2830	Cumboogle	Australia/Sydney	0	-32.3436	148.598
 NSW	2830	Delroy Gardens	Australia/Sydney	0
 NSW	2830	Dickygundi	Australia/Sydney	0
 NSW	2830	Dubbo	Australia/Sydney	0	-32.2548	148.6152
-NSW	2830	Dubbo Dc	Australia/Sydney	0
+NSW	2830	Dubbo Dc	Australia/Sydney	1
 NSW	2830	Dubbo East	Australia/Sydney	0
 NSW	2830	Dubbo Grove	Australia/Sydney	0
 NSW	2830	Dubbo West	Australia/Sydney	0
@@ -5818,7 +5818,7 @@ NT	0820	Bayview	Australia/Darwin	0	-12.4386	130.857
 NT	0820	Charles Darwin	Australia/Darwin	0	-12.4338	130.8737
 NT	0820	Coonawarra	Australia/Darwin	0	-12.4358	130.9116
 NT	0820	Cullen Bay	Australia/Darwin	0
-NT	0820	Darwin Dc	Australia/Darwin	0
+NT	0820	Darwin Dc	Australia/Darwin	1
 NT	0820	Darwin International Airport	Australia/Darwin	0
 NT	0820	Darwin Mc	Australia/Darwin	0
 NT	0820	East Point	Australia/Darwin	0	-12.4113	130.829
@@ -6193,8 +6193,8 @@ NT	4825	Ranken	Australia/Darwin	0	-19.9843	137.267
 QLD	4000	Brisbane	Australia/Brisbane	0	-27.4679	153.0281
 QLD	4000	Brisbane Adelaide Street	Australia/Brisbane	0
 QLD	4000	Brisbane City	Australia/Brisbane	0	-27.4679	153.0281
-QLD	4000	Brisbane City Dc	Australia/Brisbane	0
-QLD	4000	Brisbane Gpo	Australia/Brisbane	0
+QLD	4000	Brisbane City Dc	Australia/Brisbane	1
+QLD	4000	Brisbane Gpo	Australia/Brisbane	1
 QLD	4000	Brisbane-City	Australia/Brisbane	0	-27.4686	153.0267
 QLD	4000	Parliament House	Australia/Brisbane	0
 QLD	4000	Petrie Terrace	Australia/Brisbane	0	-27.4625	153.013
@@ -6233,7 +6233,7 @@ QLD	4009	Eagle Farm	Australia/Brisbane	0	-27.4329	153.0896
 QLD	4009	Eagle Farm Bc	Australia/Brisbane	0
 QLD	4010	Albion	Australia/Brisbane	0	-27.4313	153.044
 QLD	4010	Albion Bc	Australia/Brisbane	0
-QLD	4010	Albion Dc	Australia/Brisbane	0
+QLD	4010	Albion Dc	Australia/Brisbane	1
 QLD	4010	Breakfast Creek	Australia/Brisbane	0	-27.4417	153.0417
 QLD	4011	Clayfield	Australia/Brisbane	0	-27.4194	153.0541
 QLD	4011	Eagle Junction	Australia/Brisbane	0
@@ -6249,7 +6249,7 @@ QLD	4014	Nudgee	Australia/Brisbane	0	-27.3671	153.0874
 QLD	4014	Nudgee Beach	Australia/Brisbane	0	-27.347	153.1023
 QLD	4014	Virginia	Australia/Brisbane	0	-27.3801	153.0626
 QLD	4014	Virginia Bc	Australia/Brisbane	0
-QLD	4014	Virginia Dc	Australia/Brisbane	0
+QLD	4014	Virginia Dc	Australia/Brisbane	1
 QLD	4017	Bracken Ridge	Australia/Brisbane	0	-27.3217	153.0324
 QLD	4017	Brighton	Australia/Brisbane	0	-27.2992	153.0566
 QLD	4017	Brighton Eventide	Australia/Brisbane	0
@@ -6257,13 +6257,13 @@ QLD	4017	Brighton Nathan Street	Australia/Brisbane	0
 QLD	4017	Deagon	Australia/Brisbane	0	-27.3286	153.0612
 QLD	4017	Nashville	Australia/Brisbane	0	-27.3062	153.0497
 QLD	4017	Sandgate	Australia/Brisbane	0	-27.3168	153.0662
-QLD	4017	Sandgate Dc	Australia/Brisbane	0
+QLD	4017	Sandgate Dc	Australia/Brisbane	1
 QLD	4017	Shorncliffe	Australia/Brisbane	0	-27.3264	153.0812
 QLD	4018	Fitzgibbon	Australia/Brisbane	0	-27.3414	153.0303
 QLD	4018	Taigum	Australia/Brisbane	0	-27.3439	153.0455
 QLD	4019	Clontarf	Australia/Brisbane	0	-27.2475	153.0856
 QLD	4019	Clontarf Beach	Australia/Brisbane	0
-QLD	4019	Clontarf Dc	Australia/Brisbane	0
+QLD	4019	Clontarf Dc	Australia/Brisbane	1
 QLD	4019	Humpybong	Australia/Brisbane	0
 QLD	4019	Margate	Australia/Brisbane	0	-27.2427	153.1043
 QLD	4019	Margate Beach	Australia/Brisbane	0
@@ -6323,7 +6323,7 @@ QLD	4053	Somerset Hills	Australia/Brisbane	0
 QLD	4053	Stafford	Australia/Brisbane	0	-27.4093	153.0134
 QLD	4053	Stafford Bc	Australia/Brisbane	0
 QLD	4053	Stafford City	Australia/Brisbane	0
-QLD	4053	Stafford Dc	Australia/Brisbane	0
+QLD	4053	Stafford Dc	Australia/Brisbane	1
 QLD	4053	Stafford Heights	Australia/Brisbane	0	-27.3978	153.0091
 QLD	4054	Arana Hills	Australia/Brisbane	0	-27.3917	152.9548
 QLD	4054	Grovely	Australia/Brisbane	0	-27.4667	152.9667
@@ -6331,14 +6331,14 @@ QLD	4054	Keperra	Australia/Brisbane	0	-27.4123	152.9531
 QLD	4055	Bunya	Australia/Brisbane	0	-27.3652	152.9329
 QLD	4055	Ferny Grove	Australia/Brisbane	0	-27.4023	152.927
 QLD	4055	Ferny Hills	Australia/Brisbane	0	-27.3942	152.9406
-QLD	4055	Ferny Hills Dc	Australia/Brisbane	0
+QLD	4055	Ferny Hills Dc	Australia/Brisbane	1
 QLD	4055	Kedron Upper	Australia/Brisbane	0	-27.4188	152.9178
 QLD	4055	Upper Kedron	Australia/Brisbane	0	-27.4187	152.9191
 QLD	4059	Ballymore	Australia/Brisbane	0
 QLD	4059	Ithaca	Australia/Brisbane	0	-27.45	152.9833
 QLD	4059	Kelvin Grove	Australia/Brisbane	0	-27.4507	153.0128
 QLD	4059	Kelvin Grove Bc	Australia/Brisbane	0
-QLD	4059	Kelvin Grove Dc	Australia/Brisbane	0
+QLD	4059	Kelvin Grove Dc	Australia/Brisbane	1
 QLD	4059	Normanby	Australia/Brisbane	0	-27.4531	153.0111
 QLD	4059	Red Hill	Australia/Brisbane	0	-27.4533	153.0039
 QLD	4060	Ashgrove	Australia/Brisbane	0	-27.443	152.9878
@@ -6361,7 +6361,7 @@ QLD	4066	Mount Coot-Tha	Australia/Brisbane	0	-27.4736	152.9622
 QLD	4066	Stuartholme	Australia/Brisbane	0
 QLD	4066	Toowong	Australia/Brisbane	0	-27.4833	152.9891
 QLD	4066	Toowong Bc	Australia/Brisbane	0
-QLD	4066	Toowong Dc	Australia/Brisbane	0
+QLD	4066	Toowong Dc	Australia/Brisbane	1
 QLD	4066	Torwood	Australia/Brisbane	0
 QLD	4067	Ironside	Australia/Brisbane	0
 QLD	4067	St Lucia	Australia/Brisbane	0	-27.4964	153.0008
@@ -6375,7 +6375,7 @@ QLD	4069	Brookfield	Australia/Brisbane	0	-27.496	152.9118
 QLD	4069	Chapel Hill	Australia/Brisbane	0	-27.499	152.9491
 QLD	4069	Fig Tree Pocket	Australia/Brisbane	0	-27.528	152.9611
 QLD	4069	Kenmore	Australia/Brisbane	0	-27.5149	152.9389
-QLD	4069	Kenmore Dc	Australia/Brisbane	0
+QLD	4069	Kenmore Dc	Australia/Brisbane	1
 QLD	4069	Kenmore East	Australia/Brisbane	0
 QLD	4069	Kenmore Hills	Australia/Brisbane	0	-27.4999	152.9292
 QLD	4069	Lone Pine	Australia/Brisbane	0
@@ -6413,7 +6413,7 @@ QLD	4077	Inala Heights	Australia/Brisbane	0
 QLD	4077	Inala West	Australia/Brisbane	0
 QLD	4077	Richlands	Australia/Brisbane	0	-27.5925	152.9561
 QLD	4077	Richlands Bc	Australia/Brisbane	0
-QLD	4077	Richlands Dc	Australia/Brisbane	0
+QLD	4077	Richlands Dc	Australia/Brisbane	1
 QLD	4077	Serviceton	Australia/Brisbane	0
 QLD	4078	Ellen Grove	Australia/Brisbane	0	-27.6174	152.9454
 QLD	4078	Forest Lake	Australia/Brisbane	0	-27.6203	152.9638
@@ -6429,7 +6429,7 @@ QLD	4102	Dutton Park	Australia/Brisbane	0	-27.4943	153.0259
 QLD	4102	Princess Alexandra Hospital	Australia/Brisbane	0
 QLD	4102	Woolloongabba	Australia/Brisbane	0	-27.4932	153.0377
 QLD	4103	Annerley	Australia/Brisbane	0	-27.5121	153.0323
-QLD	4103	Annerley Dc	Australia/Brisbane	0
+QLD	4103	Annerley Dc	Australia/Brisbane	1
 QLD	4103	Fairfield	Australia/Brisbane	0	-27.5067	153.0246
 QLD	4103	Fairfield Gardens	Australia/Brisbane	0
 QLD	4103	Thompson Estate	Australia/Brisbane	0
@@ -6442,7 +6442,7 @@ QLD	4105	Tennyson	Australia/Brisbane	0	-27.5249	153.0049
 QLD	4105	Yeerongpilly	Australia/Brisbane	0	-27.5251	153.0163
 QLD	4106	Brisbane Market	Australia/Brisbane	0
 QLD	4106	Rocklea	Australia/Brisbane	0	-27.5513	153.0103
-QLD	4106	Rocklea Dc	Australia/Brisbane	0
+QLD	4106	Rocklea Dc	Australia/Brisbane	1
 QLD	4107	Salisbury	Australia/Brisbane	0	-27.5522	153.0341
 QLD	4107	Salisbury East	Australia/Brisbane	0
 QLD	4108	Archerfield	Australia/Brisbane	0	-27.5653	153.0172
@@ -6457,7 +6457,7 @@ QLD	4109	Sunnybank Hills	Australia/Brisbane	0	-27.5954	153.0522
 QLD	4109	Sunnybank South	Australia/Brisbane	0
 QLD	4110	Acacia Ridge	Australia/Brisbane	0	-27.585	153.0227
 QLD	4110	Acacia Ridge Bc	Australia/Brisbane	0
-QLD	4110	Acacia Ridge Dc	Australia/Brisbane	0
+QLD	4110	Acacia Ridge Dc	Australia/Brisbane	1
 QLD	4110	Heathwood	Australia/Brisbane	0	-27.6321	152.9864
 QLD	4110	Heathwood Df	Australia/Brisbane	0
 QLD	4110	Larapinta	Australia/Brisbane	0	-27.6411	153.0102
@@ -6472,7 +6472,7 @@ QLD	4113	Runcorn	Australia/Brisbane	0	-27.5986	153.0761
 QLD	4114	Kingston	Australia/Brisbane	0	-27.6563	153.111
 QLD	4114	Logan Central	Australia/Brisbane	0	-27.6426	153.1079
 QLD	4114	Logan City Bc	Australia/Brisbane	0
-QLD	4114	Logan City Dc	Australia/Brisbane	0
+QLD	4114	Logan City Dc	Australia/Brisbane	1
 QLD	4114	Trinder Park	Australia/Brisbane	0
 QLD	4114	Woodridge	Australia/Brisbane	0	-27.6286	153.1063
 QLD	4114	Woodridge East	Australia/Brisbane	0
@@ -6503,7 +6503,7 @@ QLD	4121	Tarragindi	Australia/Brisbane	0	-27.526	153.0448
 QLD	4121	Wellers Hill	Australia/Brisbane	0	-27.5333	153.05
 QLD	4122	Mansfield	Australia/Brisbane	0	-27.5349	153.1012
 QLD	4122	Mansfield Bc	Australia/Brisbane	0
-QLD	4122	Mansfield Dc	Australia/Brisbane	0
+QLD	4122	Mansfield Dc	Australia/Brisbane	1
 QLD	4122	Mount Gravatt	Australia/Brisbane	0	-27.5369	153.0742
 QLD	4122	Mount Gravatt East	Australia/Brisbane	0	-27.5324	153.085
 QLD	4122	Upper Mount Gravatt	Australia/Brisbane	0	-27.5555	153.0832
@@ -6533,13 +6533,13 @@ QLD	4128	Tanah Merah	Australia/Brisbane	0	-27.6722	153.1722
 QLD	4129	Logandale	Australia/Brisbane	0
 QLD	4129	Loganholme	Australia/Brisbane	0	-27.6812	153.1835
 QLD	4129	Loganholme Bc	Australia/Brisbane	0
-QLD	4129	Loganholme Dc	Australia/Brisbane	0
+QLD	4129	Loganholme Dc	Australia/Brisbane	1
 QLD	4130	Carbrook	Australia/Brisbane	0	-27.674	153.2501
 QLD	4130	Cornubia	Australia/Brisbane	0	-27.6671	153.2046
 QLD	4131	Loganlea	Australia/Brisbane	0	-27.6778	153.1301
 QLD	4131	Meadowbrook	Australia/Brisbane	0	-27.6653	153.1427
 QLD	4132	Crestmead	Australia/Brisbane	0	-27.69	153.0896
-QLD	4132	Crestmead Dc	Australia/Brisbane	0
+QLD	4132	Crestmead Dc	Australia/Brisbane	1
 QLD	4132	Marsden	Australia/Brisbane	0	-27.6753	153.0967
 QLD	4132	Marsden Postal Depot	Australia/Brisbane	0
 QLD	4133	Chambers Flat	Australia/Brisbane	0	-27.7328	153.0833
@@ -6548,7 +6548,7 @@ QLD	4133	Waterford	Australia/Brisbane	0	-27.7093	153.1513
 QLD	4133	Waterford West	Australia/Brisbane	0	-27.6887	153.1247
 QLD	4151	Coorparoo	Australia/Brisbane	0	-27.498	153.06
 QLD	4151	Coorparoo Bc	Australia/Brisbane	0
-QLD	4151	Coorparoo Dc	Australia/Brisbane	0
+QLD	4151	Coorparoo Dc	Australia/Brisbane	1
 QLD	4152	Camp Hill	Australia/Brisbane	0	-27.4934	153.0764
 QLD	4152	Carina	Australia/Brisbane	0	-27.4888	153.0975
 QLD	4152	Carina Heights	Australia/Brisbane	0	-27.5032	153.0921
@@ -6565,7 +6565,7 @@ QLD	4156	Burbank	Australia/Brisbane	0	-27.5622	153.1585
 QLD	4156	Mackenzie	Australia/Brisbane	0	-27.5427	153.1245
 QLD	4157	Capalaba	Australia/Brisbane	0	-27.5346	153.1995
 QLD	4157	Capalaba Bc	Australia/Brisbane	0
-QLD	4157	Capalaba Dc	Australia/Brisbane	0
+QLD	4157	Capalaba Dc	Australia/Brisbane	1
 QLD	4157	Capalaba West	Australia/Brisbane	0
 QLD	4157	Sheldon	Australia/Brisbane	0	-27.5776	153.2021
 QLD	4158	Thorneside	Australia/Brisbane	0	-27.4856	153.2024
@@ -6575,7 +6575,7 @@ QLD	4160	Ormiston	Australia/Brisbane	0	-27.5132	153.2552
 QLD	4160	Wellington Point	Australia/Brisbane	0	-27.4973	153.2379
 QLD	4161	Alexandra Hills	Australia/Brisbane	0	-27.5274	153.2241
 QLD	4163	Cleveland	Australia/Brisbane	0	-27.5312	153.2694
-QLD	4163	Cleveland Dc	Australia/Brisbane	0
+QLD	4163	Cleveland Dc	Australia/Brisbane	1
 QLD	4164	Pinklands	Australia/Brisbane	0
 QLD	4164	Thornlands	Australia/Brisbane	0	-27.5627	153.2651
 QLD	4165	Mount Cotton	Australia/Brisbane	0	-27.6381	153.2489
@@ -6599,7 +6599,7 @@ QLD	4171	Hawthorne	Australia/Brisbane	0	-27.4638	153.06
 QLD	4172	Murarrie	Australia/Brisbane	0	-27.4608	153.0998
 QLD	4173	Tingalpa	Australia/Brisbane	0	-27.475	153.132
 QLD	4173	Tingalpa Bc	Australia/Brisbane	0
-QLD	4173	Tingalpa Dc	Australia/Brisbane	0
+QLD	4173	Tingalpa Dc	Australia/Brisbane	1
 QLD	4174	Doboy	Australia/Brisbane	0
 QLD	4174	Hemmant	Australia/Brisbane	0	-27.4508	153.1302
 QLD	4178	Lindum	Australia/Brisbane	0
@@ -6649,7 +6649,7 @@ QLD	4207	Wolffdene	Australia/Brisbane	0	-27.7803	153.1805
 QLD	4207	Woongoolba	Australia/Brisbane	0	-27.7378	153.3166
 QLD	4207	Yarrabilba	Australia/Brisbane	0	-27.8132	153.1198
 QLD	4207	Yatala	Australia/Brisbane	0	-27.7508	153.2198
-QLD	4207	Yatala Dc	Australia/Brisbane	0
+QLD	4207	Yatala Dc	Australia/Brisbane	1
 QLD	4207	Yellow Wood	Australia/Brisbane	0
 QLD	4208	Burnside	Australia/Brisbane	0	-26.6325	152.9406
 QLD	4208	Gilberton	Australia/Brisbane	0	-27.7397	153.2707
@@ -6684,7 +6684,7 @@ QLD	4211	Mount Nathan	Australia/Brisbane	0	-27.9787	153.2724
 QLD	4211	Natural Bridge	Australia/Brisbane	0	-28.2202	153.2347
 QLD	4211	Nerang	Australia/Brisbane	0	-27.9969	153.329
 QLD	4211	Nerang Bc	Australia/Brisbane	0
-QLD	4211	Nerang Dc	Australia/Brisbane	0
+QLD	4211	Nerang Dc	Australia/Brisbane	1
 QLD	4211	Numinbah Valley	Australia/Brisbane	0	-28.144	153.228
 QLD	4211	Pacific Pines	Australia/Brisbane	0	-27.9387	153.3137
 QLD	4211	Pindari Hills	Australia/Brisbane	0
@@ -6705,7 +6705,7 @@ QLD	4213	Tallai	Australia/Brisbane	0	-28.0686	153.3361
 QLD	4213	Worongary	Australia/Brisbane	0	-28.0368	153.3414
 QLD	4214	Arundel	Australia/Brisbane	0	-27.9393	153.3649
 QLD	4214	Arundel Bc	Australia/Brisbane	0
-QLD	4214	Arundel Dc	Australia/Brisbane	0
+QLD	4214	Arundel Dc	Australia/Brisbane	1
 QLD	4214	Ashmore	Australia/Brisbane	0	-27.9878	153.379
 QLD	4214	Ashmore City	Australia/Brisbane	0
 QLD	4214	Molendinar	Australia/Brisbane	0	-27.9739	153.365
@@ -6731,7 +6731,7 @@ QLD	4216	Sovereign Islands	Australia/Brisbane	0
 QLD	4217	Benowa	Australia/Brisbane	0	-28.0051	153.3846
 QLD	4217	Bundall	Australia/Brisbane	0	-28.0084	153.4065
 QLD	4217	Bundall Bc	Australia/Brisbane	0
-QLD	4217	Bundall Dc	Australia/Brisbane	0
+QLD	4217	Bundall Dc	Australia/Brisbane	1
 QLD	4217	Chevron Island	Australia/Brisbane	0
 QLD	4217	Gold Coast Mc	Australia/Brisbane	0
 QLD	4217	Isle Of Capri	Australia/Brisbane	0
@@ -6757,7 +6757,7 @@ QLD	4218	Rialto	Australia/Brisbane	0
 QLD	4218	Rio Vista	Australia/Brisbane	0
 QLD	4219	West Burleigh	Australia/Brisbane	0	-28.1124	153.4405
 QLD	4220	Burleigh Bc	Australia/Brisbane	0
-QLD	4220	Burleigh Dc	Australia/Brisbane	0
+QLD	4220	Burleigh Dc	Australia/Brisbane	1
 QLD	4220	Burleigh Heads	Australia/Brisbane	0	-28.0955	153.4416
 QLD	4220	Burleigh Town	Australia/Brisbane	0
 QLD	4220	Burleigh Waters	Australia/Brisbane	0	-28.0866	153.4312
@@ -6767,7 +6767,7 @@ QLD	4221	Elanora	Australia/Brisbane	0	-28.1327	153.4533
 QLD	4221	Palm Beach	Australia/Brisbane	0	-28.1148	153.4662
 QLD	4222	Griffith University	Australia/Brisbane	0
 QLD	4223	Currumbin	Australia/Brisbane	0	-28.136	153.4836
-QLD	4223	Currumbin Dc	Australia/Brisbane	0
+QLD	4223	Currumbin Dc	Australia/Brisbane	1
 QLD	4223	Currumbin Valley	Australia/Brisbane	0	-28.19	153.4185
 QLD	4223	Currumbin Waters	Australia/Brisbane	0	-28.1492	153.4673
 QLD	4224	Tugun	Australia/Brisbane	0	-28.1464	153.492
@@ -6781,7 +6781,7 @@ QLD	4226	Clear Island Waters	Australia/Brisbane	0	-28.0403	153.3987
 QLD	4226	Kerrydale	Australia/Brisbane	0
 QLD	4226	Merrimac	Australia/Brisbane	0	-28.0497	153.3645
 QLD	4226	Robina	Australia/Brisbane	0	-28.0726	153.3938
-QLD	4226	Robina Dc	Australia/Brisbane	0
+QLD	4226	Robina Dc	Australia/Brisbane	1
 QLD	4227	Reedy Creek	Australia/Brisbane	0	-28.11	153.3969
 QLD	4227	Varsity Lakes	Australia/Brisbane	0	-28.0862	153.4111
 QLD	4228	Ingleside	Australia/Brisbane	0	-28.1647	153.3946
@@ -6867,7 +6867,7 @@ QLD	4300	Camira	Australia/Brisbane	0	-27.6325	152.9211
 QLD	4300	Carole Park	Australia/Brisbane	0	-27.6201	152.9298
 QLD	4300	Gailes	Australia/Brisbane	0	-27.6106	152.9143
 QLD	4300	Goodna	Australia/Brisbane	0	-27.612	152.8913
-QLD	4300	Goodna Dc	Australia/Brisbane	0
+QLD	4300	Goodna Dc	Australia/Brisbane	1
 QLD	4300	Goodna East	Australia/Brisbane	0
 QLD	4300	Opossum Creek	Australia/Brisbane	0
 QLD	4300	Spring Mountain	Australia/Brisbane	0	-27.6905	152.8929
@@ -6884,7 +6884,7 @@ QLD	4303	Riverview	Australia/Brisbane	0	-27.5987	152.8477
 QLD	4304	Blackstone	Australia/Brisbane	0	-27.6265	152.8072
 QLD	4304	Booval	Australia/Brisbane	0	-27.6135	152.7913
 QLD	4304	Booval Bc	Australia/Brisbane	0
-QLD	4304	Booval Dc	Australia/Brisbane	0
+QLD	4304	Booval Dc	Australia/Brisbane	1
 QLD	4304	Booval Fair	Australia/Brisbane	0
 QLD	4304	Bundamba	Australia/Brisbane	0	-27.6058	152.8121
 QLD	4304	Ebbw Vale	Australia/Brisbane	0	-27.6053	152.8244
@@ -7218,7 +7218,7 @@ QLD	4350	Southtown	Australia/Brisbane	0
 QLD	4350	Toowoomba	Australia/Brisbane	0	-27.5606	151.9539
 QLD	4350	Toowoomba Bc	Australia/Brisbane	0
 QLD	4350	Toowoomba City	Australia/Brisbane	0	-27.5604	151.9509
-QLD	4350	Toowoomba Dc	Australia/Brisbane	0
+QLD	4350	Toowoomba Dc	Australia/Brisbane	1
 QLD	4350	Toowoomba East	Australia/Brisbane	0
 QLD	4350	Toowoomba South	Australia/Brisbane	0
 QLD	4350	Toowoomba Village Fair	Australia/Brisbane	0
@@ -7463,7 +7463,7 @@ QLD	4370	Tregony	Australia/Brisbane	0	-28.0601	152.3172
 QLD	4370	Upper Freestone	Australia/Brisbane	0	-28.1318	152.2078
 QLD	4370	Upper Wheatvale	Australia/Brisbane	0	-28.1383	151.8718
 QLD	4370	Warwick	Australia/Brisbane	0	-28.2175	152.0288
-QLD	4370	Warwick Dc	Australia/Brisbane	0
+QLD	4370	Warwick Dc	Australia/Brisbane	1
 QLD	4370	Wheatvale	Australia/Brisbane	0	-28.1646	151.8721
 QLD	4370	Wildash	Australia/Brisbane	0	-28.3346	152.0569
 QLD	4370	Willowvale	Australia/Brisbane	0	-28.1345	152.0326
@@ -7860,7 +7860,7 @@ QLD	4498	Toobeah	Australia/Brisbane	0	-28.4421	149.8767
 QLD	4500	Bray Park	Australia/Brisbane	0	-27.2924	152.9683
 QLD	4500	Brendale	Australia/Brisbane	0	-27.317	152.9815
 QLD	4500	Brendale Bc	Australia/Brisbane	0
-QLD	4500	Brendale Dc	Australia/Brisbane	0
+QLD	4500	Brendale Dc	Australia/Brisbane	1
 QLD	4500	Cashmere	Australia/Brisbane	0	-27.3023	152.9265
 QLD	4500	Clear Mountain	Australia/Brisbane	0	-27.3241	152.8995
 QLD	4500	Joyner	Australia/Brisbane	0	-27.2804	152.9443
@@ -7880,7 +7880,7 @@ QLD	4503	Murrumba Downs	Australia/Brisbane	0	-27.2679	153.0123
 QLD	4503	Whiteside	Australia/Brisbane	0	-27.2541	152.9296
 QLD	4504	Narangba	Australia/Brisbane	0	-27.1861	152.9456
 QLD	4505	Burpengary	Australia/Brisbane	0	-27.1575	152.9633
-QLD	4505	Burpengary Dc	Australia/Brisbane	0
+QLD	4505	Burpengary Dc	Australia/Brisbane	1
 QLD	4505	Burpengary East	Australia/Brisbane	0	-27.148	152.9944
 QLD	4506	Moorina	Australia/Brisbane	0	-27.1397	152.8765
 QLD	4506	Morayfield	Australia/Brisbane	0	-27.1198	152.9473
@@ -7888,7 +7888,7 @@ QLD	4507	Banksia Beach	Australia/Brisbane	0	-27.0409	153.1437
 QLD	4507	Bellara	Australia/Brisbane	0	-27.0607	153.1464
 QLD	4507	Bongaree	Australia/Brisbane	0	-27.0741	153.1629
 QLD	4507	Bribie Island	Australia/Brisbane	0
-QLD	4507	Bribie Island Dc	Australia/Brisbane	0
+QLD	4507	Bribie Island Dc	Australia/Brisbane	1
 QLD	4507	Bribie Island North	Australia/Brisbane	0
 QLD	4507	Welsby	Australia/Brisbane	0	-27.0215	153.1567
 QLD	4507	White Patch	Australia/Brisbane	0	-27.03	153.1244
@@ -7987,7 +7987,7 @@ QLD	4551	Battery Hill	Australia/Brisbane	0	-26.7788	153.1287
 QLD	4551	Bells Creek	Australia/Brisbane	0	-26.8222	153.0729
 QLD	4551	Caloundra	Australia/Brisbane	0	-26.8035	153.1311
 QLD	4551	Caloundra Bc	Australia/Brisbane	0
-QLD	4551	Caloundra Dc	Australia/Brisbane	0
+QLD	4551	Caloundra Dc	Australia/Brisbane	1
 QLD	4551	Caloundra West	Australia/Brisbane	0	-26.7976	153.098
 QLD	4551	Corbould Park	Australia/Brisbane	0	-26.79	153.0624
 QLD	4551	Currimundi	Australia/Brisbane	0	-26.769	153.1214
@@ -8041,7 +8041,7 @@ QLD	4558	Cotton Tree	Australia/Brisbane	0	-26.6535	153.1012
 QLD	4558	Kuluin	Australia/Brisbane	0	-26.6579	153.0561
 QLD	4558	Maroochydore	Australia/Brisbane	0	-26.6549	153.0849
 QLD	4558	Maroochydore Bc	Australia/Brisbane	0
-QLD	4558	Maroochydore Dc	Australia/Brisbane	0
+QLD	4558	Maroochydore Dc	Australia/Brisbane	1
 QLD	4558	Maroochydore South	Australia/Brisbane	0
 QLD	4558	Sunshine Plaza	Australia/Brisbane	0
 QLD	4559	Diddillibah	Australia/Brisbane	0	-26.6444	153.035
@@ -8063,7 +8063,7 @@ QLD	4560	Mapleton	Australia/Brisbane	0	-26.6275	152.8624
 QLD	4560	Montville	Australia/Brisbane	0	-26.6935	152.8909
 QLD	4560	Nambour	Australia/Brisbane	0	-26.6243	152.9552
 QLD	4560	Nambour Bc	Australia/Brisbane	0
-QLD	4560	Nambour Dc	Australia/Brisbane	0
+QLD	4560	Nambour Dc	Australia/Brisbane	1
 QLD	4560	Nambour West	Australia/Brisbane	0
 QLD	4560	Parklands	Australia/Brisbane	0	-26.601	152.9694
 QLD	4560	Perwillowen	Australia/Brisbane	0	-26.6364	152.9302
@@ -8108,7 +8108,7 @@ QLD	4565	Tewantin	Australia/Brisbane	0	-26.3934	153.0275
 QLD	4566	Munna Point	Australia/Brisbane	0
 QLD	4566	Noosaville	Australia/Brisbane	0	-26.4049	153.058
 QLD	4566	Noosaville Bc	Australia/Brisbane	0
-QLD	4566	Noosaville Dc	Australia/Brisbane	0
+QLD	4566	Noosaville Dc	Australia/Brisbane	1
 QLD	4567	Castaways Beach	Australia/Brisbane	0	-26.4333	153.104
 QLD	4567	Little Cove	Australia/Brisbane	0
 QLD	4567	Noosa Heads	Australia/Brisbane	0	-26.3967	153.0878
@@ -8150,7 +8150,7 @@ QLD	4570	Goomboorian	Australia/Brisbane	0	-26.0772	152.7839
 QLD	4570	Greens Creek	Australia/Brisbane	0	-26.1715	152.742
 QLD	4570	Gunalda	Australia/Brisbane	0	-25.9962	152.5724
 QLD	4570	Gympie	Australia/Brisbane	0	-26.1839	152.6667
-QLD	4570	Gympie Dc	Australia/Brisbane	0
+QLD	4570	Gympie Dc	Australia/Brisbane	1
 QLD	4570	Imbil	Australia/Brisbane	0	-26.4592	152.6721
 QLD	4570	Jones Hill	Australia/Brisbane	0	-26.2322	152.6621
 QLD	4570	Kandanga	Australia/Brisbane	0	-26.388	152.6877
@@ -8315,7 +8315,7 @@ QLD	4610	Hodgleigh	Australia/Brisbane	0	-26.612	151.9312
 QLD	4610	Inverlaw	Australia/Brisbane	0	-26.5795	151.7545
 QLD	4610	Ironpot	Australia/Brisbane	0	-26.6023	151.4111
 QLD	4610	Kingaroy	Australia/Brisbane	0	-26.5378	151.843
-QLD	4610	Kingaroy Dc	Australia/Brisbane	0
+QLD	4610	Kingaroy Dc	Australia/Brisbane	1
 QLD	4610	Kumbia	Australia/Brisbane	0	-26.688	151.6542
 QLD	4610	Mannuem	Australia/Brisbane	0	-26.6398	151.6041
 QLD	4610	Memerambi	Australia/Brisbane	0	-26.454	151.8211
@@ -8497,7 +8497,7 @@ QLD	4650	Little Tuan	Australia/Brisbane	0
 QLD	4650	Maaroom	Australia/Brisbane	0	-25.6093	152.8715
 QLD	4650	Magnolia	Australia/Brisbane	0	-25.661	152.6852
 QLD	4650	Maryborough	Australia/Brisbane	0	-25.5293	152.6964
-QLD	4650	Maryborough Dc	Australia/Brisbane	0
+QLD	4650	Maryborough Dc	Australia/Brisbane	1
 QLD	4650	Maryborough West	Australia/Brisbane	0	-25.5043	152.663
 QLD	4650	Mount Steadman	Australia/Brisbane	0	-25.4578	151.793
 QLD	4650	Mount Urah	Australia/Brisbane	0	-25.8117	152.4396
@@ -8536,7 +8536,7 @@ QLD	4655	Ghost Hill	Australia/Brisbane	0
 QLD	4655	Great Sandy Strait	Australia/Brisbane	0	-25.5859	152.9492
 QLD	4655	Happy Valley	Australia/Brisbane	0	-25.3376	153.2005
 QLD	4655	Hervey Bay	Australia/Brisbane	0	-25.2876	152.7694
-QLD	4655	Hervey Bay Dc	Australia/Brisbane	0
+QLD	4655	Hervey Bay Dc	Australia/Brisbane	1
 QLD	4655	Kawungan	Australia/Brisbane	0	-25.3043	152.8449
 QLD	4655	Kingfisher Bay	Australia/Brisbane	0	-25.3914	153.0294
 QLD	4655	Kingfisher Bay Resort	Australia/Brisbane	0
@@ -8600,7 +8600,7 @@ QLD	4670	Branyan	Australia/Brisbane	0	-24.9148	152.2841
 QLD	4670	Bucca	Australia/Brisbane	0	-24.8563	152.1204
 QLD	4670	Bundaberg	Australia/Brisbane	0	-24.8662	152.3479
 QLD	4670	Bundaberg Central	Australia/Brisbane	0	-24.8672	152.3508
-QLD	4670	Bundaberg Dc	Australia/Brisbane	0
+QLD	4670	Bundaberg Dc	Australia/Brisbane	1
 QLD	4670	Bundaberg East	Australia/Brisbane	0	-24.8583	152.3749
 QLD	4670	Bundaberg North	Australia/Brisbane	0	-24.8514	152.3395
 QLD	4670	Bundaberg South	Australia/Brisbane	0	-24.8737	152.3583
@@ -8726,7 +8726,7 @@ QLD	4680	Diglum	Australia/Brisbane	0	-24.2493	151.0774
 QLD	4680	Gladstone	Australia/Brisbane	0	-23.8485	151.2577
 QLD	4680	Gladstone Bc	Australia/Brisbane	0
 QLD	4680	Gladstone Central	Australia/Brisbane	0	-23.8431	151.2541
-QLD	4680	Gladstone Dc	Australia/Brisbane	0
+QLD	4680	Gladstone Dc	Australia/Brisbane	1
 QLD	4680	Gladstone Harbour	Australia/Brisbane	0	-23.8082	151.315
 QLD	4680	Gladstone South	Australia/Brisbane	0
 QLD	4680	Glen Eden	Australia/Brisbane	0	-23.9	151.2717
@@ -8801,7 +8801,7 @@ QLD	4701	North Rockhampton	Australia/Brisbane	0
 QLD	4701	Oasis Gardens	Australia/Brisbane	0
 QLD	4701	Park Avenue	Australia/Brisbane	0	-23.3539	150.5127
 QLD	4701	Red Hill Rockhampton	Australia/Brisbane	0
-QLD	4701	Rockhampton Dc	Australia/Brisbane	0
+QLD	4701	Rockhampton Dc	Australia/Brisbane	1
 QLD	4701	Rockhampton North	Australia/Brisbane	0
 QLD	4701	Rockhampton Shopping Fair	Australia/Brisbane	0
 QLD	4701	Rockyview	Australia/Brisbane	0	-23.2617	150.512
@@ -9158,7 +9158,7 @@ QLD	4740	Louisa Creek	Australia/Brisbane	0
 QLD	4740	Mackay	Australia/Brisbane	0	-21.1448	149.1845
 QLD	4740	Mackay Bc	Australia/Brisbane	0
 QLD	4740	Mackay Caneland	Australia/Brisbane	0
-QLD	4740	Mackay Dc	Australia/Brisbane	0
+QLD	4740	Mackay Dc	Australia/Brisbane	1
 QLD	4740	Mackay East	Australia/Brisbane	0
 QLD	4740	Mackay Harbour	Australia/Brisbane	0	-21.1157	149.2192
 QLD	4740	Mackay North	Australia/Brisbane	0
@@ -9399,7 +9399,7 @@ QLD	4810	South Townsville	Australia/Brisbane	0	-19.2631	146.8249
 QLD	4810	Town Common	Australia/Brisbane	0	-19.2235	146.7729
 QLD	4810	Townsville	Australia/Brisbane	0	-19.2664	146.8057
 QLD	4810	Townsville City	Australia/Brisbane	0	-19.2595	146.8163
-QLD	4810	Townsville Dc	Australia/Brisbane	0
+QLD	4810	Townsville Dc	Australia/Brisbane	1
 QLD	4810	Townsville Mc	Australia/Brisbane	0
 QLD	4810	Townsville West	Australia/Brisbane	0
 QLD	4810	West End	Australia/Brisbane	0	-19.2647	146.7928
@@ -9436,7 +9436,7 @@ QLD	4814	Garbutt East	Australia/Brisbane	0
 QLD	4814	Heatley	Australia/Brisbane	0	-19.2906	146.7543
 QLD	4814	Mount Louisa	Australia/Brisbane	0	-19.2762	146.736
 QLD	4814	Murray	Australia/Brisbane	0	-19.318	146.7949
-QLD	4814	Thuringowa Dc	Australia/Brisbane	0
+QLD	4814	Thuringowa Dc	Australia/Brisbane	1
 QLD	4814	Vincent	Australia/Brisbane	0	-19.2837	146.7644
 QLD	4815	Condon	Australia/Brisbane	0	-19.3314	146.7179
 QLD	4815	Granite Vale	Australia/Brisbane	0	-19.5152	146.6412
@@ -9603,7 +9603,7 @@ QLD	4825	Mornington	Australia/Brisbane	0	-20.7346	139.4963
 QLD	4825	Mount Isa	Australia/Brisbane	0	-20.6998	139.4964
 QLD	4825	Mount Isa Bc	Australia/Brisbane	0
 QLD	4825	Mount Isa City	Australia/Brisbane	0	-20.7256	139.4928
-QLD	4825	Mount Isa Dc	Australia/Brisbane	0
+QLD	4825	Mount Isa Dc	Australia/Brisbane	1
 QLD	4825	Mount Isa East	Australia/Brisbane	0
 QLD	4825	Osborne Mine	Australia/Brisbane	0
 QLD	4825	Parkside	Australia/Brisbane	0	-20.7385	139.4871
@@ -9810,7 +9810,7 @@ QLD	4870	Bungalow	Australia/Brisbane	0	-16.9358	145.7586
 QLD	4870	Cairns	Australia/Brisbane	0	-16.9237	145.7661
 QLD	4870	Cairns Central	Australia/Brisbane	0
 QLD	4870	Cairns City	Australia/Brisbane	0	-16.9212	145.7745
-QLD	4870	Cairns Dc	Australia/Brisbane	0
+QLD	4870	Cairns Dc	Australia/Brisbane	1
 QLD	4870	Cairns Mc	Australia/Brisbane	0
 QLD	4870	Cairns Mcleod Street	Australia/Brisbane	0
 QLD	4870	Cairns North	Australia/Brisbane	0	-16.9084	145.7617
@@ -10257,7 +10257,7 @@ SA	5015	Glanville	Australia/Adelaide	0	-34.8443	138.4907
 SA	5015	New Port	Australia/Adelaide	0	-34.8433	138.4956
 SA	5015	Port Adelaide	Australia/Adelaide	0	-34.8457	138.5067
 SA	5015	Port Adelaide Bc	Australia/Adelaide	0
-SA	5015	Port Adelaide Dc	Australia/Adelaide	0
+SA	5015	Port Adelaide Dc	Australia/Adelaide	1
 SA	5015	Torrens Island	Australia/Adelaide	0	-34.7898	138.5219
 SA	5016	Largs Bay	Australia/Adelaide	0	-34.8274	138.4921
 SA	5016	Largs North	Australia/Adelaide	0	-34.8162	138.4996
@@ -10298,7 +10298,7 @@ SA	5033	Cowandilla	Australia/Adelaide	0	-34.9324	138.5569
 SA	5033	Hilton	Australia/Adelaide	0	-34.932	138.5659
 SA	5033	Hilton Plaza	Australia/Adelaide	0
 SA	5033	Marleston	Australia/Adelaide	0	-34.9454	138.5621
-SA	5033	Marleston Dc	Australia/Adelaide	0
+SA	5033	Marleston Dc	Australia/Adelaide	1
 SA	5033	Richmond	Australia/Adelaide	0	-34.938	138.5622
 SA	5033	West Richmond	Australia/Adelaide	0	-34.9395	138.5505
 SA	5034	Clarence Park	Australia/Adelaide	0	-34.964	138.5838
@@ -10323,7 +10323,7 @@ SA	5038	South Plympton	Australia/Adelaide	0	-34.9727	138.5599
 SA	5039	Clarence Gardens	Australia/Adelaide	0	-34.9724	138.5778
 SA	5039	Edwardstown	Australia/Adelaide	0	-34.9802	138.5687
 SA	5039	Melrose Park	Australia/Adelaide	0	-34.9841	138.5784
-SA	5039	Melrose Park Dc	Australia/Adelaide	0
+SA	5039	Melrose Park Dc	Australia/Adelaide	1
 SA	5040	Novar Gardens	Australia/Adelaide	0	-34.9659	138.5331
 SA	5041	Colonel Light Gardens	Australia/Adelaide	0	-34.9835	138.5942
 SA	5041	Cumberland Park	Australia/Adelaide	0	-34.9718	138.5866
@@ -10377,7 +10377,7 @@ SA	5061	Hyde Park	Australia/Adelaide	0	-34.956	138.6034
 SA	5061	Malvern	Australia/Adelaide	0	-34.959	138.6124
 SA	5061	Unley	Australia/Adelaide	0	-34.9483	138.6058
 SA	5061	Unley Bc	Australia/Adelaide	0
-SA	5061	Unley Dc	Australia/Adelaide	0
+SA	5061	Unley Dc	Australia/Adelaide	1
 SA	5061	Unley Park	Australia/Adelaide	0	-34.9625	138.6024
 SA	5062	Brown Hill Creek	Australia/Adelaide	0	-34.9878	138.6511
 SA	5062	Clapham	Australia/Adelaide	0	-34.9891	138.6053
@@ -10435,7 +10435,7 @@ SA	5069	Stepney	Australia/Adelaide	0	-34.9124	138.6298
 SA	5070	Felixstow	Australia/Adelaide	0	-34.8892	138.6475
 SA	5070	Firle	Australia/Adelaide	0	-34.9047	138.6532
 SA	5070	Glynde	Australia/Adelaide	0	-34.896	138.652
-SA	5070	Glynde Dc	Australia/Adelaide	0
+SA	5070	Glynde Dc	Australia/Adelaide	1
 SA	5070	Glynde Plaza	Australia/Adelaide	0
 SA	5070	Joslin	Australia/Adelaide	0	-34.9	138.6272
 SA	5070	Marden	Australia/Adelaide	0	-34.8933	138.6345
@@ -10443,7 +10443,7 @@ SA	5070	Payneham	Australia/Adelaide	0	-34.8988	138.6425
 SA	5070	Payneham South	Australia/Adelaide	0	-34.9049	138.6447
 SA	5070	Royston Park	Australia/Adelaide	0	-34.8979	138.6311
 SA	5071	Kent Town	Australia/Adelaide	0	-34.9216	138.6201
-SA	5071	Kent Town Dc	Australia/Adelaide	0
+SA	5071	Kent Town Dc	Australia/Adelaide	1
 SA	5072	Auldana	Australia/Adelaide	0	-34.9182	138.6864
 SA	5072	Magill	Australia/Adelaide	0	-34.908	138.6746
 SA	5072	Magill North	Australia/Adelaide	0
@@ -10504,7 +10504,7 @@ SA	5091	Vista	Australia/Adelaide	0	-34.8354	138.7231
 SA	5092	Modbury	Australia/Adelaide	0	-34.8341	138.6855
 SA	5092	Modbury Heights	Australia/Adelaide	0	-34.8125	138.6819
 SA	5092	Modbury North	Australia/Adelaide	0	-34.823	138.6803
-SA	5092	Modbury North Dc	Australia/Adelaide	0
+SA	5092	Modbury North Dc	Australia/Adelaide	1
 SA	5093	Para Vista	Australia/Adelaide	0	-34.8282	138.6634
 SA	5093	Valley View	Australia/Adelaide	0	-34.8396	138.6605
 SA	5094	Cavan	Australia/Adelaide	0	-34.8263	138.5999
@@ -10525,7 +10525,7 @@ SA	5106	Parafield	Australia/Adelaide	0	-34.7942	138.6403
 SA	5106	Parafield Airport	Australia/Adelaide	0
 SA	5106	Salisbury South	Australia/Adelaide	0	-34.7831	138.6426
 SA	5106	Salisbury South Bc	Australia/Adelaide	0
-SA	5106	Salisbury South Dc	Australia/Adelaide	0
+SA	5106	Salisbury South Dc	Australia/Adelaide	1
 SA	5107	Green Fields	Australia/Adelaide	0	-34.7958	138.6055
 SA	5107	Parafield Gardens	Australia/Adelaide	0	-34.7828	138.6107
 SA	5108	Paralowie	Australia/Adelaide	0	-34.7571	138.6074
@@ -10561,7 +10561,7 @@ SA	5113	Elizabeth Downs	Australia/Adelaide	0	-34.6992	138.6935
 SA	5113	Elizabeth North	Australia/Adelaide	0	-34.701	138.6767
 SA	5113	Elizabeth Park	Australia/Adelaide	0	-34.7112	138.6855
 SA	5113	Elizabeth West	Australia/Adelaide	0
-SA	5113	Elizabeth West Dc	Australia/Adelaide	0
+SA	5113	Elizabeth West Dc	Australia/Adelaide	1
 SA	5114	Andrews Farm	Australia/Adelaide	0	-34.677	138.659
 SA	5114	Blakeview	Australia/Adelaide	0	-34.681	138.7052
 SA	5114	Craigmore	Australia/Adelaide	0	-34.6995	138.7098
@@ -10666,7 +10666,7 @@ SA	5157	Kangarilla	Australia/Adelaide	0	-35.1494	138.6618
 SA	5157	Mcharg Creek	Australia/Adelaide	0	-35.2709	138.7357
 SA	5158	Hallett Cove	Australia/Adelaide	0	-35.0744	138.5098
 SA	5158	O'Halloran Hill	Australia/Adelaide	0	-35.0667	138.55
-SA	5158	O'Halloran Hill Dc	Australia/Adelaide	0
+SA	5158	O'Halloran Hill Dc	Australia/Adelaide	1
 SA	5158	O’Halloran Hill	Australia/Adelaide	0	-35.0692	138.5564
 SA	5158	Sheidow Park	Australia/Adelaide	0	-35.0792	138.5278
 SA	5158	Trott Park	Australia/Adelaide	0	-35.0746	138.539
@@ -10675,7 +10675,7 @@ SA	5159	Chandlers Hill	Australia/Adelaide	0	-35.0854	138.6123
 SA	5159	Flagstaff Hill	Australia/Adelaide	0	-35.0521	138.5882
 SA	5159	Happy Valley	Australia/Adelaide	0	-35.0857	138.5753
 SA	5160	Lonsdale	Australia/Adelaide	0	-35.111	138.4984
-SA	5160	Lonsdale Dc	Australia/Adelaide	0
+SA	5160	Lonsdale Dc	Australia/Adelaide	1
 SA	5160	Port Stanvac	Australia/Adelaide	0
 SA	5161	Old Reynella	Australia/Adelaide	0	-35.0968	138.5401
 SA	5161	Reynella	Australia/Adelaide	0	-35.0981	138.5252
@@ -11133,7 +11133,7 @@ SA	5280	Tantanoola	Australia/Adelaide	0	-37.7013	140.4485
 SA	5280	Thornlea	Australia/Adelaide	0	-37.4261	140.1879
 SA	5280	Wattle Range	Australia/Adelaide	0	-37.4357	140.5003
 SA	5290	Mount Gambier	Australia/Adelaide	0	-37.8245	140.7824
-SA	5290	Mount Gambier Dc	Australia/Adelaide	0
+SA	5290	Mount Gambier Dc	Australia/Adelaide	1
 SA	5291	Allendale East	Australia/Adelaide	0	-38.0028	140.7036
 SA	5291	Blackfellows Caves	Australia/Adelaide	0	-37.9457	140.4681
 SA	5291	Burrungule	Australia/Adelaide	0	-37.7799	140.5927
@@ -11846,7 +11846,7 @@ SA	5583	Edithburgh	Australia/Adelaide	0	-35.0866	137.7396
 SA	5583	Sultana Point	Australia/Adelaide	0	-35.1124	137.7506
 SA	5600	Iron Baron	Australia/Adelaide	0	-32.9951	137.1686
 SA	5600	Whyalla	Australia/Adelaide	0	-33.0359	137.5752
-SA	5600	Whyalla Dc	Australia/Adelaide	0
+SA	5600	Whyalla Dc	Australia/Adelaide	1
 SA	5600	Whyalla Playford	Australia/Adelaide	0	-33.0279	137.5604
 SA	5601	Backy Point	Australia/Adelaide	0	-32.9109	137.7893
 SA	5601	Douglas Point	Australia/Adelaide	0	-32.8545	137.8058
@@ -13267,7 +13267,7 @@ VIC	3074	Thomastown	Australia/Melbourne	0	-37.6822	145.0129
 VIC	3075	Lalor	Australia/Melbourne	0	-37.6673	145.0142
 VIC	3075	Lalor Plaza	Australia/Melbourne	0
 VIC	3076	Epping	Australia/Melbourne	0	-37.6403	145.0254
-VIC	3076	Epping Dc	Australia/Melbourne	0
+VIC	3076	Epping Dc	Australia/Melbourne	1
 VIC	3078	Alphington	Australia/Melbourne	0	-37.7807	145.0278
 VIC	3078	Fairfield	Australia/Melbourne	0	-37.7756	145.0195
 VIC	3079	Ivanhoe	Australia/Melbourne	0	-37.7644	145.044
@@ -13319,7 +13319,7 @@ VIC	3102	Kew East	Australia/Melbourne	0	-37.7947	145.0534
 VIC	3103	Balwyn	Australia/Melbourne	0	-37.8096	145.0827
 VIC	3103	Balwyn East	Australia/Melbourne	0
 VIC	3103	Deepdene	Australia/Melbourne	0	-37.8112	145.0656
-VIC	3103	Deepdene Dc	Australia/Melbourne	0
+VIC	3103	Deepdene Dc	Australia/Melbourne	1
 VIC	3103	Stradbroke Park	Australia/Melbourne	0
 VIC	3104	Balwyn North	Australia/Melbourne	0	-37.7931	145.084
 VIC	3104	Greythorn	Australia/Melbourne	0
@@ -13576,7 +13576,7 @@ VIC	3204	Mckinnon	Australia/Melbourne	0	-37.9108	145.0387
 VIC	3204	Ormond	Australia/Melbourne	0	-37.9036	145.0424
 VIC	3204	Patterson	Australia/Melbourne	0	-38.0693	145.1433
 VIC	3205	South Melbourne	Australia/Melbourne	0	-37.8333	144.9598
-VIC	3205	South Melbourne Dc	Australia/Melbourne	0
+VIC	3205	South Melbourne Dc	Australia/Melbourne	1
 VIC	3206	Albert Park	Australia/Melbourne	0	-37.8445	144.953
 VIC	3206	Middle Park	Australia/Melbourne	0	-37.8513	144.9624
 VIC	3207	Garden City	Australia/Melbourne	0	-37.836	144.9183
@@ -15102,7 +15102,7 @@ VIC	3551	Waanyarra	Australia/Melbourne	0	-36.8216	143.8301
 VIC	3551	Wellsford	Australia/Melbourne	0	-36.6983	144.3734
 VIC	3551	Woodstock On Loddon	Australia/Melbourne	0	-36.7658	144.0111
 VIC	3552	Bendigo	Australia/Melbourne	0	-36.7582	144.2802
-VIC	3554	Bendigo Dc	Australia/Melbourne	0
+VIC	3554	Bendigo Dc	Australia/Melbourne	1
 VIC	3555	Big Hill	Australia/Melbourne	0	-36.8338	144.2411
 VIC	3555	Golden Gully	Australia/Melbourne	0	-36.7854	144.2641
 VIC	3555	Golden Square	Australia/Melbourne	0	-36.7731	144.2513
@@ -16631,7 +16631,7 @@ WA	0872	Warakurna	Australia/Perth	0
 WA	0872	Wingellina	Australia/Perth	0
 WA	6000	City Delivery Centre	Australia/Perth	0
 WA	6000	Perth	Australia/Perth	0	-31.9511	115.8606
-WA	6000	Perth Gpo	Australia/Perth	0
+WA	6000	Perth Gpo	Australia/Perth	1
 WA	6001	Perth	Australia/Perth	1
 WA	6003	Highgate	Australia/Perth	0	-31.9403	115.8709
 WA	6003	Northbridge	Australia/Perth	0	-31.9461	115.856
@@ -16649,7 +16649,7 @@ WA	6009	Broadway Nedlands	Australia/Perth	0
 WA	6009	Crawley	Australia/Perth	0	-31.9811	115.818
 WA	6009	Dalkeith	Australia/Perth	0	-31.9956	115.7982
 WA	6009	Nedlands	Australia/Perth	0	-31.9786	115.8058
-WA	6009	Nedlands Dc	Australia/Perth	0
+WA	6009	Nedlands Dc	Australia/Perth	1
 WA	6010	Claremont	Australia/Perth	0	-31.9822	115.7808
 WA	6010	Claremont North	Australia/Perth	0
 WA	6010	Karrakatta	Australia/Perth	0	-31.9642	115.7962
@@ -16667,11 +16667,11 @@ WA	6016	Glendalough	Australia/Perth	0	-31.9196	115.82
 WA	6016	Mount Hawthorn	Australia/Perth	0	-31.92	115.8353
 WA	6017	Herdsman	Australia/Perth	0	-31.9219	115.8072
 WA	6017	Osborne Park	Australia/Perth	0	-31.9027	115.8209
-WA	6017	Osborne Park Dc	Australia/Perth	0
+WA	6017	Osborne Park Dc	Australia/Perth	1
 WA	6018	Churchlands	Australia/Perth	0	-31.9247	115.7961
 WA	6018	Doubleview	Australia/Perth	0	-31.8946	115.7816
 WA	6018	Gwelup	Australia/Perth	0	-31.871	115.7952
-WA	6018	Gwelup Dc	Australia/Perth	0
+WA	6018	Gwelup Dc	Australia/Perth	1
 WA	6018	Innaloo	Australia/Perth	0	-31.8921	115.7945
 WA	6018	Karrinyup	Australia/Perth	0	-31.8751	115.7777
 WA	6018	Woodlands	Australia/Perth	0	-31.9073	115.793
@@ -16700,7 +16700,7 @@ WA	6027	Connolly	Australia/Perth	0	-31.7488	115.7496
 WA	6027	Edgewater	Australia/Perth	0	-31.7655	115.7838
 WA	6027	Heathridge	Australia/Perth	0	-31.7632	115.7599
 WA	6027	Joondalup	Australia/Perth	0	-31.7372	115.767
-WA	6027	Joondalup Dc	Australia/Perth	0
+WA	6027	Joondalup Dc	Australia/Perth	1
 WA	6027	Mullaloo	Australia/Perth	0	-31.7783	115.7432
 WA	6027	Ocean Reef	Australia/Perth	0	-31.7579	115.7374
 WA	6028	Burns Beach	Australia/Perth	0	-31.7241	115.7232
@@ -16746,7 +16746,7 @@ WA	6052	Inglewood	Australia/Perth	0	-31.9192	115.8847
 WA	6053	Bayswater	Australia/Perth	0	-31.9175	115.9156
 WA	6054	Ashfield	Australia/Perth	0	-31.9177	115.9378
 WA	6054	Bassendean	Australia/Perth	0	-31.9044	115.9467
-WA	6054	Bassendean Dc	Australia/Perth	0
+WA	6054	Bassendean Dc	Australia/Perth	1
 WA	6054	Eden Hill	Australia/Perth	0	-31.891	115.9439
 WA	6054	Kiara	Australia/Perth	0	-31.8833	115.9379
 WA	6054	Lockridge	Australia/Perth	0	-31.8821	115.9503
@@ -16814,7 +16814,7 @@ WA	6065	Pinjar	Australia/Perth	0	-31.6936	115.8431
 WA	6065	Sinagra	Australia/Perth	0	-31.7411	115.8063
 WA	6065	Tapping	Australia/Perth	0	-31.7198	115.7958
 WA	6065	Wangara	Australia/Perth	0	-31.7929	115.8303
-WA	6065	Wangara Dc	Australia/Perth	0
+WA	6065	Wangara Dc	Australia/Perth	1
 WA	6065	Wanneroo	Australia/Perth	0	-31.7554	115.8072
 WA	6066	Ballajura	Australia/Perth	0	-31.84	115.8961
 WA	6067	Cullacabardee	Australia/Perth	0	-31.8189	115.9078
@@ -16831,7 +16831,7 @@ WA	6071	Glen Forrest	Australia/Perth	0	-31.9109	116.1025
 WA	6071	Hovea	Australia/Perth	0	-31.8864	116.115
 WA	6072	Mahogany Creek	Australia/Perth	0	-31.9051	116.1351
 WA	6073	Mundaring	Australia/Perth	0	-31.9029	116.1667
-WA	6073	Mundaring Dc	Australia/Perth	0
+WA	6073	Mundaring Dc	Australia/Perth	1
 WA	6073	Mundaring Weir	Australia/Perth	0	-31.95	116.1667
 WA	6074	Sawyers Valley	Australia/Perth	0	-31.8984	116.2046
 WA	6076	Bickley	Australia/Perth	0	-32.0026	116.0931
@@ -16845,7 +16845,7 @@ WA	6076	Pickering Brook	Australia/Perth	0	-32.036	116.1304
 WA	6076	Piesse Brook	Australia/Perth	0	-31.9752	116.08
 WA	6076	Reservoir	Australia/Perth	0	-31.9647	116.166
 WA	6076	Walliston	Australia/Perth	0	-31.9972	116.0717
-WA	6076	Walliston Dc	Australia/Perth	0
+WA	6076	Walliston Dc	Australia/Perth	1
 WA	6077	Gnangara	Australia/Perth	0	-31.7799	115.8593
 WA	6077	Jandabup	Australia/Perth	0	-31.7451	115.8466
 WA	6078	Mariginiup	Australia/Perth	0	-31.7104	115.8326
@@ -16872,7 +16872,7 @@ WA	6101	Carlisle North	Australia/Perth	0
 WA	6101	Carlisle South	Australia/Perth	0
 WA	6101	East Victoria Park	Australia/Perth	0	-31.9884	115.9048
 WA	6102	Bentley	Australia/Perth	0	-32.0061	115.9092
-WA	6102	Bentley Dc	Australia/Perth	0
+WA	6102	Bentley Dc	Australia/Perth	1
 WA	6102	Bentley South	Australia/Perth	0
 WA	6102	St James	Australia/Perth	0	-32	115.9107
 WA	6103	Rivervale	Australia/Perth	0	-31.9594	115.9133
@@ -16883,7 +16883,7 @@ WA	6105	Cloverdale	Australia/Perth	0	-31.9622	115.9434
 WA	6105	Kewdale	Australia/Perth	0	-31.9746	115.9358
 WA	6105	Perth Airport	Australia/Perth	0	-31.9447	115.9659
 WA	6106	Welshpool	Australia/Perth	0	-31.9918	115.9413
-WA	6106	Welshpool Dc	Australia/Perth	0
+WA	6106	Welshpool Dc	Australia/Perth	1
 WA	6107	Beckenham	Australia/Perth	0	-32.022	115.9604
 WA	6107	Cannington	Australia/Perth	0	-32.0159	115.9367
 WA	6107	East Cannington	Australia/Perth	0	-32.0107	115.9558
@@ -16904,7 +16904,7 @@ WA	6111	Canning Mills	Australia/Perth	0	-32.0695	116.1042
 WA	6111	Champion Lakes	Australia/Perth	0	-32.1189	115.9897
 WA	6111	Karragullen	Australia/Perth	0	-32.0996	116.1135
 WA	6111	Kelmscott	Australia/Perth	0	-32.1202	116.0162
-WA	6111	Kelmscott Dc	Australia/Perth	0
+WA	6111	Kelmscott Dc	Australia/Perth	1
 WA	6111	Lesley	Australia/Perth	0	-32.121	116.2235
 WA	6111	Roleystone	Australia/Perth	0	-32.1157	116.0743
 WA	6111	Westfield	Australia/Perth	0	-32.15	115.9667
@@ -16964,7 +16964,7 @@ WA	6154	Alfred Cove	Australia/Perth	0	-32.0334	115.8164
 WA	6154	Booragoon	Australia/Perth	0	-32.0388	115.8333
 WA	6154	Myaree	Australia/Perth	0	-32.0411	115.8146
 WA	6155	Canning Vale	Australia/Perth	0	-32.0804	115.9238
-WA	6155	Canning Vale Dc	Australia/Perth	0
+WA	6155	Canning Vale Dc	Australia/Perth	1
 WA	6155	Canning Vale South	Australia/Perth	0
 WA	6155	Willetton	Australia/Perth	0	-32.0518	115.8883
 WA	6156	Attadale	Australia/Perth	0	-32.0275	115.8019
@@ -16973,7 +16973,7 @@ WA	6156	Willagee	Australia/Perth	0	-32.0522	115.805
 WA	6156	Willagee Central	Australia/Perth	0
 WA	6157	Bicton	Australia/Perth	0	-32.03	115.7854
 WA	6157	Palmyra	Australia/Perth	0	-32.0428	115.7858
-WA	6157	Palmyra Dc	Australia/Perth	0
+WA	6157	Palmyra Dc	Australia/Perth	1
 WA	6158	East Fremantle	Australia/Perth	0	-32.0396	115.7673
 WA	6159	North Fremantle	Australia/Perth	0	-32.0312	115.754
 WA	6160	Fremantle	Australia/Perth	0	-32.0536	115.7552
@@ -16982,7 +16982,7 @@ WA	6162	Beaconsfield	Australia/Perth	0	-32.0688	115.7675
 WA	6162	South Fremantle	Australia/Perth	0	-32.071	115.7548
 WA	6162	White Gum Valley	Australia/Perth	0	-32.0604	115.7708
 WA	6163	Bibra Lake	Australia/Perth	0	-32.0994	115.8188
-WA	6163	Bibra Lake Dc	Australia/Perth	0
+WA	6163	Bibra Lake Dc	Australia/Perth	1
 WA	6163	Coolbellup	Australia/Perth	0	-32.0808	115.8072
 WA	6163	Hamilton Hill	Australia/Perth	0	-32.0835	115.7801
 WA	6163	Hilton	Australia/Perth	0	-32.068	115.7855
@@ -17031,7 +17031,7 @@ WA	6168	Hillman	Australia/Perth	0	-32.2833	115.7643
 WA	6168	Peron	Australia/Perth	0	-32.2764	115.7028
 WA	6168	Rockingham	Australia/Perth	0	-32.2824	115.7368
 WA	6168	Rockingham Beach	Australia/Perth	0
-WA	6168	Rockingham Dc	Australia/Perth	0
+WA	6168	Rockingham Dc	Australia/Perth	1
 WA	6169	Safety Bay	Australia/Perth	0	-32.3044	115.7307
 WA	6169	Shoalwater	Australia/Perth	0	-32.2951	115.7101
 WA	6169	Waikiki	Australia/Perth	0	-32.3156	115.7552
@@ -17081,7 +17081,7 @@ WA	6210	Herron	Australia/Perth	0	-32.7552	115.674
 WA	6210	Lakelands	Australia/Perth	0	-32.4716	115.7729
 WA	6210	Madora Bay	Australia/Perth	0	-32.4691	115.7535
 WA	6210	Mandurah	Australia/Perth	0	-32.5275	115.73
-WA	6210	Mandurah Dc	Australia/Perth	0
+WA	6210	Mandurah Dc	Australia/Perth	1
 WA	6210	Mandurah East	Australia/Perth	0
 WA	6210	Mandurah North	Australia/Perth	0	-32.578	115.7943
 WA	6210	Meadow Springs	Australia/Perth	0	-32.4958	115.7544
@@ -17535,7 +17535,7 @@ WA	6330	West Cape Howe	Australia/Perth	0	-35.0827	117.6255
 WA	6330	Willyung	Australia/Perth	0	-34.9467	117.8752
 WA	6330	Yakamia	Australia/Perth	0	-35.0019	117.8787
 WA	6330	Youngs Siding	Australia/Perth	0	-35.0066	117.5171
-WA	6331	Albany Dc	Australia/Perth	0
+WA	6331	Albany Dc	Australia/Perth	1
 WA	6332	Albany	Australia/Perth	0	-35.0269	117.8837
 WA	6332	Albany Po	Australia/Perth	0
 WA	6333	Bow Bridge	Australia/Perth	0	-34.9671	116.9616
@@ -17851,7 +17851,7 @@ WA	6432	Victory Heights	Australia/Perth	0	-30.7795	121.4724
 WA	6433	Hannans	Australia/Perth	0	-30.7191	121.4548
 WA	6433	Hannans Po	Australia/Perth	0
 WA	6433	Kalgoorlie	Australia/Perth	0	-30.7461	121.4742
-WA	6433	Kalgoorlie Dc	Australia/Perth	0
+WA	6433	Kalgoorlie Dc	Australia/Perth	1
 WA	6433	Kalgoorlie Po	Australia/Perth	0
 WA	6434	Cundeelee	Australia/Perth	0	-31.0505	123.2116
 WA	6434	Forrest	Australia/Perth	0	-30.851	128.1
@@ -18089,7 +18089,7 @@ WA	6530	Beachlands	Australia/Perth	0	-28.7845	114.6034
 WA	6530	Beresford	Australia/Perth	0	-28.7557	114.62
 WA	6530	Bluff Point	Australia/Perth	0	-28.7372	114.6229
 WA	6530	Geraldton	Australia/Perth	0	-28.7762	114.6146
-WA	6530	Geraldton Dc	Australia/Perth	0
+WA	6530	Geraldton Dc	Australia/Perth	1
 WA	6530	Houtman Abrolhos	Australia/Perth	0	-28.4624	113.6968
 WA	6530	Karloo	Australia/Perth	0	-28.7909	114.6407
 WA	6530	Mahomets Flats	Australia/Perth	0	-28.7918	114.614
