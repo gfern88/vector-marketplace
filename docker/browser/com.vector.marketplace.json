@@ -1,0 +1,7 @@
+{
+  "name": "com.vector.marketplace",
+  "description": "Marketplace AI local browser connection",
+  "path": "/usr/local/bin/vector-native-host",
+  "type": "stdio",
+  "allowed_origins": ["chrome-extension://elkhmobmkaiepgennfgabmbolldjlmpb/"]
+}
