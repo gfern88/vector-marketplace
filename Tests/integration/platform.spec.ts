@@ -19,7 +19,10 @@ test('admin signs in, creates and revokes an invitation, then signs out', async 
   await expect(page.getByLabel('Invitation link')).toHaveValue(/\/account\/#invite=.+/);
   const row=page.locator('.row').filter({hasText:invitee});
   await expect(row).toBeVisible();
+  const revoked = page.waitForRequest(request => request.method()==='DELETE' && request.url().includes('/api/v1/admin/invitations/'));
   await row.getByRole('button', {name:'Revoke'}).click();
+  expect((await revoked).headers()['content-type']).toBeUndefined();
+  await expect(page.getByLabel('Invitation link')).toHaveCount(0);
   await expect(row).toContainText('Revoked');
   await page.getByRole('button', {name:'Sign out'}).click();
   await expect(page.getByRole('heading', {name:'Sign in to your workspace'})).toBeVisible();
@@ -96,4 +99,55 @@ test('a sign-out event clears another dashboard tab', async ({ context, page }) 
   await expect(page).toHaveURL(/\/account\//);
   await expect(page.locator('#sensitive')).toHaveCount(0);
   await other.close();
+});
+
+test('admin sees only relevant controls for each account and workspace state', async ({ page }) => {
+  await page.route('**/api/v1/auth/me', route => route.fulfill({json:{user:{id:'a',email:'admin@example.invalid',role:'admin',status:'active'}}}));
+  await page.route('**/api/v1/admin/users', route => route.fulfill({json:{users:[
+    {id:'1',email:'running@example.invalid',status:'active',state:'running'},
+    {id:'2',email:'stopped@example.invalid',status:'active',state:'stopped'},
+    {id:'3',email:'failed@example.invalid',status:'active',state:'failed'},
+    {id:'4',email:'suspended@example.invalid',status:'suspended',state:'stopped'},
+    {id:'5',email:'archived@example.invalid',status:'archived',state:'stopped'}]}}));
+  await page.route('**/api/v1/admin/invitations', route => route.fulfill({json:{invitations:[]}}));
+  await page.goto(new URL('/account/',url!).href);
+  for (const [name, expected] of [
+    ['running',['Stop','Suspend','Archive']],['stopped',['Start','Suspend','Archive']],
+    ['failed',['Retry','Stop','Suspend','Archive']],['suspended',['Resume','Archive']],['archived',[]]
+  ] as const) {
+    const row=page.locator('.row').filter({hasText:`${name}@example.invalid`});
+    await expect(row).toBeVisible();
+    expect(await row.getByRole('button').allTextContents()).toEqual(expected);
+  }
+});
+
+test('expired invitations remove the copyable link', async ({ page }) => {
+  await page.route('**/api/v1/auth/me', route => route.fulfill({json:{user:{id:'a',email:'admin@example.invalid',role:'admin',status:'active'}}}));
+  await page.route('**/api/v1/admin/users', route => route.fulfill({json:{users:[]}}));
+  let invite: any = null;
+  await page.route('**/api/v1/admin/invitations', route => {
+    if (route.request().method()==='POST') { invite={id:'i',email:'new@example.invalid',expiresAt:new Date(Date.now()+1000).toISOString(),token:'token'};return route.fulfill({json:invite}); }
+    return route.fulfill({json:{invitations:invite?[invite]:[]}});
+  });
+  await page.goto(new URL('/account/',url!).href);
+  await page.getByLabel('Email').fill('new@example.invalid');
+  await page.getByRole('button',{name:'Create invitation'}).click();
+  await expect(page.getByLabel('Invitation link')).toBeVisible();
+  await expect(page.getByLabel('Invitation link')).toHaveCount(0,{timeout:4000});
+});
+
+test('accepted invitation removes the previously displayed link on refresh', async ({ page }) => {
+  await page.route('**/api/v1/auth/me', route => route.fulfill({json:{user:{id:'a',email:'admin@example.invalid',role:'admin',status:'active'}}}));
+  await page.route('**/api/v1/admin/users', route => route.fulfill({json:{users:[]}}));
+  let invite: any = null;
+  await page.route('**/api/v1/admin/invitations', route => {
+    if (route.request().method()==='POST') { invite={id:'i',email:'new@example.invalid',expiresAt:new Date(Date.now()+60000).toISOString(),token:'token'};return route.fulfill({json:invite}); }
+    return route.fulfill({json:{invitations:invite?[invite]:[]}});
+  });
+  await page.goto(new URL('/account/',url!).href);
+  await page.getByLabel('Email').fill('new@example.invalid');
+  await page.getByRole('button',{name:'Create invitation'}).click();
+  await expect(page.getByLabel('Invitation link')).toBeVisible();
+  invite.acceptedAt = new Date().toISOString();
+  await expect(page.getByLabel('Invitation link')).toHaveCount(0,{timeout:8000});
 });
