@@ -129,3 +129,59 @@ test('restart recovers interrupted reads and retains pause; offline searches bac
     rmSync(directory, { recursive: true, force: true });
   }
 });
+
+test('a late permission response cannot restart a paused queue, and gateway failure defers work', async () => {
+  const db = new DatabaseSync(':memory:');
+  const pending = Promise.withResolvers<boolean>();
+  const checking = Promise.withResolvers<void>();
+  let requests = 0;
+  let dispatched = 0;
+  const worker = createWorker(db, async () => {
+    dispatched++;
+    return { state: 'completed' };
+  }, async () => {
+    if (++requests === 1) throw new Error('Unavailable');
+    checking.resolve();
+    return pending.promise;
+  });
+  try {
+    for (const delayMinutes of [-1, 0.5, 10081]) {
+      assert.throws(() => worker.command({...enqueue('Invalid'), delayMinutes}));
+    }
+    assert.throws(() => worker.command(enqueue('x'.repeat(121))));
+    worker.command(enqueue('Desk'));
+    await worker.tick();
+    assert.equal(dispatched, 0);
+    const dispatch = worker.tick();
+    await checking.promise;
+    worker.command({action:'pause'});
+    pending.resolve(true);
+    await dispatch;
+    assert.equal(dispatched, 0);
+    assert.equal(worker.command(status).jobs[0].state, 'queued');
+  } finally {
+    pending.resolve(false);
+    await worker.close();
+    db.close();
+  }
+});
+
+test('the recent history window always includes older outstanding jobs', async () => {
+  const db = new DatabaseSync(':memory:');
+  const worker = createWorker(db, async () => ({state:'completed',items:[]}), async () => true);
+  try {
+    worker.command({...enqueue('Later'), delayMinutes:10});
+    for (let i=0;i<55;i++) {
+      worker.command(enqueue('Desk '+i));
+      await worker.tick();
+    }
+    const jobs=worker.command(status).jobs;
+    assert.equal(jobs.length,51);
+    assert.equal(jobs[0].query,'Later');
+    assert.equal(jobs[1].query,'Desk 5');
+    assert.equal(jobs.at(-1)?.query,'Desk 54');
+  } finally {
+    await worker.close();
+    db.close();
+  }
+});

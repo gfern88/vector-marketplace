@@ -50,6 +50,7 @@ services:
       provisioner: {condition: service_healthy}
     environment:
       DATABASE_URL: postgresql://vector:${VECTOR_DB_PASSWORD}@postgres:5432/vector
+      VECTOR_WORKER_CONTROL: "1"
       PUBLIC_ORIGIN: ${PUBLIC_ORIGIN:-http://127.0.0.1:3100}
     volumes:
       - type: volume

@@ -54,8 +54,8 @@ This uses a disposable Compose project, generated test credentials and a synthet
 | Chromium, noVNC, private Unix socket and status handshake | Integrated and tested with synthetic data |
 | Legacy backup preparation, durable job attempts and AUD transport calculations | Standalone code with tests, pending integration |
 | Invites, PostgreSQL and independent workspaces | Integrated in the separate [multi-user deployment](PLATFORM.md) |
-| Unattended worker | Planned |
+| Unattended worker | Explicit find-only searches in the multi-user deployment, tested with synthetic listings |
 | AI providers, live Marketplace workflows, Australian location data, scheduling and calendar providers | Planned |
 | Live courier integrations | Deferred |
 
-The [implementation brief](LINUX-DOCKER-PLAN.md) describes the target release. Preserve the Mac build and its existing tests while introducing server ownership of jobs. The next milestone is unattended workspace processing with server-enforced permissions.
+The [implementation brief](LINUX-DOCKER-PLAN.md) describes the target release. Preserve the Mac build and its existing tests while introducing server ownership of jobs. The next milestone is Australian localisation, including verified search locations and kilometre-based pickup estimates.

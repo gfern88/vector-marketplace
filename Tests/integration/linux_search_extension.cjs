@@ -1,17 +1,71 @@
-const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs');
-const source=fs.readFileSync('apps/native-host/linux-extension/background.js','utf8');
-test('Linux search is fixed to Marketplace and extracts visible canonical item cards only',()=>{
- assert.match(source,/m\.method==='searchMarketplace'/);
- assert.match(source,/https:\/\/www\.facebook\.com\/marketplace\/search\/\?query=/);
- assert.match(source,/marketplace\/item/);
- assert.match(source,/a\.getClientRects\(\)\.length/);
- assert.match(source,/state:'challenge'/);
- const block=source.slice(source.indexOf("if(m.method==='searchMarketplace')"),source.indexOf("if(m.method==='open')"));
- assert.doesNotMatch(block,/a\.action|allowCommit/);
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const { readFileSync } = require('node:fs');
+const vm = require('node:vm');
+const source = readFileSync('apps/native-host/linux-extension/background.js', 'utf8');
+
+// Execute the actual extension worker with synthetic tabs and isolated content.
+async function fixture({ redirect, login = false } = {}) {
+  const event = { addListener() {} };
+  const history = [];
+  const location = { href: 'https://www.facebook.com/marketplace/' };
+  const tab = { id: 7, url: location.href };
+  const card = (href, visible = true) => ({
+    href,
+    innerText: '$42\nDesk\nPerth',
+    getClientRects: () => (visible ? [{}] : []),
+  });
+  const link = 'https://www.facebook.com/marketplace/item/42/';
+  const document = {
+    readyState: 'complete',
+    querySelector: () => (login ? {} : null),
+    querySelectorAll: () => [
+      card(link + '?ref=fixture'),
+      card(link),
+      card(link.replace('42', '43'), false),
+      card('https://other.invalid/marketplace/item/44/'),
+    ],
+  };
+  const chrome = {
+    storage: { local: { get: async () => ({}), set: async () => {} } },
+    runtime: { onMessage: event, onInstalled: event, onStartup: event },
+    tabs: {
+      onRemoved: event,
+      get: async () => tab,
+      update: async (id, { url }) => {
+        assert.equal(id, 7);
+        history.push(url);
+        tab.url = redirect || url;
+        location.href = tab.url;
+      },
+    },
+    scripting: { executeScript: async ({ func, args }) => [{ result: func(...args) }] },
+  };
+  const context = vm.createContext({ chrome, location, document, URL, setTimeout: setImmediate });
+  vm.runInContext(source, context);
+  await new Promise((resolve) => setImmediate(resolve));
+  const send = (method = 'searchMarketplace') =>
+    context.dispatch({ method, args: { query: 'desk & chair' }, expiresAt: Date.now() + 5000 });
+  assert.equal((await send()).state, 'offline');
+  vm.runInContext('tabId=7;reconnectEnabled=true;ready=true;port={}', context);
+  return { history, send };
+}
+
+test('Linux companion has a fixed search destination and returns visible canonical links only', async () => {
+  const { history, send } = await fixture();
+  for (const method of ['action', 'open', 'photo', 'send', 'publish']) await assert.rejects(send(method));
+  const result = await send();
+  assert.deepEqual(history, ['https://www.facebook.com/marketplace/search/?query=desk%20%26%20chair']);
+  assert.deepEqual(JSON.parse(JSON.stringify(result)), {
+    state: 'completed',
+    items: [{ title: 'Desk', url: 'https://www.facebook.com/marketplace/item/42/' }],
+  });
+  assert.doesNotMatch(readFileSync('Extension/background.js', 'utf8'), /searchMarketplace/);
 });
-test('macOS extension background remains unchanged by Linux-only command',()=>{
- const linux=fs.readFileSync('apps/native-host/linux-extension/background.js','utf8');
- const mac=fs.readFileSync('Extension/background.js','utf8');
- assert.doesNotMatch(mac,/searchMarketplace/);
- assert.match(linux,/searchMarketplace/);
+
+test('login forms and challenge redirects require manual intervention', async () => {
+  for (const options of [{ login: true }, { redirect: 'https://www.facebook.com/checkpoint/' }]) {
+    const { send } = await fixture(options);
+    assert.equal((await send()).state, 'challenge');
+  }
 });

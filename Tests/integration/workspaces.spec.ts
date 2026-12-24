@@ -1,4 +1,6 @@
 import { test, expect, type Page } from '@playwright/test';
+import { spawn } from 'node:child_process';
+import { readFileSync } from 'node:fs';
 import { randomUUID } from 'node:crypto';
 
 const base = process.env.VECTOR_PLATFORM_URL;
@@ -83,21 +85,85 @@ test('two isolated workspaces, live desktop revocation and persistent inventory'
       (await (await post(page, 'bridge', { id: 'probe', method: 'load', args: {} }, id)).json()).value.state;
     await expect.poll(() => load(a, first.id)).toContain(name);
     expect(await load(b, second.id)).not.toContain(name);
+    const worker = (page: Page, id: string, args: object) =>
+      post(page, 'bridge', { id: 'search', method: 'worker', args }, id);
+    const queue = async (page: Page, id: string) =>
+      (await (await worker(page, id, { action: 'status' })).json()).value;
+    expect((await worker(a, second.id, { action: 'status' })).status()).toBe(403);
+    expect((await worker(a, first.id, { action: 'enqueue', query: 'No consent' })).status()).toBe(400);
+    expect((await worker(a, first.id, { action: 'send' })).status()).toBe(400);
+    if (process.env.VECTOR_SYNTHETIC_COMPANION === 'yes') {
+      const project = process.env.VECTOR_PROJECT!;
+      expect(project).toMatch(/^vt[0-9a-f]{10}$/);
+      const api = project + '-' + first.id.replaceAll('-', '') + '-api-1';
+      const fixture = spawn('docker', [
+        'exec',
+        '-i',
+        api,
+        'node',
+        '-e',
+        readFileSync('Tests/integration/search-fixture.cjs', 'utf8'),
+      ]);
+      let progress = '';
+      fixture.stdout.on('data', (chunk) => {
+        progress += chunk;
+      });
+      try {
+        await expect.poll(() => progress).toContain('ready');
+        await a.setViewportSize({ width: 390, height: 844 });
+        await a.getByRole('button', { name: 'Find listings', exact: true }).click();
+        const dialog = a.locator('#vector-worker');
+        await expect(dialog).toBeVisible();
+        await dialog.locator('[name=query]').fill('Synthetic desk');
+        await dialog.locator('[name=consent]').check();
+        await a.screenshot({ path: 'build/worker-mobile.png' });
+        expect(await dialog.evaluate((el) => el.scrollWidth <= el.clientWidth)).toBeTruthy();
+        await dialog.getByRole('button', { name: 'Queue search' }).click();
+        await expect.poll(() => progress, { timeout: 12000 }).toContain('running');
+        await a.goto('about:blank');
+        await b.goto('about:blank');
+        await admin.goto('about:blank');
+        fixture.stdin.end('finish');
+        await expect.poll(async () => (await queue(a, first.id)).jobs[0]?.state).toBe('completed');
+        expect((await queue(b, second.id)).jobs).toEqual([]);
+        await a.setViewportSize({ width: 1280, height: 800 });
+        await a.goto(base + '/');
+        await a.getByRole('button', { name: 'Find listings', exact: true }).click();
+        await expect(dialog).toContainText('Fixture desk result');
+        await a.screenshot({ path: 'build/worker-desktop.png' });
+        await b.goto(base + '/');
+      } finally {
+        fixture.stdin.end();
+        if (fixture.exitCode === null) fixture.kill();
+      }
+    }
     // A ticket cannot be used from another session or replayed by its owner.
     const ticketPage = await a.request.get(base + '/desktop/');
     const socketPath = (await ticketPage.text()).match(/\/desktop\/ws\/[a-f0-9]{64}/)![0];
-    const tryDesktop = (page: Page) => page.evaluate(path => new Promise<boolean>(resolve => {
-      const connection = new WebSocket(path);
-      connection.onopen = () => { connection.close(); resolve(true); };
-      connection.onerror = () => resolve(false);
-    }), pathForSocket(socketPath));
-    function pathForSocket(path: string) { return base!.replace(/^http/, 'ws') + path; }
+    const tryDesktop = (page: Page) =>
+      page.evaluate(
+        (path) =>
+          new Promise<boolean>((resolve) => {
+            const connection = new WebSocket(path);
+            connection.onopen = () => {
+              connection.close();
+              resolve(true);
+            };
+            connection.onerror = () => resolve(false);
+          }),
+        pathForSocket(socketPath),
+      );
+    function pathForSocket(path: string) {
+      return base!.replace(/^http/, 'ws') + path;
+    }
     expect(await tryDesktop(b)).toBe(false);
     expect(await tryDesktop(a)).toBe(true);
     expect(await tryDesktop(a)).toBe(false);
     await a.goto(base + '/desktop/');
     await expect(a.locator('#status')).toHaveText('Connected to Chromium', { timeout: 15000 });
     await expect(a.locator('canvas').first()).toBeVisible();
+    expect((await queue(a, first.id)).reason).toBe('manual');
+    expect((await worker(a, first.id, { action: 'resume' })).status()).toBe(400);
     expect((await action(first.id, 'suspend')).status()).toBe(202);
     await expect(a.locator('#status')).toHaveText('Disconnected', { timeout: 8000 });
     expect((await get(a, 'auth/me')).status()).toBe(401);
@@ -111,6 +177,10 @@ test('two isolated workspaces, live desktop revocation and persistent inventory'
     expect((await post(a, 'auth/login', first)).status()).toBe(200);
     await a.goto(base + '/');
     await expect(a.getByText(name).first()).toBeVisible();
+    expect((await queue(a, first.id)).paused).toBe(true);
+    if (process.env.VECTOR_SYNTHETIC_COMPANION === 'yes')
+      expect((await queue(a, first.id)).jobs[0].items[0].title).toBe('Fixture desk result');
+    expect((await worker(a, first.id, { action: 'resume' })).ok()).toBeTruthy();
     await a.goto(base + '/desktop/');
     await expect(a.locator('#status')).toHaveText('Connected to Chromium', { timeout: 15000 });
     expect((await post(a, 'auth/logout')).status()).toBe(200);

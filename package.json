@@ -4,7 +4,7 @@
   "scripts": {
     "test": "node --test Tests/*.cjs",
     "start:linux": "node apps/api/server.ts",
-    "test:linux": "node --test Tests/integration/*.test.*ts Tests/integration/ui-bridge.cjs && python3 -B Tests/integration/native_host.py && python3 -B Tests/integration/provisioner_test.py",
+    "test:linux": "node --test Tests/integration/*.test.*ts Tests/integration/ui-bridge.cjs Tests/integration/linux_search_extension.cjs && python3 -B Tests/integration/native_host.py && python3 -B Tests/integration/provisioner_test.py",
     "typecheck:linux": "tsc -p apps/api/tsconfig.json",
     "build:linux": "python3 build.py --linux",
     "test:dashboard": "playwright test",

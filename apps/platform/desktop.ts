@@ -4,6 +4,8 @@ import type { Pool } from 'pg';
 import { WebSocket, WebSocketServer, createWebSocketStream } from 'ws';
 import { currentUser } from './auth.ts';
 
+import { takeOver } from './worker-access.ts';
+
 const bind = (cookie: string) => createHash('sha256').update(cookie).digest('hex');
 
 export function desktops(
@@ -14,6 +16,8 @@ export function desktops(
 ) {
   const tickets = new Map<string, { id: string; session: string; expiry: number }>();
   const active = new Set<{ id: string; session: string; close: () => void }>();
+  const opening = new Set<string>();
+  const occupied = (id: string) => opening.has(id) || [...active].some(c => c.id === id);
   const ws = new WebSocketServer({ noServer: true, perMessageDeflate: false, maxPayload: 8 * 1024 * 1024 });
   const cleanup = setInterval(() => {
     for (const [key, v] of tickets) if (v.expiry <= Date.now()) tickets.delete(key);
@@ -41,7 +45,7 @@ export function desktops(
       <title>Marketplace AI · Browser</title>
       <style>body{margin:0;display:flex;flex-direction:column;height:100dvh;background:#09131e;color:#c6daea;font:14px system-ui}
       header{display:flex;justify-content:space-between;padding:12px 18px}a{color:#66dfda}main{flex:1;min-height:0}</style>
-      <header><a href="/">← Workspace</a><span id="status">Connecting to Chromium…</span><a href="/desktop/">Reconnect</a></header>
+      <header><a href="/">← Workspace</a><span>Searches paused · Resume in Find listings after closing this view</span><span id="status">Connecting to Chromium…</span><a href="/desktop/">Reconnect</a></header>
       <main></main><script type="module">
       import RFB from '/desktop/core/rfb.js';
       const status=document.querySelector('#status');
@@ -67,6 +71,14 @@ export function desktops(
       const authorised = async () =>
         (await currentUser(pool, cookie))?.id === ticket.id && (await ready(ticket.id));
       if (!(await authorised())) return deny();
+      if (opening.has(ticket.id)) return deny();
+      opening.add(ticket.id);
+      try {
+        await takeOver(ticket.id);
+        if (socket.destroyed || !(await authorised())) return deny();
+      } finally {
+        opening.delete(ticket.id);
+      }
       ws.handleUpgrade(req, socket, head, (front) => {
         const back = new WebSocket('ws://browser-' + ticket.id + ':6080/websockify', ['binary'], {
           perMessageDeflate: false,
@@ -103,5 +115,5 @@ export function desktops(
       socket.destroy();
     }
   });
-  return disconnect;
+  return Object.assign(disconnect, { occupied });
 }

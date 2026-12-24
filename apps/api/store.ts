@@ -80,5 +80,5 @@ export function openWorkspace(directory: string) {
     return file;
   }
 
-  return { load, save, backup, close: () => database.close() };
+  return { database, load, save, backup, close: () => database.close() };
 }

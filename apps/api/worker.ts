@@ -20,8 +20,12 @@ function searchItems(items: Item[] | undefined): Item[] {
     if (!item || typeof item.title !== 'string' || typeof item.url !== 'string') continue;
     try {
       const url = new URL(item.url);
-      if (url.protocol !== 'https:' || url.origin !== 'https://www.facebook.com' ||
-          !/^\/marketplace\/item\/\d+\/?$/.test(url.pathname)) continue;
+      if (
+        url.protocol !== 'https:' ||
+        url.origin !== 'https://www.facebook.com' ||
+        !/^\/marketplace\/item\/\d+\/?$/.test(url.pathname)
+      )
+        continue;
       const title = item.title.trim().slice(0, 240);
       const address = url.origin + url.pathname.replace(/\/$/, '') + '/';
       if (title) found.set(address, { title, url: address });
@@ -58,6 +62,7 @@ export function createWorker(
       due_at INTEGER NOT NULL,
       items TEXT NOT NULL DEFAULT '[]'
     );
+    CREATE INDEX IF NOT EXISTS search_worker_schedule ON search_worker_jobs(state,due_at);
     CREATE UNIQUE INDEX IF NOT EXISTS search_worker_active_query
       ON search_worker_jobs(query_key) WHERE state IN ('queued', 'running');
     CREATE UNIQUE INDEX IF NOT EXISTS search_worker_single_running
@@ -67,12 +72,19 @@ export function createWorker(
 
   const control = db.prepare('SELECT paused,reason FROM search_worker_control WHERE singleton=1');
   const updateControl = db.prepare('UPDATE search_worker_control SET paused=?,reason=? WHERE singleton=1');
-  const readJobs = db.prepare('SELECT id,query,state,due_at AS dueAt,items FROM search_worker_jobs ORDER BY rowid');
+  const readJobs = db.prepare(
+    `SELECT id,query,state,due_at AS dueAt,items FROM search_worker_jobs
+     WHERE state IN ('queued','running') OR rowid IN (
+       SELECT rowid FROM search_worker_jobs WHERE state NOT IN ('queued','running') ORDER BY rowid DESC LIMIT 50
+     ) ORDER BY rowid`,
+  );
   const insert = db.prepare(`
     INSERT INTO search_worker_jobs(id,query,query_key,state,due_at)
     VALUES (?,?,?,'queued',?) ON CONFLICT DO NOTHING
   `);
-  const cancel = db.prepare("UPDATE search_worker_jobs SET state='cancelled' WHERE id=? AND state IN ('queued','running')");
+  const cancel = db.prepare(
+    "UPDATE search_worker_jobs SET state='cancelled' WHERE id=? AND state IN ('queued','running')",
+  );
   const claim = db.prepare(`
     UPDATE search_worker_jobs SET state='running'
     WHERE id = (SELECT id FROM search_worker_jobs WHERE state='queued' AND due_at<=? ORDER BY due_at,rowid LIMIT 1)
@@ -81,14 +93,16 @@ export function createWorker(
     RETURNING id,query
   `);
   const due = db.prepare("SELECT 1 FROM search_worker_jobs WHERE state='queued' AND due_at<=? LIMIT 1");
-  const saveResult = db.prepare("UPDATE search_worker_jobs SET state=?,due_at=?,items=? WHERE id=? AND state='running'");
+  const saveResult = db.prepare(
+    "UPDATE search_worker_jobs SET state=?,due_at=?,items=? WHERE id=? AND state='running'",
+  );
   let active: Promise<void> | undefined;
   let timer: ReturnType<typeof setInterval> | undefined;
   let closed = false;
 
   function status() {
     const { paused, reason } = control.get() as { paused: number; reason: string };
-    const jobs = (readJobs.all() as Job[]).map(job => ({ ...job, items: JSON.parse(job.items) as Item[] }));
+    const jobs = (readJobs.all() as Job[]).map((job) => ({ ...job, items: JSON.parse(job.items) as Item[] }));
     return { paused: Boolean(paused), reason, jobs };
   }
 
@@ -102,7 +116,7 @@ export function createWorker(
         if (input.permission !== 'find_only') throw new Error('Explicit find-only permission is required.');
         if (typeof input.query !== 'string') throw new Error('Enter a search query.');
         const query = input.query.trim().replace(/\s+/g, ' ');
-        if (!query || query.length > 160) throw new Error('Use a search query of 1 to 160 characters.');
+        if (!query || query.length > 120) throw new Error('Use a search query of 1 to 120 characters.');
         const delay = input.delayMinutes ?? 0;
         if (typeof delay !== 'number' || !Number.isInteger(delay) || delay < 0 || delay > 10_080) {
           throw new Error('Choose a delay of 0 to 10080 minutes.');
@@ -113,6 +127,8 @@ export function createWorker(
       case 'cancel':
         if (typeof input.id !== 'string' || !input.id) throw new Error('Choose a search to cancel.');
         cancel.run(input.id);
+        if (!due.get(Number.MAX_SAFE_INTEGER) && control.get()?.reason === 'offline')
+          updateControl.run(0, '');
         break;
       case 'pause':
         updateControl.run(1, 'paused');
@@ -128,20 +144,30 @@ export function createWorker(
 
   async function run() {
     if (closed || control.get()?.paused || !due.get(Date.now())) return;
-    const allowed = await Promise.resolve().then(permitted).catch(() => false);
+    const allowed = await Promise.resolve()
+      .then(permitted)
+      .catch(() => false);
     if (closed || control.get()?.paused || !due.get(Date.now())) return;
     if (!allowed) return;
     const job = claim.get(Date.now()) as { id: string; query: string } | undefined;
     if (!job) return;
-    const result = await Promise.resolve().then(() => execute(job.query))
+    const result = await Promise.resolve()
+      .then(() => execute(job.query))
       .catch((): Result => ({ state: 'failed' }));
     const finished = result.state === 'completed' || result.state === 'failed';
     const next = result.state === 'offline' ? Date.now() + retryDelay : Date.now();
     db.exec('BEGIN IMMEDIATE');
     try {
-      saveResult.run(finished ? result.state : 'queued', next, JSON.stringify(searchItems(result.items)), job.id);
-      if (result.state === 'challenge' && control.get()?.reason !== 'manual') updateControl.run(1, 'challenge');
-      else if (!control.get()?.paused) updateControl.run(0, result.state === 'offline' ? 'offline' : '');
+      const saved = saveResult.run(
+        finished ? result.state : 'queued',
+        next,
+        JSON.stringify(searchItems(result.items)),
+        job.id,
+      );
+      if (result.state === 'challenge' && control.get()?.reason !== 'manual')
+        updateControl.run(1, 'challenge');
+      else if (saved.changes && !control.get()?.paused)
+        updateControl.run(0, result.state === 'offline' ? 'offline' : '');
       db.exec('COMMIT');
     } catch (error) {
       db.exec('ROLLBACK');
@@ -151,7 +177,10 @@ export function createWorker(
 
   function tick(): Promise<void> {
     if (closed) return Promise.resolve();
-    if (!active) active = run().finally(() => { active = undefined; });
+    if (!active)
+      active = run().finally(() => {
+        active = undefined;
+      });
     return active;
   }
 
@@ -160,7 +189,9 @@ export function createWorker(
     tick,
     start() {
       if (closed || timer) return;
-      const check = () => { void tick().catch(() => console.warn('Scheduled Marketplace search failed.')); };
+      const check = () => {
+        void tick().catch(() => console.warn('Scheduled Marketplace search failed.'));
+      };
       timer = setInterval(check, 1000);
       timer.unref();
       check();

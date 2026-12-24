@@ -6,6 +6,8 @@ import type { Pool } from 'pg';
 import { currentUser, registerAuth } from './auth.ts';
 import { openDatabase } from './db.ts';
 import { lifecycle, provision, type Provisioner } from './lifecycle.ts';
+import { permissionServer } from './worker-access.ts';
+import { once } from 'node:events';
 import { desktops } from './desktop.ts';
 
 const root = resolve(import.meta.dirname, '../..');
@@ -47,6 +49,21 @@ export async function gateway(pool: Pool, perform: Provisioner = provision) {
   const workspaces = await lifecycle(pool, perform, (id) => disconnect?.(id));
   const ready = async (id: string) => (await workspaces.state(id)) === 'running';
   disconnect = desktops(app, pool, origin, ready);
+  if (process.env.VECTOR_WORKER_CONTROL === '1') {
+    const control = permissionServer(async id => {
+      const result = await pool.query(
+        `SELECT 1 FROM workspaces w JOIN users u ON u.id=w.user_id
+         WHERE u.id=$1 AND u.role='user' AND u.status='active' AND w.enabled AND w.state='running'`, [id]);
+      return result.rowCount === 1 && !disconnect.occupied(id);
+    });
+    app.addHook('onReady', async () => {
+      control.listen(3101, '0.0.0.0');
+      await once(control, 'listening');
+    });
+    app.addHook('preClose', async () => {
+      if (control.listening) await new Promise<void>(done => control.close(() => done()));
+    });
+  }
   app.addHook('onClose', async () => workspaces.close());
   app.addHook('onResponse', async (req, reply) => {
     if (reply.statusCode >= 300) return;

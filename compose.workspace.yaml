@@ -12,6 +12,8 @@ services:
       - /tmp:rw,noexec,nosuid,size=64m
     environment:
       HOST: 0.0.0.0
+      VECTOR_WORKSPACE: ${VECTOR_WORKSPACE:?VECTOR_WORKSPACE is required}
+      VECTOR_GATEWAY: ${VECTOR_GATEWAY:?VECTOR_GATEWAY is required}
       PORT: "3000"
       VECTOR_DATA_DIR: /data
       VECTOR_SOCKET: /run/vector/chrome.sock
