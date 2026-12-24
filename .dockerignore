@@ -1,0 +1,17 @@
+**
+!package*.json
+!build.py
+!Template.html
+!Extension/
+!Extension/**
+!Web/
+!Web/**
+!apps/
+!apps/**
+!packages/
+!packages/**
+!docker/
+!docker/**
+**/__pycache__/
+**/node_modules/
+**/.env*

@@ -1,4 +1,4 @@
-FROM debian:bookworm-slim
+FROM debian:bookworm-slim@sha256:8fc23199a66929a35c183c2592c022cd5a99f07fd512fc0e1b9cee4b7329fe2c
 
 ENV DEBIAN_FRONTEND=noninteractive \
     HOME=/home/vector \
@@ -24,6 +24,9 @@ COPY docker/browser/entrypoint.sh /usr/local/bin/vector-browser-entrypoint
 RUN chmod 0755 /usr/local/bin/vector-native-host /usr/local/bin/vector-browser-entrypoint \
     && chmod 0644 /etc/chromium/native-messaging-hosts/com.vector.marketplace.json \
     && chown -R 1000:1000 /data/chromium /run/vector /home/vector
+
+# The installed Linux companion is status-only in the local preview.
+RUN sed -i 's/on this Mac/on this Linux host/g; s/the desktop app and Chrome/the local preview and Chromium/g; s/Marketplace AI reads visible Marketplace listings, photos, controls, and relevant conversation text for the tasks you enable. It sends this data to the Marketplace AI app on this Linux host and, when needed, your selected AI provider. Marketplace AI has no cloud backend and does not sell data./This local preview supports connection status only. Connecting opens Facebook Marketplace in Chromium. No listing, messaging or AI tasks run in this preview./' /opt/marketplace/Extension/popup.html
 
 USER 1000:1000
 WORKDIR /home/vector

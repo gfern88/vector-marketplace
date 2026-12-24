@@ -45,16 +45,6 @@
     notice.append(browserLink);
     Object.assign(notice.style, {position:'sticky',top:'0',zIndex:'9999',padding:'9px 16px',background:'#183442',color:'#fff',font:'14px system-ui',textAlign:'center'});
     document.body.prepend(notice);
-    const localize = () => {
-      const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
-      while (walker.nextNode()) {
-        const node = walker.currentNode;
-        if (['SCRIPT','STYLE'].includes(node.parentElement?.tagName)) continue;
-        node.data = node.data.replace(/on this Mac/gi, 'in this local preview').replace(/this Mac/gi, 'this computer');
-      }
-    };
-    localize();
-    new MutationObserver(localize).observe(document.body, {childList:true, subtree:true});
     const status = document.querySelector('.mp-sample');
     if (status) status.textContent = 'Local preview';
   };

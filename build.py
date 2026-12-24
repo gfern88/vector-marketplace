@@ -44,6 +44,7 @@ def build_linux(html):
     for name in ('polish.css', 'linux.js'):
         shutil.copyfile(ROOT / 'Web' / name, public / name)
     page = html.replace('</head>', '<script src="linux.js"></script></head>', 1)
+    page = page.replace('on this Mac', 'in this local preview').replace('this Mac', 'this computer')
     (public / 'index.html').write_text(page)
     return public
 

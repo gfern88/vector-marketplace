@@ -20,7 +20,7 @@ test('inventory can be added and remains after reload', async ({ page }) => {
   await expect(page.locator('.mp-sample').first()).toHaveText('Saved locally');
   await page.reload();
   await expect(page.getByText(name).first()).toBeVisible();
-  await page.screenshot({ path: '/tmp/vector-terra-desktop.png', fullPage: true });
+  await page.screenshot({ path: 'build/preview-desktop.png', fullPage: true });
   expect(errors).toEqual([]);
 });
 
@@ -29,5 +29,16 @@ test('mobile inventory preview remains usable', async ({ page }) => {
   await page.goto(base);
   await expect(page.getByRole('link', { name: 'Open Facebook browser' })).toBeVisible();
   await expect(page.getByRole('button', { name: 'Add inventory' })).toBeVisible();
-  await page.screenshot({ path: '/tmp/vector-terra-mobile.png', fullPage: true });
+  await page.screenshot({ path: 'build/preview-mobile.png', fullPage: true });
+});
+
+test('gateway requires authentication and the desktop opens a live noVNC display', async ({page}) => {
+  test.skip(!process.env.VECTOR_TEST_PASSWORD, 'Requires the isolated Compose fixture');
+  for (const path of ['/', '/desktop/', '/desktop/vnc.html']) {
+    expect((await fetch(base + path)).status).toBe(401);
+  }
+  await page.goto(base);
+  await page.getByRole('link', {name:'Open Facebook browser'}).click();
+  await expect(page.locator('html')).toHaveClass(/noVNC_connected/, {timeout:15000});
+  await expect(page.locator('canvas').first()).toBeVisible();
 });

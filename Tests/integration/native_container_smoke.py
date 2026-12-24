@@ -33,6 +33,7 @@ def main():
     port = free_port()
     docker("run", "--detach", "--name", name,
            "--publish", f"127.0.0.1:{port}:6080",
+           "--security-opt", "seccomp=docker/browser/seccomp.json",
            "--tmpfs", "/data/chromium:rw,uid=1000,gid=1000,mode=700",
            "--tmpfs", "/run/vector:rw,uid=1000,gid=1000,mode=700", IMAGE)
     try:

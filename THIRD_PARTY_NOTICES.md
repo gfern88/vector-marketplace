@@ -11,3 +11,5 @@ The MIT license for Marketplace AI does not replace third-party licenses or gran
 Original license texts accompany the bundled browser libraries. Node development dependencies are pinned in package-lock.json and retain their package licenses. The bundled SheetJS copy is older than current upstream releases; import only spreadsheets you trust while it remains under review.
 
 Codex, Claude, and Chrome icons identify the services a user connects. They are not covered by Marketplace AI's MIT license and remain the property of their owners. See Web/assets/PROVENANCE.md. No affiliation or endorsement is implied.
+
+The Chromium container uses the [Playwright Docker seccomp profile](https://github.com/microsoft/playwright/blob/main/utils/docker/seccomp_profile.json) from Microsoft Playwright under Apache 2.0. See licenses/playwright-LICENSE.
