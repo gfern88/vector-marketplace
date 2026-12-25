@@ -73,7 +73,7 @@ test('dashboard bridge carries workspace identity on every request', async ({ pa
     (window as any).VECTOR_PLATFORM = true;
     (window as any).VECTOR_WORKSPACE_ID = 'synthetic-workspace';
   });
-  await page.addScriptTag({ path: 'Web/linux.js' });
+  await page.addScriptTag({ url: '/linux.js' });
   await page.evaluate(
     () =>
       new Promise<void>((resolve) => {
@@ -130,7 +130,7 @@ test('a sign-out event clears another dashboard tab', async ({ context, page }) 
   await page.evaluate(() => {
     (window as any).VECTOR_PLATFORM = true;
   });
-  await page.addScriptTag({ path: 'Web/linux.js' });
+  await page.addScriptTag({ url: '/linux.js' });
   const other = await context.newPage();
   await other.route('**/api/v1/auth/me', (route) =>
     route.fulfill({

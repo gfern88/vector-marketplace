@@ -331,3 +331,9 @@ button:disabled {
 [hidden] {
   display: none !important;
 }
+.inherit-link {
+  color: inherit;
+}
+.panel.invitations {
+  margin-top: 18px;
+}

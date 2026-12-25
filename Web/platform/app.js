@@ -48,7 +48,7 @@
     session.innerHTML = user
       ? '<div class="session"><span>' +
         escape(user.email) +
-        '</span><a href="/account/integrations.html" style="color:inherit">Connections</a><button id="logout" class="quiet">Sign out</button></div>'
+        '</span><a href="/account/integrations.html" class="inherit-link">Connections</a><button id="logout" class="quiet">Sign out</button></div>'
       : '';
     if (user)
       document.getElementById('logout').onclick = async () => {
@@ -152,7 +152,7 @@
           app.querySelector('h1').textContent = 'Account';
           document.getElementById('workspace-title').textContent = 'Workspace running';
           document.getElementById('workspace-detail').innerHTML =
-            '<a href="/" style="color:inherit">Return to inventory</a>';
+            '<a href="/" class="inherit-link">Return to inventory</a>';
           retry.hidden = true;
           return;
         }
@@ -194,7 +194,7 @@
   async function admin() {
     clearInterval(poll);
     app.innerHTML =
-      '<section><div class="intro"><div><span class="eyebrow">Administration</span><h1>Manage workspaces</h1><p>Invite people and monitor their workspace status.</p></div></div><p class="error" id="error" role="alert"></p><div class="grid"><section class="panel"><h2>People & workspaces</h2><p class="sub">Account access and workspace lifecycle.</p><div class="list" id="users">Loading…</div></section><div><section class="panel"><h2>Invite someone</h2><p class="sub">Create a private link for one person. Share it with them directly.</p><form id="invite-form"><label class="field">Email<input name="email" type="email" autocomplete="email" required></label><button class="primary" type="submit">Create invitation</button></form><div id="invite-result"></div></section><section class="panel" style="margin-top:18px"><h2>Invitations</h2><p class="sub">Review or revoke pending invitations.</p><div class="list" id="invitations">Loading…</div></section></div></div></section>';
+      '<section><div class="intro"><div><span class="eyebrow">Administration</span><h1>Manage workspaces</h1><p>Invite people and monitor their workspace status.</p></div></div><p class="error" id="error" role="alert"></p><div class="grid"><section class="panel"><h2>People & workspaces</h2><p class="sub">Account access and workspace lifecycle.</p><div class="list" id="users">Loading…</div></section><div><section class="panel"><h2>Invite someone</h2><p class="sub">Create a private link for one person. Share it with them directly.</p><form id="invite-form"><label class="field">Email<input name="email" type="email" autocomplete="email" required></label><button class="primary" type="submit">Create invitation</button></form><div id="invite-result"></div></section><section class="panel invitations"><h2>Invitations</h2><p class="sub">Review or revoke pending invitations.</p><div class="list" id="invitations">Loading…</div></section></div></div></section>';
     const form = document.getElementById('invite-form');
     let displayedInvitation = null;
     const clearInvite = (id) => {
@@ -390,7 +390,8 @@
       if (error.status === 401) auth();
       else {
         app.innerHTML =
-          '<section class="auth"><h1>Unable to connect</h1><p class="error" id="error" role="alert"></p><button onclick="location.reload()">Try again</button></section>';
+          '<section class="auth"><h1>Unable to connect</h1><p class="error" id="error" role="alert"></p><button id="retry-connection">Try again</button></section>';
+        document.getElementById('retry-connection').onclick = () => location.reload();
         setError(error);
       }
     }

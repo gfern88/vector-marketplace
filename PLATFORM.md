@@ -122,6 +122,10 @@ One worker starts with each workspace API process. It acquires the workspace soc
 
 ## Isolation and operations
 
+The gateway allows 15 seconds for headers and 120 seconds to receive a request. Account pages allow only same-origin scripts, styles and connections. Inventory and noVNC retain their inline code. The gateway blocks framing, object embeds and changes to the document base, and denies camera, microphone and geolocation access. The inventory bridge checks the session, workspace identity and running state before parsing uploads and again before dispatch.
+
+At the reverse proxy, keep the original Host and Origin, allow WebSocket upgrades and avoid buffering large anonymous uploads to disk. Limit concurrent requests and body size there as well. The largest bridge request is 64 MiB plus 1 KiB of JSON overhead. Test large restores on the intended VPN before rollout. Request timeouts apply to receipt of HTTP requests, not the lifetime of an upgraded desktop connection.
+
 - PostgreSQL stores accounts, Argon2id password hashes, invitation and session digests, throttling records, workspace state and a lifecycle audit trail. Sessions expire after 12 hours. Cookies use HttpOnly, SameSite Strict and Secure over HTTPS. Rate limiting uses the immediate peer address, which may be shared behind a proxy.
 - One gateway resolves the workspace UUID from the signed-in account. A dashboard header detects stale tabs. Desktop tickets last 30 seconds, are single use and require the matching session and origin. The gateway checks active desktop sessions periodically and closes them on logout or suspension.
 - The provisioner accepts a restricted set of actions over a private Unix socket. It has no network interface beyond loopback. **Access to the Docker socket is equivalent to host administration.** Only this service mounts it. Protect the checkout, images, host and socket. Review browser egress rules before inviting anyone. Chromium can reach destinations accessible from its Docker network, including private services unless the host firewall restricts them.

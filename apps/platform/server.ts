@@ -1,6 +1,6 @@
 import { registerConnections } from './connections.ts';
 import { estimateDeal } from '../api/australia.ts';
-import fastify from 'fastify';
+import fastify, { type FastifyReply, type FastifyRequest } from 'fastify';
 import staticFiles from '@fastify/static';
 import { readFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
@@ -25,10 +25,18 @@ export async function gateway(pool: Pool, perform: Provisioner = provision) {
   )
     throw new Error('Use HTTPS for all non-loopback access');
   const html = await readFile(resolve(web, 'index.html'), 'utf8');
-  const app = fastify({ bodyLimit: 4096 });
+  const app = fastify({ bodyLimit: 4096, requestTimeout: 120_000 });
+  app.server.headersTimeout = 15_000;
   app.addHook('onRequest', async (req, reply) => {
     reply.headers({
       'X-Frame-Options': 'DENY',
+      'Cross-Origin-Resource-Policy': 'same-origin',
+      'Permissions-Policy': 'camera=(), microphone=(), geolocation=()',
+      'Content-Security-Policy':
+        req.routeOptions.url === '/account/*'
+          ? "default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; " +
+            "connect-src 'self'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'"
+          : "base-uri 'none'; object-src 'none'; frame-ancestors 'none'",
       'Cache-Control': 'no-store',
       'Referrer-Policy': 'no-referrer',
       'X-Content-Type-Options': 'nosniff',
@@ -148,13 +156,29 @@ export async function gateway(pool: Pool, perform: Provisioner = provision) {
       return reply.code(409).send({ error: 'Contact your administrator.' });
     return reply.code(202).send({ state: 'starting' });
   });
-  app.post('/api/v1/bridge', { bodyLimit: 64 * 1024 * 1024 + 1024 }, async (req, reply) => {
+  // Reject large imports before parsing. Repeat after upload to honour revocation.
+  async function bridgeMember(req: FastifyRequest, reply: FastifyReply) {
     const user = await currentUser(pool, req.headers.cookie);
-    if (!user) return reply.code(401).send({ error: 'Sign in to continue.' });
-    // The header only detects stale tabs. Identity and routing come exclusively from the session.
-    if (user.role !== 'user' || req.headers['x-vector-workspace'] !== user.id)
-      return reply.code(403).send({ error: 'Workspace changed. Sign in again.' });
-    if (!(await ready(user.id))) return reply.code(409).send({ error: 'Workspace unavailable.' });
+    if (!user) {
+      reply.code(401).send({ error: 'Sign in to continue.' });
+    } else if (user.role !== 'user' || req.headers['x-vector-workspace'] !== user.id) {
+      reply.code(403).send({ error: 'Workspace changed. Sign in again.' });
+    } else if (!(await ready(user.id))) {
+      reply.code(409).send({ error: 'Workspace unavailable.' });
+    } else {
+      return user;
+    }
+  }
+  const bridgeOptions = {
+    bodyLimit: 64 * 1024 * 1024 + 1024,
+    async onRequest(req: FastifyRequest, reply: FastifyReply) {
+      if (!(await bridgeMember(req, reply))) return reply;
+    },
+  };
+  app.post('/api/v1/bridge', bridgeOptions, async (req, reply) => {
+    // The workspace header detects stale tabs. Only the session selects the destination.
+    const user = await bridgeMember(req, reply);
+    if (!user) return reply;
     const { request } = await import('node:http');
     // The workspace API is on an internal network. Only the gateway can reach
     // the operator's routing service. Get the authenticated owner's saved origin.
