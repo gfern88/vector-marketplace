@@ -163,3 +163,7 @@ mkdir -p build
 VECTOR_OSRM_DATA="$PWD/build/test-roads" COMPOSE_PROFILES=routing \
   VECTOR_OSRM_URL=http://osrm:5000 VECTOR_ROUTE_FIXTURE=yes ./scripts/test-platform.sh
 ```
+
+## Disaster recovery
+
+Follow the [cold backup and fresh-project recovery runbook](RECOVERY.md) for encrypted platform backups, key escrow, verification and restore drills.

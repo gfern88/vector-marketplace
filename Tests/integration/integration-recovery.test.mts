@@ -41,7 +41,7 @@ for (const failure of ['ai', 'cli', 'calendar', 'automationStatus', 'booking_lis
     const booking = find('[data-booking-form]');
     const submit = booking.querySelector('[type=submit]');
     const spending = find('#automation-form');
-    assert.equal(submit.disabled, ['calendar', 'booking_list'].includes(failure));
+    assert(submit.disabled);
     assert.equal(find('#calendars form button').disabled, failure === 'calendar');
     assert.equal(spending.querySelector('button').disabled, ['ai', 'automationStatus'].includes(failure));
     assert.equal(find('#integration-prompt-form button').disabled, false);
@@ -69,7 +69,8 @@ for (const failure of ['ai', 'cli', 'calendar', 'automationStatus', 'booking_lis
     assert.equal(booking.elements.location.value, 'Draft place');
     assert.equal(find('textarea').value, 'Draft prompt');
     if (!['ai', 'automationStatus'].includes(failure)) assert.equal(spending.elements.dailyCap.value, '5.20');
-    assert(!submit.disabled);
+    assert(submit.disabled);
+    assert(!booking.querySelector('[data-recheck]').disabled);
     assert(!spending.querySelector('button').disabled);
   });
 }
@@ -100,7 +101,8 @@ test('a failed refresh revokes previous booking access while retaining the draft
   await w.initCalendar({ id: 'fixture' });
   const form = w.document.querySelector('[data-booking-form]');
   const submit = form.querySelector('[type=submit]');
-  assert(!submit.disabled);
+  assert(submit.disabled);
+  assert(!form.querySelector('[data-recheck]').disabled);
   form.elements.location.value = 'Draft place';
   w.document.querySelector('[data-write] button').click();
   await settle();

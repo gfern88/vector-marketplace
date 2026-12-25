@@ -1,6 +1,36 @@
 (() => {
   'use strict';
 
+  const dollars = (value) => (value == null ? '' : (value / 100).toFixed(2));
+  const amount = (value) =>
+    'A$' + (value / 100).toLocaleString('en-AU', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  function allowance(label, limit, reserved, render) {
+    const metrics = [];
+    if (!Number.isSafeInteger(limit)) metrics.push(['No daily limit configured']);
+    else {
+      metrics.push(['Daily allowance', amount(limit)]);
+      if (Number.isSafeInteger(reserved)) {
+        metrics.push(['Reserved', amount(reserved)], ['Remaining', amount(Math.max(0, limit - reserved))]);
+      } else metrics.push(['Balance unavailable']);
+    }
+    return render
+      ? render(label, metrics)
+      : [label, ...metrics.map((metric) => metric.join(' '))].join(' · ');
+  }
+  function nextReset(resetAt, zone) {
+    if (!resetAt) return 'Resets at midnight UTC.';
+    const display = new Intl.DateTimeFormat('en-AU', {
+      timeZone: zone,
+      dateStyle: 'medium',
+      timeStyle: 'short',
+    });
+    return 'Next reset at midnight UTC · ' + display.format(new Date(resetAt)) + ' (' + zone + ')';
+  }
+  if (typeof module === 'object' && module.exports) {
+    module.exports = { allowance, nextReset };
+    return;
+  }
+
   const reset = () => {
     document.body.replaceChildren();
     location.replace('/account/');
@@ -60,6 +90,7 @@
     async function refresh() {
       ready.delete(key);
       retry.hidden = true;
+      message.dataset.state = 'loading';
       message.textContent = 'Checking ' + label + '…';
       if (key !== 'spending') updateChoices();
       syncControls();
@@ -67,8 +98,10 @@
         const summary = await load();
         verified = summary + ' · Verified ' + new Date().toLocaleTimeString('en-AU');
         ready.add(key);
+        message.dataset.state = 'success';
         message.textContent = verified;
       } catch {
+        message.dataset.state = 'error';
         message.textContent =
           label + ' unavailable. ' + (verified ? 'Last known state: ' + verified : 'No verified status yet.');
         retry.hidden = false;
@@ -83,7 +116,6 @@
     return refresh;
   }
   let refreshApi, refreshCli, refreshAutomation;
-  const dollars = (value) => (value == null ? '' : (value / 100).toFixed(2));
   function parseAud(value, allowBlank = false) {
     const text = String(value).trim();
     if (!text && allowBlank) return null;
@@ -153,7 +185,7 @@
         entry.provider || 'AI',
         payer,
         entry.event || 'unknown',
-        entry.cents == null ? '' : `A$${dollars(entry.cents)}`,
+        entry.cents == null ? '' : amount(entry.cents),
       ]
         .filter(Boolean)
         .join(' · ');
@@ -161,11 +193,127 @@
     }
     container.append(list);
   }
+  const resetZone = get('reset-zone');
+  let customZone = false;
+  function selectZone(zone) {
+    if (![...resetZone.options].some((item) => item.value === zone)) resetZone.add(new Option(zone, zone));
+    resetZone.value = zone;
+  }
+  for (const zone of Intl.supportedValuesOf('timeZone').filter((zone) => zone.startsWith('Australia/'))) {
+    resetZone.add(new Option(zone, zone));
+  }
+  selectZone(Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC');
+  window.addEventListener('workspace-timezone', ({ detail }) => {
+    if (!detail || customZone) return;
+    selectZone(detail);
+    showSpending();
+  });
+  resetZone.onchange = () => {
+    customZone = true;
+    showSpending();
+  };
+  automationForm.addEventListener('change', showSpending);
+  function balancePanel(title, metrics) {
+    const panel = document.createElement('div');
+    panel.className = 'balance';
+    const heading = document.createElement('h3');
+    heading.textContent = title;
+    panel.append(heading);
+    const list = document.createElement('dl');
+    for (const [label, value] of metrics) {
+      if (!value) {
+        const note = document.createElement('p');
+        note.textContent = label;
+        panel.append(note);
+        continue;
+      }
+      const pair = document.createElement('div');
+      const term = document.createElement('dt');
+      const description = document.createElement('dd');
+      term.textContent = label;
+      description.textContent = value;
+      pair.append(term, description);
+      list.append(pair);
+    }
+    if (list.childElementCount) panel.append(list);
+    return panel;
+  }
+  function showSpending() {
+    if (!automationState) return;
+    const state = automationState;
+    const lines = [];
+    const panels = document.createElement('div');
+    panels.className = 'balances';
+    if (!admin()) {
+      panels.append(
+        allowance('Workspace reviews', state.dailyCapCents, state.reservedTodayCents, balancePanel),
+      );
+      for (const name of ['primary', 'backup']) {
+        if (name === 'backup' && !automationForm.elements.fallbackEnabled.checked) continue;
+        const selected = automationForm.elements[name].value;
+        const item = apiAvailable.find((entry) => choiceValue(entry) === selected);
+        if (!item) continue;
+        const payer = item.source === 'shared' ? 'Shared billing' : 'Personal billing';
+        const cost =
+          item.maxRequestCostCents == null
+            ? 'No estimate set'
+            : amount(item.maxRequestCostCents) + ' reserved per attempt';
+        lines.push(
+          (name === 'primary' ? 'Primary' : 'Backup') +
+            ' · ' +
+            apiProviders[item.provider] +
+            ' · ' +
+            payer +
+            ' · ' +
+            cost,
+        );
+      }
+    }
+    if (admin()) {
+      panels.append(
+        allowance(
+          'Shared billing · All workspaces',
+          state.sharedDailyCapCents,
+          state.sharedReservedTodayCents,
+          balancePanel,
+        ),
+      );
+    } else {
+      const cap = state.sharedDailyCapCents;
+      lines.push(cap == null ? 'Shared billing is not configured.' : 'Shared daily limit across all workspaces · ' + amount(cap));
+      lines.push('Shared reviews use both allowances. Personal reviews use the workspace allowance only.');
+    }
+    lines.push(nextReset(state.nextResetAt, resetZone.value));
+    get('automation-spend').replaceChildren(
+      panels,
+      ...lines.map((text) => {
+        const p = document.createElement('p');
+        p.textContent = text;
+        return p;
+      }),
+    );
+  }
+  // Shared manual prompts also reserve funds. Refresh the snapshot without
+  // replacing a partly edited form or changing a saved policy.
+  async function refreshBalances() {
+    const previous = automationState;
+    if (!previous || !ready.has('spending')) return;
+    try {
+      const state = await command('ai', { action: 'automationStatus' });
+      if (previous !== automationState) return;
+      automationState = state;
+    } catch {
+      if (previous !== automationState) return;
+      previous.sharedReservedTodayCents = null;
+    }
+    showSpending();
+  }
   async function loadAutomation() {
     automationState = await command('ai', { action: 'automationStatus' });
     if (!Object.hasOwn(automationState, 'sharedDailyCapCents')) throw Error();
     if (admin()) {
       sharedCapForm.elements.dailyCap.value = dollars(automationState.sharedDailyCapCents);
+      showSpending();
       return 'Shared spending limit loaded';
     }
     if (typeof automationState.enabled !== 'boolean' || !Number.isSafeInteger(automationState.dailyCapCents))
@@ -176,8 +324,7 @@
     automationForm.elements.primary.value = choiceValue(automationState.primary);
     automationForm.elements.backup.value = choiceValue(automationState.backup);
     automationForm.elements.dailyCap.value = dollars(automationState.dailyCapCents);
-    get('automation-spend').textContent =
-      `Reserved today: A$${dollars(automationState.reservedTodayCents ?? 0)} · Shared daily cap: ${automationState.sharedDailyCapCents == null ? 'Not configured' : 'A$' + dollars(automationState.sharedDailyCapCents)} (UTC)`;
+    showSpending();
     renderActivity(automationState.activity);
     return automationState.enabled ? 'Automatic reviews enabled' : 'Automatic reviews off';
   }
@@ -250,6 +397,7 @@
       control.disabled = true;
     });
     syncControls();
+    group.after(get('integration-status'));
     announce('Working…');
     try {
       await action();
@@ -298,7 +446,7 @@
     badge.dataset.ready = String(Boolean(connection));
     badge.textContent = connection ? 'Configured' : 'Not connected';
     card.querySelector('.integration-details').textContent = connection
-      ? `${connection.model} · ${connection.usedToday} of ${connection.dailyCap} requests used today (UTC)`
+      ? `${connection.model} · ${connection.usedToday} of ${connection.dailyCap} requests used today (UTC) · ${source === 'shared' ? 'Shared' : 'Personal'} billing · ${connection.maxRequestCostCents == null ? 'No estimate set' : amount(connection.maxRequestCostCents) + ' estimated per request'}`
       : 'Add a model and credential to connect this provider.';
     const form = card.querySelector('form');
     if (readOnly) {
@@ -380,7 +528,10 @@
       ...readonly.map((connection) => makeApiCard(connection.provider, 'shared', connection, true)),
     );
     updateAutomationChoices();
-    return apiAvailable.length + ' AI connections';
+    showSpending();
+    return apiAvailable.length
+      ? apiAvailable.length + (apiAvailable.length === 1 ? ' AI connection' : ' AI connections')
+      : 'No AI providers connected';
   }
 
   async function loadCli() {
@@ -408,7 +559,10 @@
         return card;
       }),
     );
-    return Object.keys(cliProviders).filter((key) => cliAvailable[key]).length + ' CLI tools available';
+    const count = Object.keys(cliProviders).filter((key) => cliAvailable[key]).length;
+    return count
+      ? count + (count === 1 ? ' CLI tool available' : ' CLI tools available')
+      : 'No CLI tools available';
   }
 
   promptForm.addEventListener('submit', (event) => {
@@ -420,7 +574,9 @@
     output.hidden = true;
     void perform(promptForm, async () => {
       const { service, provider, source } = choice;
-      const result = await command(service, { action: 'prompt', provider, source, prompt });
+      const result = await command(service, { action: 'prompt', provider, source, prompt }).finally(() => {
+        if (source === 'shared') void refreshBalances();
+      });
       if (service === 'ai' && ready.has('ai') && !busy.has(apiCards)) await refreshApi();
       output.textContent = result.text;
       output.hidden = false;
@@ -442,6 +598,7 @@
     const spending = admin() ? sharedCapForm : automationForm;
     spending.closest('section').hidden = false;
     if (admin()) {
+      sharedCapForm.before(get('spending-summary'));
       get('spending-link').href = '#ai-shared-cap';
       document.querySelectorAll('[data-member]').forEach((link) => {
         link.hidden = true;

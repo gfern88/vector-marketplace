@@ -227,3 +227,98 @@
     min-height: 44px;
   }
 }
+
+#vector-linux-preview {
+  position: sticky;
+  top: 0;
+  z-index: 9999;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 10px 24px;
+  background: var(--raised);
+  border-bottom: 1px solid var(--edge);
+  color: var(--muted);
+  font: 500 13px/1.45 var(--font);
+}
+#vector-linux-preview > span {
+  flex: 1 1 230px;
+  overflow-wrap: anywhere;
+}
+#vector-linux-preview :is(button, a),
+#linux-workspace .workspace-path button {
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 7px 10px;
+  min-height: 36px;
+  border-radius: 8px;
+  border: 1px solid transparent;
+  color: var(--ink);
+  text-decoration: none;
+  background: transparent;
+  font: 600 13px/1.3 var(--font);
+}
+#vector-linux-preview button {border-color: #54717f}
+#vector-linux-preview [data-linux-search] {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--surface);
+}
+#vector-linux-preview :is(button,a):hover, #linux-workspace .workspace-path button:hover {
+  background:#264653;
+  color:var(--ink);
+}
+#vector-linux-preview [role=alert] {color:var(--error);margin:0}
+#linux-workspace #marketplace-flight-deck {
+  --mp-accent:var(--accent);
+  --mp-muted:var(--muted);
+  --mp-panel:var(--raised);
+  --mp-ink:var(--ink);
+  font-family:var(--font);
+}
+#linux-workspace #marketplace-flight-deck .mp-nav button {
+  color:var(--muted);
+  border-radius:9px;
+}
+#linux-workspace #marketplace-flight-deck .mp-nav button[aria-pressed=true] {
+  color:var(--accent);
+  background:#16343d;
+}
+#linux-workspace #marketplace-flight-deck .mp-heading h2 {
+  font: 650 clamp(1.5rem,2.25vw,2.125rem)/1.17 var(--font);
+  letter-spacing:-.035em;
+}
+#linux-workspace #marketplace-flight-deck .mp-toolbar button {
+  border-radius:8px;
+  padding:9px 13px;
+  font:600 13px/1.3 var(--font);
+}
+#linux-workspace #marketplace-flight-deck .mp-toolbar #inv-add {
+  color: var(--surface);
+  background: var(--accent);
+}
+#linux-workspace #marketplace-flight-deck .workspace-path {
+  font-size:13px;
+  color:var(--muted);
+  padding: 8px 16px 0;
+}
+#linux-workspace #marketplace-flight-deck .workspace-path[hidden] {display:none}
+#linux-workspace #marketplace-flight-deck .workspace-path button {color:var(--accent)}
+#linux-workspace #marketplace-flight-deck #mp-feedback:not(:empty) {
+  background:var(--raised);
+  color:var(--ink);
+  padding:10px 14px;
+  border-inline-start:3px solid var(--accent);
+  border-radius:6px;
+  margin:var(--space);
+  overflow-wrap:anywhere;
+}
+@media(max-width:760px) {
+  #vector-linux-preview {gap:4px}
+  #vector-linux-preview > span {flex-basis:100%; font-size:12px}
+  #vector-linux-preview :is(button,a) {min-height:42px;padding:6px 8px;font-size:12px}
+  #linux-workspace #marketplace-flight-deck .mp-toolbar button {padding:7px 9px}
+}

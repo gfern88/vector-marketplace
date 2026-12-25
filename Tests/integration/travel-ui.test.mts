@@ -39,6 +39,20 @@ test('shared travel replaces estimates and records deterministic cents without d
     rows.map((r: any) => r.travel.shareCents),
     [334, 333, 333],
   );
+  const preview = api.preview({ ids: [3, 1], args: { itemCount: 2 }, result: { tripCents: 2200 } });
+  assert.deepEqual(
+    JSON.parse(
+      JSON.stringify(
+        preview.map((x: any) => ({ id: x.id, oldShare: x.oldShare, newShare: x.newShare, newNet: x.newNet })),
+      ),
+    ),
+    [
+      { id: 1, oldShare: 334, newShare: 1100, newNet: 2900 },
+      { id: 3, oldShare: 333, newShare: 1100, newNet: 2900 },
+      { id: 2, oldShare: 333, newShare: null, newNet: null },
+    ],
+  );
+  assert.equal((rows[0] as any).travel.shareCents, 334, 'preview must not mutate accounting');
   api.save({
     context: { rowId: 1 },
     ids: [1, 3],

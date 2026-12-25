@@ -389,3 +389,174 @@ button:disabled {
     margin-bottom: 0;
   }
 }
+
+/* Keep runtime operations visually separate from access changes. */
+.admin-user-row .admin-person-actions {
+  display: grid;
+  gap: 8px;
+  align-items: start;
+  min-width: 0;
+}
+.admin-user-row .admin-action-group > span {
+  display: block;
+  margin-bottom: 4px;
+  color: #aac2c9;
+  font-size: 12px;
+}
+.admin-user-row .admin-action-group + .admin-action-group {
+  border-top: 1px solid #29454e;
+  padding-top: 8px;
+}
+.admin-user-row .admin-account-detail {
+  margin: 6px 0 0;
+}
+#admin-outcome:empty {
+  margin: 0;
+}
+
+/* The account shell uses the shared theme without changing Integrations. */
+.account-page {
+  background: var(--surface, #08121c);
+  color: var(--ink, #e7f4f6);
+  font-family: var(--font, system-ui, sans-serif);
+}
+.account-page .top {
+  height: auto;
+  min-height: 66px;
+  border-color: var(--edge, #203640);
+}
+.account-page main {
+  padding-top: clamp(24px, 4vw, 46px);
+}
+.account-page .panel {
+  background: var(--raised, #10212c);
+  border-color: var(--edge, #29414c);
+  border-radius: var(--radius, 14px);
+}
+.account-page .sub,
+.account-page .meta {
+  color: var(--muted, #aac2c9);
+}
+.account-page .session a,
+.account-page .invite-jump,
+.account-page .account-breadcrumb a {
+  color: var(--accent, #85f4e5);
+  text-underline-offset: 4px;
+}
+.account-page .account-breadcrumb {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 12px;
+  font-size: .82rem;
+  color: var(--muted, #aac2c9);
+}
+.account-page .account-admin .intro {
+  margin-bottom: 18px;
+}
+.account-page .account-admin .row {
+  padding-block: 14px;
+  border-color: var(--edge, #29414c);
+}
+.account-page .account-admin .grid {
+  gap: max(12px, var(--space, 16px));
+}
+.account-page p.error:not(:empty),
+.account-page #admin-outcome:not(:empty) {
+  margin: 10px 0;
+  padding: 10px 12px;
+  border-inline-start: 3px solid var(--error, #ffb4a9);
+  background: var(--surface, #08121c);
+}
+.account-page p.error:not(:empty) {
+  color: var(--error, #ffb4a9);
+}
+.account-page p.error:empty {
+  margin-block: 4px;
+  min-height: 0;
+}
+.account-page #admin-outcome:not(:empty) {
+  border-inline-start-color: var(--accent, #85f4e5);
+  color: var(--ink, #e7f4f6);
+}
+.account-page .workspace,
+.account-page .account-callback {
+  max-width: 610px;
+}
+.account-page .workspace {
+  margin: clamp(0px, 2vh, 22px) auto 0;
+}
+.account-page .workspace h1,
+.account-page .account-callback h1 {
+  font-size: clamp(1.7rem, 5vw, 2.45rem);
+  letter-spacing: -.045em;
+  margin: 0 0 8px;
+}
+.account-page .account-callback {
+  margin-inline: auto;
+}
+.account-page .account-workspace-status[data-state="failed"] {
+  border-inline-start: 3px solid var(--error, #ffb4a9);
+}
+.account-page .account-workspace-status[data-state="running"] {
+  border-inline-start: 3px solid var(--accent, #85f4e5);
+}
+.account-page .account-entry-loading {
+  max-width: 440px;
+  margin-inline: auto;
+}
+.account-page .account-entry-loading p,
+.account-page .account-list-loading p {
+  margin: 0 0 12px;
+  color: var(--muted, #aac2c9);
+}
+.account-page .account-skeleton {
+  display: grid;
+  gap: 9px;
+  padding-bottom: 4px;
+}
+.account-page .account-skeleton span {
+  display: block;
+  width: 100%;
+  height: 11px;
+  background: var(--edge, #29414c);
+  border-radius: 999px;
+  animation: account-skeleton 1.35s ease-in-out infinite alternate;
+}
+.account-page .account-skeleton span:last-child {
+  width: 62%;
+}
+@keyframes account-skeleton {
+  from { opacity: .5; }
+  to { opacity: 1; }
+}
+.account-page .account-empty {
+  border-top: 1px solid var(--edge, #29414c);
+  padding-block: 14px 4px;
+}
+.account-page .account-empty p {
+  margin: 4px 0 0;
+  color: var(--muted, #aac2c9);
+  font-size: .86rem;
+  line-height: 1.45;
+}
+@media (max-width: 760px) {
+  .account-page .top {
+    min-height: 62px;
+  }
+  .account-page .account-admin .intro {
+    margin-bottom: 10px;
+  }
+  .account-page .admin-user-row {
+    gap: 8px;
+  }
+  .account-page .admin-user-row .admin-person-actions {
+    width: 100%;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .account-page .account-skeleton span {
+    animation: none;
+  }
+}

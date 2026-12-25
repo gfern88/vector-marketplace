@@ -8,7 +8,10 @@
   const money = (n) =>
     n == null
       ? 'Unknown'
-      : new Intl.NumberFormat('en-AU', { style: 'currency', currency: 'AUD' }).format(n / 100);
+      : new Intl.NumberFormat('en-AU', { style: 'currency', currency: 'AUD' })
+          .formatToParts(n / 100)
+          .map((p) => (p.type === 'currency' ? 'A$' : p.value))
+          .join('');
   const cents = (s) => {
     if (!/^\d+(?:\.\d{1,2})?$/.test(String(s))) throw Error('Enter money as dollars and cents.');
     const [a, b = ''] = String(s).split('.');
@@ -265,6 +268,7 @@
         });
         savedHomeId = response?.place?.id || homeId;
         overlay.querySelector('[data-saved]').textContent = ' Saved';
+        document.dispatchEvent(new CustomEvent('vector-area-saved'));
         showError(null);
       } catch (e) {
         showError(e);
@@ -356,6 +360,38 @@
               label.append(checkbox, document.createTextNode(' ' + item.name));
               picker.append(label);
             }
+          const impact = document.createElement('div');
+          impact.setAttribute('aria-live', 'polite');
+          picker.append(impact);
+          const updateImpact = () => {
+            impact.replaceChildren();
+            if (context.item) return;
+            try {
+              const ids = [...picker.querySelectorAll('input:checked')].map((x) => Number(x.value));
+              const entries = window.vectorTravel.preview({ ids, args, result: r });
+              const heading = document.createElement('strong');
+              heading.textContent = 'Before saving · affected items';
+              impact.append(heading);
+              for (const entry of entries) {
+                const line = document.createElement('p');
+                line.textContent =
+                  entry.name +
+                  ' · Travel ' +
+                  money(entry.oldShare) +
+                  ' → ' +
+                  money(entry.newShare) +
+                  ' · Estimated net ' +
+                  money(entry.oldNet) +
+                  ' → ' +
+                  money(entry.newNet);
+                impact.append(line);
+              }
+            } catch (error) {
+              impact.textContent = error.message;
+            }
+          };
+          picker.addEventListener('change', updateImpact);
+          updateImpact();
           const save = document.createElement('button');
           save.type = 'button';
           save.textContent = context.item
@@ -383,7 +419,24 @@
             failed.textContent = 'Record unsuccessful trip';
             failed.onclick = () => {
               try {
-                if (!confirm('Record this actual trip cost as an unsuccessful trip with no items collected?'))
+                const affected = window.vectorTravel.previewFailure({ context, result: r });
+                const lines = affected.map(
+                  (item) =>
+                    item.name +
+                    ': travel ' +
+                    money(item.oldShare) +
+                    ' → unallocated; estimated net ' +
+                    money(item.oldNet) +
+                    ' → unknown',
+                );
+                if (
+                  !confirm(
+                    'Record an unsuccessful trip expense of ' +
+                      money(r.tripCents) +
+                      '?\n\n' +
+                      lines.join('\n'),
+                  )
+                )
                   return;
                 window.vectorTravel.save({ context, ids: [], args, result: r, failedTrip: true });
                 failed.disabled = true;

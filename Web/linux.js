@@ -52,6 +52,10 @@
     const response = await fetch('/api/v1/bridge', {
       method: 'POST',
       headers,
+      signal:
+        message.method === 'worker' && ['status', 'summary'].includes(body.args.action)
+          ? AbortSignal.timeout(10000)
+          : undefined,
       body: JSON.stringify(body),
     });
     if (window.VECTOR_PLATFORM && (response.status === 401 || response.status === 403)) {
@@ -120,8 +124,45 @@
     window.openAustralia?.((args) => request({ id: 'au-' + Date.now(), method: 'australia', args }));
   }
 
+  function queueMessage({ areaReady, reason, paused, queued, running }) {
+    if (!areaReady) return 'Choose a locality and radius in Location & costs.';
+    const count = running ? 'Searching · ' + queued + ' queued' : queued + ' queued';
+    if (paused) {
+      const hint =
+        {
+          location: 'Check the area and radius in the browser before resuming.',
+          manual: 'Close the desktop, then resume in Find listings.',
+          challenge: 'Complete verification in the browser before resuming.',
+        }[reason] || 'Resume in Find listings when ready.';
+      return 'Paused · ' + count + ' · ' + hint;
+    }
+    if (reason === 'offline') return count + ' · Connect the companion in the browser.';
+    return queued || running ? count : 'Queue empty · Use Find listings to start.';
+  }
+
+  let summaryVersion = 0;
+  function displayQueue(text) {
+    const label = document.getElementById('vector-queue-status');
+    if (label && label.textContent !== text) label.textContent = text;
+  }
+  async function refreshQueue() {
+    if (document.hidden || document.getElementById('vector-worker')) return;
+    const version = ++summaryVersion;
+    try {
+      const state = await request({
+        id: 'summary-' + version,
+        method: 'worker',
+        args: { action: 'summary' },
+      });
+      if (version === summaryVersion) displayQueue(queueMessage(state));
+    } catch {
+      if (version === summaryVersion) displayQueue('Queue unavailable · Retrying automatically.');
+    }
+  }
+
   function openWorker(opener = document.activeElement) {
     if (document.getElementById('vector-worker')) return;
+    summaryVersion++;
     const panel = document.createElement('dialog');
     panel.id = 'vector-worker';
     panel.setAttribute('role', 'dialog');
@@ -217,19 +258,13 @@
           : state.place?.postalOnly
             ? 'Choose a geographic locality to queue searches.'
             : 'Search area not configured. Save a locality and radius to queue searches.';
-        const nextStatus =
-          state.paused && !areaReady
-            ? 'Paused · Set up a search area before resuming.'
-            : state.paused
-              ? 'Paused · ' +
-                ({
-                  location: 'Check the area and kilometre radius in Marketplace, then resume.',
-                  manual: 'Close the desktop before resuming.',
-                  challenge: 'Sign in or complete verification, then resume.',
-                }[state.reason] || 'Resume when ready.')
-              : state.reason === 'offline'
-                ? 'Waiting for the companion. Connect in Chromium.'
-                : 'Search queue active';
+        const nextStatus = queueMessage({
+          ...state,
+          areaReady,
+          queued: state.jobs.filter((job) => job.state === 'queued').length,
+          running: state.jobs.some((job) => job.state === 'running'),
+        });
+        displayQueue(nextStatus);
         if (status.textContent !== nextStatus) status.textContent = nextStatus;
         pause.textContent = state.paused ? 'Resume' : 'Pause';
         pause.dataset.action = state.paused ? 'resume' : 'pause';
@@ -237,12 +272,19 @@
           delete error.dataset.loadError;
           error.textContent = '';
         }
-        const snapshot = JSON.stringify([state.jobs, state.settings?.timezone]);
+        const snapshot = JSON.stringify([state.jobs, state.settings?.timezone, areaReady]);
         if (snapshot === lastJobs) return;
         lastJobs = snapshot;
         const active = document.activeElement;
         const focusKey = jobs.contains(active) ? active?.dataset.workerFocus : null;
         jobs.replaceChildren();
+        if (!state.jobs.length) {
+          const empty = document.createElement('p');
+          empty.textContent = areaReady
+            ? 'No searches yet. Enter terms above and confirm a find-only search.'
+            : 'No searches yet. Save a search area to get started.';
+          jobs.append(empty);
+        }
         for (const job of state.jobs || []) {
           const card = document.createElement('article');
           Object.assign(card.style, {
@@ -347,6 +389,7 @@
           (next || pause).focus({ preventScroll: true });
         }
       } catch (e) {
+        displayQueue('Queue unavailable · Retrying automatically.');
         areaReady = false;
         submit.disabled = true;
         pause.disabled = true;
@@ -454,6 +497,34 @@
       element.hidden = true;
     }
 
+    const title = dashboard.querySelector('#mp-title');
+    if (title) {
+      title.setAttribute('aria-level', '1');
+      const trail = document.createElement('nav');
+      trail.className = 'workspace-path';
+      trail.setAttribute('aria-label', 'Breadcrumb');
+      const home = document.createElement('button');
+      home.type = 'button';
+      home.textContent = 'Workspace';
+      home.onclick = () => dashboard.querySelector('[data-view="Stock"]')?.click();
+      const current = document.createElement('span');
+      current.setAttribute('aria-current', 'page');
+      trail.append(home, ' / ', current);
+      title.parentElement.before(trail);
+      const updatePage = () => {
+        const page = title.textContent.trim();
+        trail.hidden = page === 'Inventory' || !page;
+        current.textContent = page;
+        document.title = page + ' · Marketplace AI';
+      };
+      new MutationObserver(updatePage).observe(title, {
+        childList: true,
+        characterData: true,
+        subtree: true,
+      });
+      updatePage();
+    }
+
     function decorate() {
       if (typeof intakePolicy === 'object') intakePolicy.mode = 'store';
       for (const select of dashboard.querySelectorAll(
@@ -542,71 +613,44 @@
     notice.setAttribute('role', 'navigation');
     notice.setAttribute('aria-label', 'Workspace shortcuts');
     notice.id = 'vector-linux-preview';
-    notice.append(
-      window.VECTOR_PLATFORM
-        ? 'Your workspace · Find-only search available. '
-        : 'Linux local preview · Inventory is available. AI and Marketplace automation are disconnected. ',
-    );
+    if (window.VECTOR_PLATFORM) {
+      const status = document.createElement('span');
+      status.id = 'vector-queue-status';
+      status.setAttribute('role', 'status');
+      status.textContent = 'Checking queue…';
+      notice.append(status, ' ');
+    } else {
+      const mode = document.createElement('span');
+      mode.textContent = 'Linux local preview · Inventory only. Automation is off.';
+      notice.append(mode);
+    }
     const browserLink = document.createElement('a');
     browserLink.href = '/desktop/';
     browserLink.textContent = 'Open Facebook browser';
-    browserLink.style.color = '#a6fff2';
-    browserLink.style.fontWeight = '600';
     notice.append(browserLink);
     const australia = document.createElement('button');
     australia.type = 'button';
     australia.textContent = 'Location & costs';
-    Object.assign(australia.style, {
-      marginLeft: '14px',
-      padding: '6px 12px',
-      borderRadius: '6px',
-      background: '#133444',
-      color: '#a6fff2',
-      border: '1px solid #76cfc9',
-      cursor: 'pointer',
-      font: '600 13px system-ui',
-    });
     australia.onclick = openLocation;
     notice.append(australia);
     if (window.VECTOR_PLATFORM) {
       const workerButton = document.createElement('button');
       workerButton.textContent = 'Find listings';
       workerButton.type = 'button';
-      Object.assign(workerButton.style, {
-        marginLeft: '16px',
-        padding: '6px 12px',
-        cursor: 'pointer',
-        background: '#6de2cc',
-        border: 0,
-        borderRadius: '6px',
-        color: '#09242b',
-        font: '600 13px system-ui',
-      });
       notice.append(workerButton);
       workerButton.dataset.linuxSearch = 'true';
       workerButton.onclick = () => openWorker(workerButton);
       const account = document.createElement('a');
       account.href = '/account/?manage';
       account.textContent = 'Account';
-      Object.assign(account.style, { color: '#a6fff2', fontWeight: '600', marginLeft: '18px' });
       notice.append(account);
       const integrations = document.createElement('a');
       integrations.href = '/account/integrations.html';
       integrations.textContent = 'AI & calendars';
-      Object.assign(integrations.style, { color: '#a6fff2', fontWeight: '600', marginLeft: '18px' });
       notice.append(integrations);
       const logout = document.createElement('button');
       logout.type = 'button';
       logout.textContent = 'Sign out';
-      Object.assign(logout.style, {
-        marginLeft: '18px',
-        border: '1px solid #76cfc9',
-        borderRadius: '5px',
-        padding: '5px 10px',
-        background: 'transparent',
-        color: '#fff',
-        cursor: 'pointer',
-      });
       logout.onclick = async () => {
         logout.disabled = true;
         try {
@@ -623,23 +667,25 @@
           window.location.replace('/account/');
         } catch (error) {
           logout.disabled = false;
-          alert(error.message);
+          let errorBox = notice.querySelector('[role=alert]');
+          if (!errorBox) {
+            errorBox = document.createElement('p');
+            errorBox.setAttribute('role', 'alert');
+            notice.append(errorBox);
+          }
+          errorBox.textContent = error.message;
         }
       };
       notice.append(logout);
     }
-    Object.assign(notice.style, {
-      position: 'sticky',
-      top: '0',
-      zIndex: '9999',
-      padding: '9px 16px',
-      background: '#183442',
-      color: '#fff',
-      font: '14px system-ui',
-      textAlign: 'center',
-    });
     document.body.prepend(notice);
     setupLinuxDashboard();
+    if (window.VECTOR_PLATFORM && document.getElementById('marketplace-flight-deck')) {
+      void refreshQueue();
+      setInterval(refreshQueue, 15000);
+      document.addEventListener('visibilitychange', refreshQueue);
+      document.addEventListener('vector-area-saved', refreshQueue);
+    }
     const status = document.querySelector('.mp-sample');
     if (status) status.textContent = 'Local preview';
   };

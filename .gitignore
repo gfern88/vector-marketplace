@@ -13,3 +13,7 @@ build/
 Runs/
 Backups/
 coverage/
+
+__pycache__/
+*.age
+*.dump

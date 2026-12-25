@@ -8,6 +8,17 @@
       (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c],
     );
   const logoutKey = 'vector-platform-logout';
+  const localDate = new Intl.DateTimeFormat('en-AU', {
+    day: 'numeric', month: 'short', year: 'numeric', hour: 'numeric', minute: '2-digit', timeZoneName: 'short',
+  });
+  const crumb = (page) =>
+    '<nav class="account-breadcrumb" aria-label="Breadcrumb"><a href="/account/?manage">Account</a><span aria-hidden="true">/</span><span aria-current="page">' +
+    page + '</span></nav>';
+  const skeleton = (message) =>
+    '<div class="account-list-loading"><p role="status">' + message +
+    '</p><div class="account-skeleton" aria-hidden="true"><span></span><span></span></div></div>';
+  const empty = (heading, detail) =>
+    '<div class="account-empty"><strong>' + heading + '</strong><p>' + detail + '</p></div>';
   function announceLogout() {
     try {
       localStorage.setItem(logoutKey, String(Date.now()) + Math.random());
@@ -21,7 +32,9 @@
   });
   let user = null,
     poll = null,
-    invitation = new URLSearchParams(location.hash.slice(1)).get('invite');
+    invitation = new URLSearchParams(location.hash.slice(1)).get('invite'),
+    maskedDestination = '';
+  if (invitation) history.replaceState(null, '', location.pathname + location.search);
   async function api(path, options = {}) {
     const headers = { ...options.headers };
     if (options.body != null) headers['Content-Type'] = 'application/json';
@@ -75,7 +88,7 @@
       (accepting ? 'Create your account' : 'Sign in to your workspace') +
       '</h1><p>' +
       (accepting
-        ? 'Choose a password with at least 12 characters to accept your invitation and open your workspace.'
+        ? 'Invitation for <strong id="invite-destination"></strong>. Choose a password with at least 12 characters.'
         : 'Access your inventory and your dedicated Marketplace browser.') +
       '</p><form class="panel" id="auth-form">' +
       (accepting
@@ -88,6 +101,7 @@
       'required></label><p class="error" id="error" role="alert"></p><button class="primary" type="submit">' +
       (accepting ? 'Accept invitation' : 'Sign in') +
       '</button></form></section>';
+    if (accepting) document.getElementById('invite-destination').textContent = maskedDestination;
     document.getElementById('auth-form').onsubmit = async (event) => {
       event.preventDefault();
       const form = event.currentTarget,
@@ -122,7 +136,7 @@
   async function workspace() {
     clearInterval(poll);
     app.innerHTML =
-      '<section class="workspace"><span class="eyebrow">Your workspace</span><h1>Getting things ready</h1><p class="sub">Your inventory and dedicated browser are kept in your workspace.</p><div class="panel"><div class="orb" aria-hidden="true"></div><div><h2 aria-live="polite" id="workspace-title">Checking status…</h2><p class="sub" id="workspace-detail">This may take a moment.</p><p class="error" id="error" role="alert"></p><button id="retry" hidden>Retry workspace</button></div></div></section>';
+      '<section class="workspace">' + crumb('Workspace') + '<h1>Getting things ready</h1><p class="sub">Your inventory and dedicated browser are kept in your workspace.</p><div class="panel account-workspace-status" data-state="starting"><div class="orb" aria-hidden="true"></div><div><h2 aria-live="polite" id="workspace-title">Checking status…</h2><p class="sub" id="workspace-detail">This may take a moment.</p><p class="error" id="error" role="alert"></p><button id="retry" hidden>Retry workspace</button></div></div></section>';
     const retry = document.getElementById('retry');
     const heading = app.querySelector('h1');
     const orb = app.querySelector('.orb');
@@ -150,6 +164,7 @@
         if (previousState === state) return;
         previousState = state;
         orb.hidden = state !== 'starting';
+        orb.parentElement.dataset.state = state;
         heading.textContent = state === 'starting' ? 'Getting things ready' : 'Workspace status';
         if (state === 'running') {
           finished = true;
@@ -161,7 +176,7 @@
           heading.textContent = 'Account';
           document.getElementById('workspace-title').textContent = 'Workspace running';
           document.getElementById('workspace-detail').innerHTML =
-            '<a href="/" class="inherit-link">Return to inventory</a>';
+            '<a href="/" class="button primary">Return to inventory</a>';
           retry.hidden = true;
           return;
         }
@@ -206,7 +221,7 @@
   async function admin() {
     clearInterval(poll);
     app.innerHTML =
-      '<section><div class="intro"><div><span class="eyebrow">Administration</span><h1>Manage workspaces</h1><p>Invite people and monitor their workspace status.</p></div><a class="invite-jump" href="#invite-email">Invite someone</a></div><p class="error" id="error" role="alert"></p><div class="grid"><section class="panel"><h2>People & workspaces</h2><p class="sub">Stop keeps the account active. Suspend signs the member out and stops their workspace. Archive permanently disables access.</p><div class="list" id="users">Loading…</div></section><div><section class="panel"><h2>Invite someone</h2><p class="sub">Create a private link for one person. Share it with them directly.</p><form id="invite-form"><label class="field">Email<input id="invite-email" name="email" type="email" autocomplete="email" required></label><button class="primary" type="submit">Create invitation</button></form><div id="invite-result"></div></section><section class="panel invitations"><h2>Invitations</h2><p class="sub">Review or revoke pending invitations.</p><div class="list" id="invitations">Loading…</div></section></div></div></section>';
+      '<section class="account-admin">' + crumb('Administration') + '<div class="intro"><div><h1>Manage workspaces</h1><p>Invite people and monitor their workspace status.</p></div><a class="invite-jump" href="#invite-email">Invite someone</a></div><p class="error" id="error" role="alert"></p><div class="grid"><section class="panel"><h2>People & workspaces</h2><p class="sub">Manage workspace runtime separately from access to the account.</p><p class="sub" id="admin-outcome" role="status"></p><div class="list" id="users">' + skeleton('Loading accounts…') + '</div></section><div><section class="panel"><h2>Invite someone</h2><p class="sub">Create a private link for one person. Share it with them directly.</p><form id="invite-form"><label class="field">Email<input id="invite-email" name="email" type="email" autocomplete="email" required></label><button class="primary" type="submit">Create invitation</button></form><div id="invite-result"></div></section><section class="panel invitations"><h2>Invitations</h2><p class="sub">Review or revoke pending invitations.</p><div class="list" id="invitations">' + skeleton('Loading invitations…') + '</div></section></div></div></section>';
     const form = document.getElementById('invite-form');
     app.querySelector('h1').tabIndex = -1;
     app.querySelector('h1').focus();
@@ -223,9 +238,9 @@
       Number.isFinite(Date.parse(i.expiresAt)) &&
       Date.parse(i.expiresAt) > Date.now();
     const actionsFor = (person) => {
-      if (person.status === 'archived') return [];
-      if (person.status === 'suspended') return ['resume', 'archive'];
-      if (person.status !== 'active') return [];
+      if (person.status === 'archived') return { runtime: [], access: [] };
+      if (person.status === 'suspended') return { runtime: [], access: ['resume', 'archive'] };
+      if (person.status !== 'active') return { runtime: [], access: [] };
       const workspace =
         person.state === 'failed'
           ? ['retry', 'stop']
@@ -234,7 +249,28 @@
             : person.state === 'running' || person.state === 'starting'
               ? ['stop']
               : [];
-      return [...workspace, 'suspend', 'archive'];
+      return { runtime: workspace, access: ['suspend', 'archive'] };
+    };
+    const outcomes = {
+      start: 'Workspace start requested. The account remains active.',
+      retry: 'Workspace retry requested. The account remains active.',
+      stop: 'Workspace stop requested. The member can still sign in to their account.',
+      suspend: 'Account suspended. Sessions were revoked and the workspace is stopping. Stored data remains on the host.',
+      resume: 'Account access restored. The member can sign in again and the workspace is starting.',
+      archive: 'Account archived. Access is permanently disabled and sessions were revoked. Stored data remains on the host.',
+    };
+    const accessStatus = (person) => ({
+      suspended: 'Sign-in is blocked until access is resumed. Stored data remains on the host.',
+      archived: 'Sign-in is permanently disabled. Stored data remains on the host.',
+    }[person.status] || '');
+    const renderGroup = (name, actions, person, index) => {
+      if (!actions.length) return '';
+      return '<div class="admin-action-group" role="group" aria-label="' + name + '"><span>' + name +
+        '</span><div class="actions">' + actions.map(action =>
+          '<button type="button" ' + (action === 'archive' ? 'class="danger" ' : '') +
+          'data-focus-key="' + escape(person.id) + '-' + action + '" data-user="' + index + '" data-action="' +
+          action + '">' + action[0].toUpperCase() + action.slice(1) + '</button>',
+        ).join('') + '</div></div>';
     };
     form.onsubmit = async (event) => {
       event.preventDefault();
@@ -299,42 +335,20 @@
         const rowKey = previousFocus?.closest('.row')?.dataset.rowKey;
         users.innerHTML = people.users.length
           ? people.users
-              .map(
-                (p, index) =>
-                  '<div class="row" tabindex="-1" role="group" data-row-key="p-' +
-                  escape(p.id) +
-                  '" aria-label="' +
-                  escape(p.email) +
-                  '"><div><strong>' +
-                  escape(p.email) +
-                  '</strong><div class="meta">Account: ' +
-                  escape(p.status) +
-                  ' · Workspace: <span class="pill">' +
-                  escape(p.state) +
-                  '</span></div></div><div class="actions">' +
-                  actionsFor(p)
-                    .map(
-                      (action) =>
-                        '<button type="button" ' +
-                        (action === 'archive' ? 'class="danger" ' : '') +
-                        'data-focus-key="' +
-                        escape(p.id) +
-                        '-' +
-                        action +
-                        '" data-user="' +
-                        index +
-                        '" data-action="' +
-                        action +
-                        '">' +
-                        action[0].toUpperCase() +
-                        action.slice(1) +
-                        '</button>',
-                    )
-                    .join('') +
-                  '</div></div>',
-              )
+              .map((p, index) => {
+                const { runtime, access } = actionsFor(p);
+                const detail = accessStatus(p);
+                return '<div class="row admin-user-row" tabindex="-1" role="group" data-row-key="p-' +
+                  escape(p.id) + '" aria-label="' + escape(p.email) + '"><div><strong>' + escape(p.email) +
+                  '</strong><div class="meta">Account: ' + escape(p.status) +
+                  ' · Workspace: <span class="pill">' + escape(p.state) + '</span></div>' +
+                  (detail ? '<p class="sub admin-account-detail">' + escape(detail) + '</p>' : '') +
+                  '</div><div class="admin-person-actions">' +
+                  renderGroup('Workspace controls', runtime, p, index) +
+                  renderGroup('Account access', access, p, index) + '</div></div>';
+              })
               .join('')
-          : '<p class="sub">No users yet.</p>';
+          : empty('No members yet', 'Create an invitation to give someone access to their own workspace.');
         users.querySelectorAll('[data-user]').forEach(
           (button) =>
             (button.onclick = async () => {
@@ -349,15 +363,20 @@
                 )
               )
                 return;
-              button.disabled = true;
+              const outcome = document.getElementById('admin-outcome');
+              const group = button.closest('.admin-user-row');
+              const controls = [...group.querySelectorAll('button')];
+              controls.forEach((control) => { control.disabled = true; });
+              outcome.textContent = '';
               setError('');
               try {
                 await post('/admin/users/' + encodeURIComponent(person.id) + '/' + action);
+                outcome.textContent = person.email + ' · ' + outcomes[action];
                 await refresh();
               } catch (error) {
                 setError(error);
               } finally {
-                button.disabled = false;
+                controls.forEach((control) => { control.disabled = false; });
               }
             }),
         );
@@ -378,7 +397,7 @@
                       ? 'Revoked'
                       : !validInvite(i)
                         ? 'Expired'
-                        : 'Expires ' + escape(new Date(i.expiresAt).toLocaleString())) +
+                        : 'Expires ' + escape(localDate.format(new Date(i.expiresAt)))) +
                   '</div></div>' +
                   (validInvite(i)
                     ? '<button type="button" data-focus-key="invite-' +
@@ -390,7 +409,7 @@
                   '</div>',
               )
               .join('')
-          : '<p class="sub">No invitations yet.</p>';
+          : empty('No invitations yet', 'New invitations will appear here with their expiry and status.');
         if (focusKey || rowKey) {
           const replacement =
             [...app.querySelectorAll('[data-focus-key]')].find((el) => el.dataset.focusKey === focusKey) ||
@@ -423,6 +442,12 @@
           return;
         }
         setError(error);
+        for (const id of ['users', 'invitations']) {
+          const target = document.getElementById(id);
+          if (target?.querySelector('.account-list-loading')) {
+            target.innerHTML = empty('Could not load this list', 'We’ll retry automatically.');
+          }
+        }
       } finally {
         refreshing = false;
       }
@@ -430,9 +455,28 @@
     await refresh();
     if (user?.role === 'admin') poll = setInterval(refresh, 5000);
   }
+  async function verifyInvitation() {
+    app.innerHTML = '<section class="auth"><h1>Checking your invitation</h1><div class="panel">' +
+      skeleton('Verifying the invitation link…') + '</div></section>';
+    try {
+      const result = await post('/auth/invitation', { token: invitation });
+      if (typeof result.maskedEmail !== 'string' || !result.maskedEmail) throw Error('Invalid invitation response.');
+      maskedDestination = result.maskedEmail;
+      auth();
+    } catch (error) {
+      app.innerHTML =
+        '<section class="auth"><h1>Unable to open invitation</h1><p class="error" id="error" role="alert"></p><div class="actions"><a class="invite-jump" href="/account/">Back to sign in</a>' +
+        (error.status === 404 ? '' : '<button type="button" id="retry-invite">Try again</button>') +
+        '</div></section>';
+      setError(error);
+      const retry = document.getElementById('retry-invite');
+      if (retry) retry.onclick = verifyInvitation;
+    }
+  }
+
   async function init() {
     if (invitation) {
-      auth();
+      await verifyInvitation();
       return;
     }
     try {

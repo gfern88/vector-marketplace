@@ -1,4 +1,51 @@
 (() => {
+  // A free result belongs to one draft and one exact local window. Edits also
+  // invalidate in-flight checks, even when the original values are restored.
+  function pickupDraft(availability, booking) {
+    const fields = ['start', 'end', 'before', 'after'];
+    let generation = 0,
+      checked = null;
+    function key(inputs, zone) {
+      return JSON.stringify([zone, ...fields.map((name) => inputs[name].value)]);
+    }
+    function copy(from, to) {
+      for (const name of fields) to[name].value = from[name].value;
+    }
+    function invalidate() {
+      generation++;
+      checked = null;
+      booking.confirmed.checked = false;
+    }
+    return {
+      invalidate,
+      isWindowField: (name) => fields.includes(name),
+      useBooking() {
+        copy(booking, availability);
+        invalidate();
+      },
+      begin(zone) {
+        invalidate();
+        return { generation, key: key(availability, zone) };
+      },
+      current(check, zone) {
+        return generation === check.generation && check.key === key(availability, zone);
+      },
+      accept(check, zone) {
+        if (!this.current(check, zone)) return false;
+        copy(availability, booking);
+        booking.confirmed.checked = false;
+        checked = check.key;
+        return true;
+      },
+      valid(zone) {
+        return checked !== null && checked === key(booking, zone) && checked === key(availability, zone);
+      },
+    };
+  }
+  if (typeof module === 'object' && module.exports) {
+    module.exports = { pickupDraft };
+    return;
+  }
   const labels = { google: 'Google Calendar', microsoft: 'Microsoft Outlook' };
   function instant(local, zone) {
     const shape = local.match(/^(\d{4})-(\d\d)-(\d\d)T(\d\d):(\d\d)$/);
@@ -64,22 +111,31 @@
     const root = document.getElementById('calendars');
     root.hidden = false;
     root.className = 'integration-section integration-panel';
-    root.innerHTML = `<h2>Pickup availability</h2><p>Check the primary calendars you connect. This read-only check includes both travel buffers and never books an event.</p><p data-health aria-live="polite" tabindex="-1"></p><button type="button" data-retry hidden>Retry calendar status</button><div class="integration-actions" data-buttons></div>
+    root.innerHTML = `<h2>Pickup availability</h2><p>Check connected calendars, including travel time. A free slot fills your draft. Only a confirmed booking creates an event.</p><p data-health aria-live="polite" tabindex="-1"></p><button type="button" data-retry hidden>Retry calendar status</button><div class="integration-actions" data-buttons></div>
  <p data-zone></p><form class="integration-form"><div class="integration-grid">
  <label>Pickup starts<input type="datetime-local" name="start" required></label>
  <label>Pickup ends<input type="datetime-local" name="end" required></label>
  <label>Travel before (min)<input type="number" name="before" min="0" max="1440" required></label>
  <label>Travel after (min)<input type="number" name="after" min="0" max="1440" required></label></div>
- <div class="integration-actions"><button disabled>Check availability</button></div></form><p role="status"></p><section data-booking id="bookings" tabindex="-1" aria-labelledby="bookings-heading"><h3 id="bookings-heading">Confirmed pickups</h3><p data-reason role="status"></p><a href="#calendars" data-check>Review calendar status</a><p>Calendar changes are optional. Enable booking access separately, and confirm the agreed price, place and time before each change.</p><div class="integration-actions" data-write></div><div data-bookings></div><form class="integration-form" data-booking-form><h4 data-form-title>Book a confirmed pickup</h4><div class="integration-grid"><label>Calendar<select name="provider" required><option value="">Choose a calendar</option></select></label><label>Pickup starts<input name="start" type="datetime-local" required></label><label>Pickup ends<input name="end" type="datetime-local" required></label><label>Location<input name="location" maxlength="240" required></label><label>Agreed price (A$)<input name="price" inputmode="decimal" required></label><label>Conversation reference<input name="reference" maxlength="500" required></label><label>Travel before (minutes)<input name="before" type="number" min="0" max="1440" step="1" required></label><label>Travel after (minutes)<input name="after" type="number" min="0" max="1440" step="1" required></label><label>Reminder (minutes before)<input name="reminder" type="number" min="0" max="40320" step="1" required></label></div><label><input name="confirmed" type="checkbox" required> I confirm the other person agreed to the price, time and place.</label><p>When rescheduling, choose a new window that does not overlap the old one. Review any conflict before retrying.</p><div class="integration-actions"><button type="submit" disabled>Book pickup</button><button type="button" data-reset hidden>Cancel rescheduling</button></div></form><p data-booking-status role="status"></p></section>`;
+ <div class="integration-actions"><button disabled>Check availability</button></div></form><p role="status"></p><a href="#bookings" data-draft-link hidden>Continue to pickup draft</a><section data-booking id="bookings" tabindex="-1" aria-labelledby="bookings-heading"><h3 id="bookings-heading">Confirmed pickups</h3><p data-reason role="status"></p><a href="#calendars" data-check>Review calendar status</a><p>Enable booking for a calendar, then confirm the price, place and time agreed with the other person.</p><div class="integration-actions" data-write></div><div data-bookings></div><form class="integration-form" data-booking-form><h4 data-form-title>Book a confirmed pickup</h4><div class="integration-grid"><label>Calendar<select name="provider" required><option value="">Choose a calendar</option></select></label><label>Pickup starts<input name="start" type="datetime-local" required></label><label>Pickup ends<input name="end" type="datetime-local" required></label><label>Location<input name="location" maxlength="240" required></label><label>Agreed price (A$)<input name="price" inputmode="decimal" required></label><label>Conversation reference<input name="reference" maxlength="500" required></label><label>Travel before (minutes)<input name="before" type="number" min="0" max="1440" step="1" required></label><label>Travel after (minutes)<input name="after" type="number" min="0" max="1440" step="1" required></label><label>Reminder (minutes before)<input name="reminder" type="number" min="0" max="40320" step="1" required></label></div><div class="integration-actions"><button type="button" data-recheck disabled>Check draft availability</button></div><p data-slot role="status"></p><label><input name="confirmed" type="checkbox" required> I confirm the other person agreed to the price, time and place.</label><p>For a reschedule, choose a time and travel window that does not overlap the original booking.</p><div class="integration-actions"><button type="submit" disabled>Book pickup</button><button type="button" data-reset hidden>Cancel rescheduling</button></div></form><p data-booking-status role="status"></p></section>`;
     const form = root.querySelector('form'),
       status = root.querySelector('[role=status]'),
       buttons = root.querySelector('[data-buttons]');
     const call = (args) => send(user.id, args);
-    let version = 0,
-      zone;
+    let zone,
+      bookingReady = false,
+      saving = false;
+    const draftLink = root.querySelector('[data-draft-link]');
+    const recheck = root.querySelector('[data-recheck]');
+    const slotStatus = root.querySelector('[data-slot]');
     const invalidate = () => {
-      version++;
+      draft.invalidate();
+      draftLink.hidden = true;
+      bookButton.disabled = true;
       status.textContent = '';
+      slotStatus.dataset.state = 'empty';
+      slotStatus.textContent =
+        'Check availability for these pickup times and travel buffers before confirming.';
     };
     form.oninput = invalidate;
     const health = root.querySelector('[data-health]');
@@ -96,8 +152,10 @@
       if (refreshing) return;
       refreshing = true;
       retry.hidden = true;
+      health.dataset.state = reason.dataset.state = 'loading';
       health.textContent = reason.textContent = 'Checking calendar access…';
-      checkButton.disabled = true;
+      bookingReady = false;
+      recheck.disabled = checkButton.disabled = true;
       bookButton.disabled = true;
       writeProviders = [];
       root
@@ -108,6 +166,7 @@
       try {
         await loadCalendar();
       } catch {
+        health.dataset.state = reason.dataset.state = 'error';
         health.textContent =
           'Calendar status unavailable. ' +
           (lastVerified ? 'Last known state: ' + lastVerified : 'No verified status yet.');
@@ -136,6 +195,7 @@
         throw Error();
       zone = value.settings.timezone;
       if (zone) new Intl.DateTimeFormat('en-AU', { timeZone: zone });
+      window.dispatchEvent(new CustomEvent('workspace-timezone', { detail: zone }));
       root.querySelector('[data-zone]').textContent = zone
         ? 'All times in ' + zone
         : 'Save your time zone in Location & costs first.';
@@ -158,6 +218,7 @@
             if (item.connected) await refresh();
             else location.assign(result.authorizationUrl);
           } catch (e) {
+            status.dataset.state = 'error';
             status.textContent = e.message;
             button.disabled = false;
           }
@@ -165,24 +226,28 @@
         buttons.append(button);
       }
       const connected = providers.filter((p) => p.connected);
-      checkButton.disabled = !zone || !connected.length;
+      recheck.disabled = checkButton.disabled = !zone || !connected.length;
       lastVerified =
         connected.length +
-        ' calendars connected · ' +
+        (connected.length === 1 ? ' calendar connected · ' : ' calendars connected · ') +
         connected.filter((p) => p.writeEnabled === true).length +
         ' with booking access · Verified ' +
         new Date().toLocaleTimeString('en-AU');
+      health.dataset.state = connected.length ? 'success' : 'empty';
       health.textContent =
         lastVerified + (connected.length ? '' : '. Connect a calendar to check availability.');
       try {
         await refreshBooking(providers);
-        bookButton.disabled = !zone || !writeProviders.length;
+        bookingReady = Boolean(zone && writeProviders.length);
+        syncBooking();
+        reason.dataset.state = bookingReady ? 'success' : 'empty';
         reason.textContent = !zone
           ? 'Save your time zone in Location & costs first.'
           : !writeProviders.length
             ? 'Connect a calendar and enable booking access to book a pickup.'
             : 'Pickup times in ' + zone;
       } catch {
+        reason.dataset.state = 'error';
         reason.textContent = 'Could not load pickup bookings. Retry calendar status before booking.';
         retry.hidden = false;
       }
@@ -191,6 +256,11 @@
       bookingForm = root.querySelector('[data-booking-form]'),
       bookingStatus = root.querySelector('[data-booking-status]');
     const bookButton = bookingForm.querySelector('button[type=submit]');
+    const draft = pickupDraft(form.elements, bookingForm.elements);
+    function syncBooking() {
+      bookButton.disabled =
+        saving || !bookingReady || !draft.valid(zone) || !bookingForm.elements.confirmed.checked;
+    }
     let bookingId = null,
       previousBooking = null,
       requestId = crypto.randomUUID(),
@@ -202,12 +272,16 @@
       requestId = crypto.randomUUID();
       confirmedAt = null;
       bookingForm.reset();
+      invalidate();
       bookingRoot.querySelector('[data-form-title]').textContent = 'Book a confirmed pickup';
       bookingForm.querySelector('button[type=submit]').textContent = 'Book pickup';
       bookingForm.querySelector('[data-reset]').hidden = true;
     };
     bookingForm.querySelector('[data-reset]').onclick = resetBooking;
-    bookingForm.oninput = () => {
+    bookingForm.oninput = (event) => {
+      if (draft.isWindowField(event.target.name)) invalidate();
+      else if (event.target.name !== 'confirmed') bookingForm.elements.confirmed.checked = false;
+      syncBooking();
       requestId = crypto.randomUUID();
       confirmedAt = null;
       bookingStatus.textContent = '';
@@ -263,6 +337,7 @@
             if (result.authorizationUrl) location.assign(result.authorizationUrl);
             else await refresh();
           } catch (error) {
+            bookingStatus.dataset.state = 'error';
             bookingStatus.textContent = error.message;
             button.disabled = false;
           }
@@ -288,13 +363,18 @@
         title.textContent = labels[booking.provider] + ' · ' + booking.status;
         const details = document.createElement('p');
         details.textContent =
-          localTime(booking.start) +
-          ' to ' +
-          localTime(booking.end) +
+          new Intl.DateTimeFormat('en-AU', {
+            dateStyle: 'medium',
+            timeStyle: 'short',
+            timeZone: zone,
+          }).formatRange(new Date(booking.start), new Date(booking.end)) +
           ' · ' +
           booking.location +
           ' · A$' +
-          (booking.agreedPriceCents / 100).toFixed(2);
+          (booking.agreedPriceCents / 100).toLocaleString('en-AU', {
+            minimumFractionDigits: 2,
+            maximumFractionDigits: 2,
+          });
         row.append(title, details);
         if (booking.status === 'review') {
           const note = document.createElement('p');
@@ -310,6 +390,7 @@
           edit.type = 'button';
           edit.textContent = 'Reschedule';
           edit.onclick = () => {
+            invalidate();
             bookingId = booking.bookingId;
             previousBooking = booking;
             requestId = crypto.randomUUID();
@@ -319,7 +400,10 @@
             f.start.value = localTime(booking.start);
             f.end.value = localTime(booking.end);
             f.location.value = booking.location;
-            f.price.value = (booking.agreedPriceCents / 100).toFixed(2);
+            f.price.value = (booking.agreedPriceCents / 100).toLocaleString('en-AU', {
+              minimumFractionDigits: 2,
+              maximumFractionDigits: 2,
+            });
             f.before.value = booking.travelBeforeMinutes;
             f.after.value = booking.travelAfterMinutes;
             f.reminder.value = booking.reminderMinutes;
@@ -328,6 +412,8 @@
             bookingRoot.querySelector('[data-form-title]').textContent = 'Reschedule confirmed pickup';
             bookingForm.querySelector('button[type=submit]').textContent = 'Save reschedule';
             bookingForm.querySelector('[data-reset]').hidden = false;
+            draft.useBooking();
+            f.start.focus();
             bookingForm.scrollIntoView?.({ block: 'nearest' });
           };
           row.append(edit);
@@ -341,6 +427,7 @@
               await call({ action: 'booking_cancel', bookingId: booking.bookingId, evidence: audit() });
               await refresh();
             } catch (error) {
+              bookingStatus.dataset.state = 'error';
               bookingStatus.textContent = error.message;
               cancel.disabled = false;
             }
@@ -353,11 +440,14 @@
     bookingForm.onsubmit = async (event) => {
       event.preventDefault();
       if (
-        bookButton.disabled ||
+        saving ||
+        !bookingReady ||
+        !draft.valid(zone) ||
         !writeProviders.some((p) => p.provider === bookingForm.elements.provider.value)
       )
         return;
-      bookButton.disabled = true;
+      saving = true;
+      syncBooking();
       bookingStatus.textContent = '';
       try {
         const f = bookingForm.elements;
@@ -392,20 +482,33 @@
         const result = await call(args);
         resetBooking();
         await refresh();
+        bookingStatus.dataset.state = result.status === 'review' ? 'error' : 'success';
         bookingStatus.textContent =
           result.status === 'review'
             ? 'Booking needs review. Check your calendar before retrying.'
             : 'Pickup booking saved. Verify it in your calendar.';
       } catch (error) {
+        bookingStatus.dataset.state = 'error';
         bookingStatus.textContent = error.message;
-        bookButton.disabled = !zone || !writeProviders.length;
+      } finally {
+        saving = false;
+        syncBooking();
       }
+    };
+    recheck.onclick = () => {
+      for (const field of bookingForm.elements) {
+        if (draft.isWindowField(field.name) && !field.reportValidity()) return;
+      }
+      draft.useBooking();
+      form.requestSubmit();
     };
     form.onsubmit = async (event) => {
       event.preventDefault();
-      if (checkButton.disabled) return;
-      const current = ++version;
-      status.textContent = 'Checking calendars…';
+      if (checkButton.disabled || saving) return;
+      invalidate();
+      const current = draft.begin(zone);
+      slotStatus.dataset.state = status.dataset.state = 'loading';
+      slotStatus.textContent = status.textContent = 'Checking calendars…';
       try {
         const f = form.elements;
         const result = await call({
@@ -415,14 +518,28 @@
           travelBeforeMinutes: Number(f.before.value),
           travelAfterMinutes: Number(f.after.value),
         });
-        if (current !== version) return;
-        status.textContent = result.available
-          ? 'Free on all connected calendars for this pickup and travel.'
-          : result.providers.length
+        if (!draft.current(current, zone)) return;
+        if (result.available === true && draft.accept(current, zone)) {
+          requestId = crypto.randomUUID();
+          confirmedAt = null;
+          slotStatus.dataset.state = status.dataset.state = 'success';
+          draftLink.hidden = false;
+          status.textContent =
+            'Free on all connected calendars. Pickup times and travel buffers copied to the draft.';
+          slotStatus.textContent =
+            'Availability checked in ' + zone + '. Review the details and confirm the agreement.';
+          syncBooking();
+        } else {
+          slotStatus.dataset.state = status.dataset.state = 'error';
+          slotStatus.textContent = status.textContent = result.providers?.length
             ? 'Busy or uncertain. Choose another time or review your calendars.'
             : 'Connect a calendar first.';
+        }
       } catch (e) {
-        if (current === version) status.textContent = e.message;
+        if (draft.current(current, zone)) {
+          slotStatus.dataset.state = status.dataset.state = 'error';
+          slotStatus.textContent = status.textContent = e.message;
+        }
       }
     };
     root.tabIndex = -1;

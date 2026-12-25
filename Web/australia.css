@@ -182,3 +182,72 @@ dialog#au-dialog::backdrop {
 #au-dialog [data-saved] {
   color: #76e1d6;
 }
+#au-dialog fieldset {
+  border: 1px solid #385561;
+  border-radius: 10px;
+  margin: 16px 0;
+  padding: 16px;
+  min-width: 0;
+}
+#au-dialog fieldset label {
+  margin: 8px 0;
+  overflow-wrap: anywhere;
+}
+#au-dialog fieldset [aria-live] {
+  border-top: 1px solid #385561;
+  margin-top: 12px;
+  padding-top: 12px;
+}
+#au-dialog fieldset [aria-live] p {
+  overflow-wrap: anywhere;
+}
+/* Shared visual hierarchy for saved preferences and deal details. */
+#au-dialog .au-panel {
+  background: var(--surface, #10212c);
+  border-color: var(--edge, #385561);
+  border-radius: var(--radius, 16px);
+  font-family: var(--font, system-ui);
+}
+#au-dialog h2,
+#au-dialog h3,
+#au-dialog h4 {
+  color: var(--ink, #e8f5f6);
+  letter-spacing: -0.02em;
+}
+#au-dialog p {
+  color: var(--muted, #a9c2c8);
+}
+#au-dialog input:not([type='checkbox']),
+#au-dialog select {
+  min-height: 44px;
+  border-color: var(--edge, #42616c);
+}
+#au-dialog .au-results span {
+  background: var(--raised, #183541);
+  border: 1px solid var(--edge, #385561);
+  border-radius: var(--radius, 10px);
+}
+#au-dialog [data-result] fieldset {
+  background: var(--raised, #142d38);
+}
+#au-dialog [data-result] [aria-live] p {
+  padding: 10px 0;
+  margin: 0;
+  border-bottom: 1px solid var(--edge, #385561);
+}
+#au-dialog :is(button, input, select, summary, a):focus-visible {
+  outline: 3px solid var(--accent, #76e1d6);
+  outline-offset: 3px;
+}
+@media (max-width: 600px) {
+  #au-dialog .au-panel {
+    border-radius: var(--radius, 12px);
+  }
+  #au-dialog input:not([type='checkbox']),
+  #au-dialog select {
+    font-size: 16px;
+  }
+  #au-dialog button {
+    min-height: 44px;
+  }
+}

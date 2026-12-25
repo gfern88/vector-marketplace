@@ -4,6 +4,14 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 export VECTOR_PROJECT=${VECTOR_PROJECT:-vector}
 [[ $VECTOR_PROJECT =~ ^[a-z0-9][a-z0-9-]{0,11}$ ]] || { echo "Invalid project name" >&2; exit 2; }
+dir=${XDG_STATE_HOME:-$HOME/.local/state}/vector/$VECTOR_PROJECT
+mkdir -p -m 700 "$dir"
+exec 9>>"$dir/maintenance.lock"
+flock -n 9 || { echo "Platform maintenance already in progress" >&2; exit 1; }
+if [[ -e $dir/recovery-incomplete ]]; then
+  echo "Incomplete recovery. Keep this project isolated and follow RECOVERY.md." >&2
+  exit 1
+fi
 export COMPOSE_PROJECT_NAME=$VECTOR_PROJECT
 export COMPOSE_FILE=${COMPOSE_FILE:-compose.platform.yaml}
 export VECTOR_DOCKER_SOCKET=${VECTOR_DOCKER_SOCKET:-/var/run/docker.sock}
@@ -24,6 +32,10 @@ if [[ -z ${VECTOR_CONNECTION_KEY:-} ]]; then
   dir=${XDG_STATE_HOME:-$HOME/.local/state}/vector/$VECTOR_PROJECT
   mkdir -p "$dir"
   if [[ ! -e $dir/connection-key ]]; then
+    if [[ ${1:-up} == recovery-db || ${1:-up} == maintenance ]]; then
+      echo "Provision the original platform connection key first." >&2
+      exit 1
+    fi
     (umask 077; set -C; openssl rand -hex 32 > "$dir/connection-key")
   fi
   VECTOR_CONNECTION_KEY=$(<"$dir/connection-key")
@@ -75,7 +87,11 @@ SQL
     [[ $target =~ ^[0-9a-f]{12}$ ]] || { echo 'No unique CLI container found.' >&2; exit 1; }
     exec docker exec -it --user 1000:1000 "$target" "${login[@]}"
     ;;
-  down)
+  recovery-db)
+    # Empty destination or cold backup source. Never start the gateway here.
+    docker compose up -d --no-deps --wait --wait-timeout 90 postgres
+    ;;
+  down|maintenance)
     # Remove ingress before tearing down workspaces. No persistent volume is removed.
     docker compose rm -sf gateway
     docker compose exec -T postgres psql -U vector -d vector -At -v ON_ERROR_STOP=1 \
@@ -87,7 +103,12 @@ p = WorkspaceProvisioner()
 for line in sys.stdin:
     p.compose(str(uuid.UUID(line.strip())), "down", "--timeout", "15")
 '
-    docker compose down
+    if [[ $1 == maintenance ]]; then
+      docker compose --profile routing rm -sf provisioner osrm
+      echo "Ingress and workspace containers removed. PostgreSQL remains in maintenance mode."
+    else
+      docker compose down
+    fi
     ;;
-  *) echo 'Usage: scripts/platform.sh [build|up|bootstrap EMAIL|cli-login EMAIL codex|cli-login EMAIL claude|down]' >&2; exit 2 ;;
+  *) echo 'Usage: scripts/platform.sh [build|up|bootstrap EMAIL|cli-login EMAIL codex|cli-login EMAIL claude|maintenance|recovery-db|down]' >&2; exit 2 ;;
 esac

@@ -1,0 +1,38 @@
+/* Shared Linux dashboard, account and settings palette. */
+:root {
+  color-scheme: dark;
+  --surface: #0a151f;
+  --raised: #112432;
+  --edge: #304957;
+  --ink: #edf7fa;
+  --muted: #aec2ce;
+  --accent: #75e3d8;
+  --error: #ffb4a9;
+  --radius: 14px;
+  --space: 16px;
+  --font: Inter, ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+}
+:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 3px;
+}
+:where(a, button, summary, input, select, textarea) {
+  scroll-margin-block: 6rem;
+}
+@media (prefers-reduced-motion: no-preference) {
+  :where(button, a, input, select, textarea) {
+    transition:
+      border-color 140ms ease,
+      background-color 140ms ease,
+      color 140ms ease;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    animation: none !important;
+    transition: none !important;
+  }
+}

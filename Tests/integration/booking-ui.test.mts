@@ -17,6 +17,7 @@ test('calendar booking is opt-in and requires explicit confirmed pickup details'
     if (url.endsWith('/bridge')) value = { value: { settings: { timezone: 'Australia/Perth' } } };
     else if (body.action === 'status')
       value = { providers: [{ provider: 'google', configured: true, connected: true, writeEnabled: true }] };
+    else if (body.action === 'availability') value = { available: true };
     else if (body.action === 'booking_list') value = { bookings: [] };
     else value = { saved: true };
     return { ok: true, json: async () => value };
@@ -44,7 +45,12 @@ test('calendar booking is opt-in and requires explicit confirmed pickup details'
     calls.some((x: any) => x.action === 'booking_create'),
     false,
   );
+  assert(f.querySelector('[type=submit]').disabled);
+  f.querySelector('[data-recheck]').click();
+  await new Promise((r) => setImmediate(r));
+  assert.equal(f.elements.confirmed.checked, false);
   f.elements.confirmed.checked = true;
+  f.elements.confirmed.dispatchEvent(new w.Event('input', { bubbles: true }));
   f.dispatchEvent(new w.Event('submit', { bubbles: true, cancelable: true }));
   await new Promise((r) => setTimeout(r, 20));
   const req = calls.find((x: any) => x.action === 'booking_create');
@@ -71,6 +77,7 @@ test('rescheduling rejects overlap and cancellation requires a separate confirma
     if (url.endsWith('/bridge')) value = { value: { settings: { timezone: 'Australia/Perth' } } };
     else if (a.action === 'status')
       value = { providers: [{ provider: 'google', configured: true, connected: true, writeEnabled: true }] };
+    else if (a.action === 'availability') value = { available: true };
     else if (a.action === 'booking_list')
       value = {
         bookings: [
@@ -96,7 +103,12 @@ test('rescheduling rejects overlap and cancellation requires a separate confirma
   [...w.document.querySelectorAll('button')].find((b: any) => b.textContent === 'Reschedule').click();
   const f = w.document.querySelector('[data-booking-form]');
   f.elements.reference.value = 'ref';
+  assert(f.querySelector('[type=submit]').disabled);
+  f.querySelector('[data-recheck]').click();
+  await new Promise((r) => setImmediate(r));
+  assert.equal(f.elements.confirmed.checked, false);
   f.elements.confirmed.checked = true;
+  f.elements.confirmed.dispatchEvent(new w.Event('input', { bubbles: true }));
   f.dispatchEvent(new w.Event('submit', { bubbles: true, cancelable: true }));
   await new Promise((r) => setTimeout(r, 10));
   assert.equal(

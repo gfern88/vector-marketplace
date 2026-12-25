@@ -182,6 +182,21 @@ export async function registerAuth(app: FastifyInstance, pool: Pool) {
     return { user: session.user };
   });
 
+  app.post('/api/v1/auth/invitation', routeOptions, async (request, reply) => {
+    await pruneExpiredAuthRecords();
+    if (!await takeRateSlot(pool, `invitation:ip:${request.ip}`, 20)) return rateLimited(reply);
+    const unavailable = { error: 'This invitation is unavailable. Ask an admin for a new invitation.' };
+    const { token } = bodyFields(request.body);
+    if (typeof token !== 'string' || !tokenPattern.test(token)) return reply.code(404).send(unavailable);
+    const { rows: [pending] } = await pool.query<{ email: string }>(`
+      SELECT email FROM invitations WHERE token_hash=$1 AND accepted_at IS NULL
+        AND revoked_at IS NULL AND expires_at > now()
+    `, [digest(token)]);
+    if (!pending) return reply.code(404).send(unavailable);
+    const [local, domain] = pending.email.split('@');
+    return { maskedEmail: `${local[0]}•••@${domain[0]}•••` };
+  });
+
   app.post('/api/v1/auth/accept', routeOptions, async (request, reply) => {
     await pruneExpiredAuthRecords();
     if (!await takeRateSlot(pool, `accept:ip:${request.ip}`, 25)) return rateLimited(reply);

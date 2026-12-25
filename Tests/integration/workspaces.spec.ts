@@ -259,7 +259,7 @@ test('two isolated workspaces, live desktop revocation and persistent inventory'
         }))
           await deal.locator('[name=' + key + ']').fill(String(value));
         await deal.getByRole('button', { name: 'Calculate deal' }).click();
-        await expect(deal.locator('[data-result]')).toContainText('Profit $38.00');
+        await expect(deal.locator('[data-result]')).toContainText('Profit A$38.00');
         await deal.locator('[data-acquired]').check();
         await deal.getByRole('button', { name: 'Save item and travel to inventory' }).click();
         await expect.poll(() => load(a, first.id)).toContain('Fixture desk result');

@@ -1,5 +1,16 @@
 import { randomUUID } from 'node:crypto';
-import { mkdirSync, readdirSync, renameSync, rmSync, writeFileSync } from 'node:fs';
+import {
+  constants,
+  closeSync,
+  fsyncSync,
+  linkSync,
+  lstatSync,
+  mkdirSync,
+  openSync,
+  readdirSync,
+  rmSync,
+  writeFileSync,
+} from 'node:fs';
 import { join } from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
 
@@ -61,23 +72,44 @@ export function openWorkspace(directory: string) {
   function backup() {
     const backups = join(directory, 'Backups');
     mkdirSync(backups, { mode: 0o700, recursive: true });
-    const stamp = new Date().toISOString().replaceAll(':', '-');
-    const file = join(backups, `vector-${stamp}-${randomUUID()}.json`);
-    const temporaryFile = file + '.tmp';
+    const info = lstatSync(backups);
+    if (!info.isDirectory() || info.isSymbolicLink())
+      throw new Error('Backup directory must be a real directory.');
+    const dirfd = openSync(backups, constants.O_RDONLY | constants.O_DIRECTORY | constants.O_NOFOLLOW);
     try {
-      writeFileSync(temporaryFile, load().state || '{}', { mode: 0o600, flag: 'wx' });
-      renameSync(temporaryFile, file);
+      const folder = process.platform === 'linux' ? `/proc/self/fd/${dirfd}` : backups;
+      const stamp = new Date().toISOString().replaceAll(':', '-');
+      const name = `vector-${stamp}-${randomUUID()}.json`;
+      const temporary = join(folder, name + '.tmp');
+      const fd = openSync(
+        temporary,
+        constants.O_WRONLY | constants.O_CREAT | constants.O_EXCL | constants.O_NOFOLLOW,
+        0o600,
+      );
+      try {
+        try {
+          writeFileSync(fd, load().state || '{}');
+          fsyncSync(fd);
+        } finally {
+          closeSync(fd);
+        }
+        linkSync(temporary, join(folder, name));
+      } finally {
+        rmSync(temporary, { force: true });
+      }
+      fsyncSync(dirfd);
+      const pattern =
+        /^vector-\d{4}-\d{2}-\d{2}T\d{2}-\d{2}-\d{2}\.\d{3}Z-[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}\.json$/;
+      const previous = readdirSync(folder, { withFileTypes: true })
+        .filter((entry) => entry.isFile() && entry.name !== name && pattern.test(entry.name))
+        .map((entry) => entry.name)
+        .sort()
+        .reverse();
+      for (const old of previous.slice(19)) rmSync(join(folder, old), { force: true });
+      return join(backups, name);
     } finally {
-      rmSync(temporaryFile, { force: true });
+      closeSync(dirfd);
     }
-    const oldBackups = readdirSync(backups, { withFileTypes: true })
-      .filter(entry => entry.isFile() && /^vector-.*\.json$/.test(entry.name))
-      .map(entry => entry.name)
-      .sort()
-      .reverse()
-      .slice(20);
-    for (const name of oldBackups) rmSync(join(backups, name), { force: true });
-    return file;
   }
 
   return { database, load, save, backup, close: () => database.close() };

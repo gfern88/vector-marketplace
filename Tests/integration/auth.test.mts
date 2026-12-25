@@ -71,12 +71,20 @@ test('invites are admin-only, stored hashed, single-use and issue a secure sessi
   assert.ok(Date.parse(expiresAt) > Date.now());
   const stored = await pool.query('SELECT token_hash FROM invitations WHERE id = $1', [id]);
   assert.equal(stored.rows[0].token_hash, createHash('sha256').update(token).digest('hex'));
+  const preview = await post('/auth/invitation', { token });
+  assert.equal(preview.statusCode, 200);
+  assert.equal(preview.headers['cache-control'], 'no-store');
+  assert.equal(preview.headers['set-cookie'], undefined);
+  assert.deepEqual(preview.json(), { maskedEmail: 'm•••@e•••' });
   const duplicate = await post('/admin/invitations', { email }, adminCookie);
   assert.equal(duplicate.statusCode, 409);
 
   const responses = await Promise.all(Array.from({ length: 2 }, () =>
     post('/auth/accept', { token, password: accountPassword })));
   assert.deepEqual(responses.map(response => response.statusCode).sort(), [200, 404]);
+  const usedPreview = await post('/auth/invitation', { token });
+  assert.equal(usedPreview.statusCode, 404);
+  assert.equal(usedPreview.body, (await post('/auth/invitation', { token: 'A'.repeat(43) })).body);
   const accepted = responses.find(response => response.statusCode === 200)!;
   const user = accepted.json().user;
   assert.equal(user.status, 'active');
@@ -112,11 +120,13 @@ test('revoked and expired invites cannot be used; suspended and expired sessions
     method: 'DELETE', url: '/api/v1/admin/invitations/' + revoked.id, headers: { cookie: adminCookie },
   });
   assert.deepEqual(removed.json(), { ok: true });
+  assert.equal((await post('/auth/invitation', { token: revoked.token })).statusCode, 404);
   assert.equal((await post('/auth/accept', { token: revoked.token, password: accountPassword })).statusCode, 404);
 
   const expired = (await post('/admin/invitations', { email: 'expired@example.invalid' }, adminCookie)).json();
   await pool.query("UPDATE invitations SET expires_at = now() - interval '1 second' WHERE id = $1", [expired.id]);
   assert.equal((await post('/auth/accept', { token: expired.token, password: accountPassword })).statusCode, 404);
+  assert.equal((await post('/auth/invitation', { token: expired.token })).statusCode, 404);
   assert.equal((await post('/admin/invitations', { email: expired.email }, adminCookie)).statusCode, 201);
 
   const invited = (await post('/admin/invitations', { email: 'inactive@example.invalid' }, adminCookie)).json();
@@ -144,4 +154,17 @@ test('an unknown email is indistinguishable from bad credentials and login attem
   assert.equal(attempts.filter(response => response.statusCode === 401).length, 9);
   assert.equal(attempts.filter(response => response.statusCode === 429).length, 1);
   assert.equal(attempts.find(response => response.statusCode === 429)?.headers['retry-after'], '900');
+});
+
+test('invite previews return only a generic failure and are independently rate limited', { skip: !testDatabase }, async t => {
+  const { post } = await fixture(t);
+  const malformed = await post('/auth/invitation', { token: 'malformed' });
+  assert.equal(malformed.statusCode, 404);
+  const responses = await Promise.all(Array.from({ length: 20 }, () =>
+    post('/auth/invitation', { token: 'A'.repeat(43) })));
+  const failures = responses.filter(response => response.statusCode === 404);
+  assert.equal(failures.length, 19);
+  assert.ok(failures.every(response => response.body === malformed.body));
+  const limited = responses.find(response => response.statusCode === 429);
+  assert.equal(limited?.headers['retry-after'], '900');
 });

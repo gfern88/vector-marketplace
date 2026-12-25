@@ -41,15 +41,16 @@ def build_linux(html):
     public.mkdir(parents=True, exist_ok=True)
     for directory in ('vendor', 'assets'):
         shutil.copytree(ROOT / 'Web' / directory, public / directory, dirs_exist_ok=True)
-    for name in ('polish.css', 'linux.js', 'linux-layout.css', 'australia.js', 'australia.css'):
+    for name in ('polish.css', 'linux.js', 'linux-layout.css', 'inventory-polish.css', 'australia.js', 'australia.css'):
         shutil.copyfile(ROOT / 'Web' / name, public / name)
+    shutil.copyfile(ROOT/'Web/platform/theme.css', public/'theme.css')
     # The native bundle remains Canadian. Remove its demo map and localise
     # only the Linux build, including exported workspace metadata.
     page = html.replace('<html>', '<html lang="en-AU">', 1)
     page = page.replace('<body>', '<body id="linux-workspace">', 1)
     page = page.replace("list.reduce((s,r)=>s+r.qty,0)+' units", "((n)=>n+(n===1?' unit':' units'))(list.reduce((s,r)=>s+r.qty,0))+'")
     page = page.replace('Saved locally', 'Saved on host').replace('On this computer', 'On the host')
-    page = page.replace('</head>', '<link rel="stylesheet" href="australia.css"><link rel="stylesheet" href="linux-layout.css"><script src="australia.js"></script><script src="linux.js"></script></head>', 1)
+    page = page.replace('</head>', '<link rel="stylesheet" href="theme.css"><link rel="stylesheet" href="australia.css"><link rel="stylesheet" href="linux-layout.css"><link rel="stylesheet" href="inventory-polish.css"><script src="australia.js"></script><script src="linux.js"></script></head>', 1)
     page = page.replace("render();$$('[data-boot]')", (ROOT/'Web/travel.js').read_text() + "\nrender();$$('[data-boot]')", 1)
     page = page.replace('costKnown:r.costKnown!==false,cost:qty*r.offer+costs,date:', "travelGroup:r.travel?.group,travelCents:r.travel?.shareCents,baseCostKnown:r.costKnown!==false,costKnown:r.costKnown!==false&&(!r.travel||r.travel.kind==='actual'),cost:qty*(r.offer+(r.costs||0))+costs+(r.travel?.shareCents||0)/100,date:")
     page = page.replace('a+r.qty*r.offer,0),metrics=', 'a+r.qty*(r.offer+(r.costs||0))+(r.travel?.shareCents||0)/100,0),metrics=')
@@ -58,7 +59,7 @@ def build_linux(html):
     page = re.sub(r'(<script id="mp-geo-data" type="application/json">).*?(</script>)', r'\g<1>{}\2', page, flags=re.S)
     page = re.sub(r'function renderMap\(\)\{.*?(?=function financeData\(\))', '', page, count=1, flags=re.S)
     page = page.replace('Toronto, ON', '').replace("'Toronto'", "''").replace('CAD', 'AUD')
-    page = page.replace("const money=n=>'$'+n.toLocaleString('en-CA')", "const money=n=>new Intl.NumberFormat('en-AU',{style:'currency',currency:'AUD',minimumFractionDigits:0,maximumFractionDigits:2}).format(n)")
+    page = page.replace("const money=n=>'$'+n.toLocaleString('en-CA')", "const money=n=>new Intl.NumberFormat('en-AU',{style:'currency',currency:'AUD',minimumFractionDigits:2,maximumFractionDigits:2}).formatToParts(n).map(p=>p.type==='currency'?'A$':p.value).join('')")
     page = page.replace("toLocaleDateString('en-CA')", "toLocaleDateString('en-AU',{timeZone:window.vectorZone})")
     page = page.replace('toLocaleDateString()', "toLocaleDateString('en-AU',{timeZone:window.vectorZone})")
     page = page.replace('toLocaleTimeString()', "toLocaleTimeString('en-AU',{timeZone:window.vectorZone})")

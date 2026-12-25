@@ -4,6 +4,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
     <title>Marketplace AI · Integrations</title>
+    <link rel="stylesheet" href="/account/theme.css" />
     <link rel="stylesheet" href="/account/style.css" />
     <link rel="stylesheet" href="/account/integrations.css" />
     <script src="/account/calendar.js" defer></script>
@@ -15,7 +16,7 @@
         <a class="brand" href="/account/"
           ><span class="brand-mark" aria-hidden="true"></span><span>MARKETPLACE AI</span></a
         >
-        <a class="integrations-back" href="/account/">Back to account</a>
+        <a class="integrations-back" href="/account/"><span aria-hidden="true">← </span>Back to account</a>
       </header>
       <main class="integrations">
         <header class="integrations-heading">
@@ -24,7 +25,7 @@
         </header>
         <p id="integration-status" role="status" aria-live="polite"></p>
         <div id="integration-controls" hidden>
-          <nav class="integration-links" aria-label="Integration sections">
+          <nav id="sections" tabindex="-1" class="integration-links" aria-label="Integration sections">
             <a href="#api-heading">AI providers</a>
             <a href="#ai-automation" id="spending-link">Spending</a>
             <a href="#cli-connections" data-member>CLI</a>
@@ -46,12 +47,18 @@
             hidden
             aria-labelledby="automation-heading"
           >
-            <h2 id="automation-heading">AI for search reviews</h2>
+            <h2 id="automation-heading">Spending and AI reviews</h2>
             <p>
-              Enable reviews here, then opt in on each search. Each attempt reserves the full AUD amount you
-              set for that model, including failed requests. Provider bills can exceed your estimate. Limits
-              reset at midnight UTC.
+              Enable reviews here and opt in on each search. Each attempt reserves the full estimate, even if
+              it fails. Provider charges can exceed your estimate.
             </p>
+            <div id="spending-summary">
+              <div id="automation-spend" role="status"></div>
+              <label class="reset-zone"
+                >Show reset time in
+                <select id="reset-zone"></select
+              ></label>
+            </div>
             <p id="review-reason" role="status"></p>
             <form id="automation-form" class="integration-form">
               <label><input type="checkbox" name="enabled" /> Enable automatic AI reviews</label>
@@ -78,14 +85,13 @@
               /></label>
               <button type="submit" disabled>Save AI review settings</button>
             </form>
-            <p id="automation-spend" role="status"></p>
             <div id="automation-activity"></div>
           </section>
           <section class="integration-section integration-panel" id="ai-shared-cap" hidden>
             <h2>Shared AI spending limit</h2>
             <p>
-              All shared API requests use this daily allowance, including manual prompts. Reservations use the
-              model cost you enter. Check your provider billing limits separately.
+              Once set, this allowance covers shared reviews and manual prompts across all workspaces.
+              Reservations use the model cost you enter. Check your provider billing limits separately.
             </p>
             <form id="shared-cap-form" class="integration-form">
               <label
@@ -127,6 +133,10 @@
             <pre id="integration-output" aria-live="polite" hidden></pre>
           </section>
           <section id="calendars" hidden></section>
+          <nav class="integration-links" aria-label="Return links">
+            <a href="#sections">Back to sections</a>
+            <a href="/account/">Account home</a>
+          </nav>
         </div>
       </main>
     </div>

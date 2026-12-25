@@ -92,15 +92,15 @@ test('Australian preferences survive reload and travel costs reduce the AUD deal
   const calculate = deal.getByRole('button', { name: 'Calculate deal' }),
     results = deal.locator('[data-result]');
   await calculate.click();
-  await expect(results).toContainText('Profit $67.50');
-  await expect(results).toContainText('Maximum offer $128.84');
+  await expect(results).toContainText('Profit A$67.50');
+  await expect(results).toContainText('Maximum offer A$128.84');
   await page.screenshot({ path: 'build/au-costs.png' });
   await deal.locator('[name=method]').selectOption('delivery');
   await calculate.click();
   await expect(results).toContainText('Profit Unknown');
   await deal.locator('[name=fee]').fill('20');
   await calculate.click();
-  await expect(results).toContainText('Profit $60.00');
+  await expect(results).toContainText('Profit A$60.00');
   await page.setViewportSize({ width: 390, height: 844 });
   await expect
     .poll(() => page.locator('.au-panel').evaluate((el) => el.scrollWidth <= el.clientWidth))
@@ -148,10 +148,10 @@ test('inventory travel actual persists and is counted once in sale profit', asyn
   await deal.getByRole('button', { name: 'Save travel to selected items' }).click();
   await expect(deal.getByText('Saved to 1 item')).toBeVisible();
   await page.locator('#au-dialog [data-close]').click();
-  await expect(card).toContainText('Travel $22');
+  await expect(card.locator('.inventory-costs')).toContainText('A$22.00 · actual');
   await page.waitForTimeout(500);
   await page.reload();
-  await expect(page.locator('.inv-card').filter({ hasText: name })).toContainText('Travel $22');
+  await expect(page.locator('.inv-card').filter({ hasText: name }).locator('.inventory-costs')).toContainText('A$22.00 · actual');
   await page
     .locator('.inv-card')
     .filter({ hasText: name })
@@ -162,7 +162,15 @@ test('inventory travel actual persists and is counted once in sale profit', asyn
   await page.getByRole('button', { name: 'Analytics' }).click();
   await expect(page.locator('#mp-business')).toContainText('$18');
   await page.getByLabel('Actual trip total (A$)').fill('25');
+  await expect(page.locator('#mp-business')).toContainText('Recorded profit A$18.00 → A$15.00');
+  await expect(page.locator('#mp-business')).toContainText('Travel A$22.00 → A$25.00');
   page.once('dialog', (dialog) => dialog.accept());
+  const correction = page.waitForResponse(response =>
+    response.url().endsWith('/api/v1/bridge') && response.request().postDataJSON()?.method === 'save' &&
+    response.request().postDataJSON()?.args?.state?.includes('"travelCents":2500') && response.ok());
   await page.getByRole('button', { name: 'Update trip total' }).click();
+  await correction;
+  await page.reload();
+  await page.getByRole('button', { name: 'Analytics' }).click();
   await expect(page.locator('#mp-business')).toContainText('$15');
 });

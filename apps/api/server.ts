@@ -146,6 +146,7 @@ export function createApp({
       case 'worker': {
         if (!worker || !permitted)
           return reply.code(403).send(errorEnvelope(id, 'Platform workspace required.'));
+        if (args.action === 'summary') return result({ ...worker.summary(), areaReady: Boolean(au.area()) });
         if (args.action === 'enqueue' && !au.area())
           return invalid('Save a search locality and radius in Location & costs first.');
         if (args.action === 'resume' && !(await permitted()))

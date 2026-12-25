@@ -125,6 +125,15 @@ export function createWorker(
   let timer: ReturnType<typeof setInterval> | undefined;
   let closed = false;
 
+  // The dashboard only needs totals. Avoid reading listing content or invoking the browser.
+  const counts = db.prepare(`
+    SELECT count(*) FILTER (WHERE state='queued') AS queued,
+           count(*) FILTER (WHERE state='running') AS running
+    FROM search_worker_jobs WHERE state IN ('queued','running')`);
+  function summary() {
+    const { paused, reason } = control.get() as { paused: number; reason: string };
+    return { paused: Boolean(paused), reason, ...counts.get() };
+  }
   function status() {
     const { paused, reason } = control.get() as { paused: number; reason: string };
     const jobs = (readJobs.all() as Job[]).map((job) => ({
@@ -247,6 +256,7 @@ export function createWorker(
 
   return {
     command,
+    summary,
     tick,
     start() {
       if (closed || timer) return;

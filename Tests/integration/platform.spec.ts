@@ -34,6 +34,22 @@ test('admin signs in, creates and revokes an invitation, then signs out', async 
   expect(errors).toEqual([]);
 });
 
+test('invitation verification reveals only the masked destination before acceptance', async ({ page }) => {
+  const token = 'A'.repeat(43);
+  let verify = 0;
+  await page.route('**/api/v1/auth/invitation', async route => {
+    verify++;
+    expect(route.request().postDataJSON()).toEqual({ token });
+    await route.fulfill({ json: { maskedEmail: 'm•••@e•••' } });
+  });
+  await page.goto(new URL('/account/#invite=' + token, url!).href);
+  await expect(page.getByRole('heading', { name: 'Create your account' })).toBeVisible();
+  await expect(page.locator('#invite-destination')).toHaveText('m•••@e•••');
+  await expect(page.getByLabel('Email')).toHaveCount(0);
+  await expect(page).toHaveURL(new URL('/account/', url!).href);
+  expect(verify).toBe(1);
+});
+
 test('account view fits a mobile screen', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto(new URL('/account/', url!).href);
@@ -178,6 +194,12 @@ test('admin sees only relevant controls for each account and workspace state', a
     const row = page.locator('.row').filter({ hasText: `${name}@example.invalid` });
     await expect(row).toBeVisible();
     expect(await row.getByRole('button').allTextContents()).toEqual(expected);
+    if (name === 'running') {
+      await expect(row.getByRole('group', { name: 'Workspace controls' }).getByRole('button')).toHaveText('Stop');
+      await expect(row.getByRole('group', { name: 'Account access' }).getByRole('button')).toHaveText(['Suspend', 'Archive']);
+    }
+    if (name === 'suspended') await expect(row).toContainText('Sign-in is blocked until access is resumed');
+    if (name === 'archived') await expect(row).toContainText('Stored data remains on the host');
   }
 });
 
@@ -263,4 +285,23 @@ test('mobile administration keeps the same member focused after a list reorder',
   await expect(page.locator('#users .row').first()).toContainText(members[0].email, { timeout: 8000 });
   await expect(suspend).toBeFocused();
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+});
+
+test('admin suspension revokes access without suggesting data deletion', async ({ page }) => {
+  const member = { id: 'member', email: 'member@example.invalid', status: 'active', state: 'running' };
+  await page.route('**/api/v1/auth/me', route =>
+    route.fulfill({ json: { user: { id: 'a', email: 'admin@example.invalid', role: 'admin' } } }));
+  await page.route('**/api/v1/admin/users', route => route.fulfill({ json: { users: [member] } }));
+  await page.route('**/api/v1/admin/invitations', route => route.fulfill({ json: { invitations: [] } }));
+  await page.route('**/api/v1/admin/users/member/suspend', route => {
+    member.status = 'suspended';
+    member.state = 'stopped';
+    return route.fulfill({ json: { ok: true } });
+  });
+  await page.goto(new URL('/account/', url!).href);
+  const account = page.getByRole('group', { name: member.email });
+  await account.getByRole('group', { name: 'Account access' }).getByRole('button', { name: 'Suspend' }).click();
+  await expect(page.locator('#admin-outcome')).toContainText('Sessions were revoked');
+  await expect(account).toContainText('Stored data remains on the host');
+  await expect(account.getByRole('group', { name: 'Workspace controls' })).toHaveCount(0);
 });

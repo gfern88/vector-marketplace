@@ -314,9 +314,15 @@ export function aiAutomation(
       case 'automaticPrompt':
         return automaticPrompt(user, args);
       case 'automationStatus': {
-        const spend = await pool.query(`SELECT cents FROM api_ai_spend WHERE owner=$1 AND day=${utcDay}`, [
-          user.id,
-        ]);
+        const {
+          rows: [spend],
+        } = await pool.query(
+          `SELECT COALESCE(MAX(cents) FILTER (WHERE owner=$1), 0) AS personal,
+                  COALESCE(MAX(cents) FILTER (WHERE owner='shared'), 0) AS shared,
+                  ((${utcDay} + 1)::timestamp AT TIME ZONE 'UTC') AS reset
+             FROM api_ai_spend WHERE owner IN ($1,'shared') AND day=${utcDay}`,
+          [user.id],
+        );
         const events = await pool.query(
           `
           SELECT request_id AS "requestId", provider,source,event,cents,created_at AS "createdAt"
@@ -327,7 +333,9 @@ export function aiAutomation(
         return {
           ...(await policy(pool, user.id)),
           sharedDailyCapCents: await sharedCap(pool),
-          reservedTodayCents: spend.rows[0]?.cents ?? 0,
+          reservedTodayCents: spend.personal,
+          sharedReservedTodayCents: user.role === 'admin' ? spend.shared : null,
+          nextResetAt: spend.reset,
           activity: events.rows,
         };
       }

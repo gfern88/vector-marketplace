@@ -1,0 +1,133 @@
+/* Linux inventory and analytics details; no navigation or toolbar changes. */
+#marketplace-flight-deck .inventory-costs {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px 16px;
+  margin: 14px 0;
+  padding: 14px;
+  border: 1px solid var(--edge, #344d58);
+  border-radius: var(--radius, 12px);
+  background: var(--raised, #142d38);
+  font-family: var(--font, system-ui);
+}
+#marketplace-flight-deck .inventory-costs div {
+  min-width: 0;
+}
+#marketplace-flight-deck .inventory-costs dt {
+  color: var(--muted, #a8c2c8);
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1.4;
+}
+#marketplace-flight-deck .inventory-costs dd {
+  color: var(--ink, #ecf8f7);
+  font-size: 13px;
+  font-weight: 650;
+  margin: 4px 0 0;
+  overflow-wrap: anywhere;
+  line-height: 1.4;
+}
+#marketplace-flight-deck .inventory-costs div:last-child dd {
+  color: var(--accent, #7ce7d9);
+}
+#marketplace-flight-deck .inventory-empty-help {
+  color: var(--muted, #a8c2c8);
+  line-height: 1.55;
+  max-width: 42rem;
+  margin: 14px 0;
+  padding: 15px 18px;
+  border: 1px solid var(--edge, #344d58);
+  border-radius: var(--radius, 12px);
+  background: var(--surface, #10212c);
+}
+#marketplace-flight-deck .trip-adjustment,
+#marketplace-flight-deck .inventory-sale-breakdown {
+  background: var(--surface, #10212c);
+  border: 1px solid var(--edge, #344d58);
+  border-radius: var(--radius, 12px);
+  padding: 20px;
+  margin: 16px 0;
+  color: var(--ink, #ecf8f7);
+}
+#marketplace-flight-deck .trip-adjustment h3 {
+  font-size: 17px;
+  margin: 0 0 6px;
+}
+#marketplace-flight-deck .trip-adjustment p,
+#marketplace-flight-deck .inventory-sale-breakdown p {
+  color: var(--muted, #a8c2c8);
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+}
+#marketplace-flight-deck .trip-adjustment label {
+  display: block;
+  font-weight: 650;
+  margin: 14px 0 8px;
+}
+#marketplace-flight-deck .trip-adjustment input {
+  display: block;
+  max-width: 220px;
+  width: 100%;
+  min-height: 44px;
+  margin-top: 7px;
+  border: 1px solid var(--edge, #42616c);
+  border-radius: 8px;
+  padding: 10px;
+  background: #091720;
+  color: var(--ink, #ecf8f7);
+  font: inherit;
+}
+#marketplace-flight-deck .trip-preview {
+  border-block: 1px solid var(--edge, #344d58);
+  margin: 14px 0;
+  padding: 4px 0;
+}
+#marketplace-flight-deck .trip-feedback {
+  color: var(--error, #ffb3a7);
+}
+#marketplace-flight-deck .inventory-sale-breakdown summary {
+  cursor: pointer;
+  font-weight: 700;
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+}
+#marketplace-flight-deck .inventory-sale-breakdown summary::before {
+  content: '▸';
+  margin-right: 8px;
+  color: var(--accent, #7ce7d9);
+}
+#marketplace-flight-deck .inventory-sale-breakdown[open] summary::before {
+  content: '▾';
+}
+#marketplace-flight-deck
+  :is(.trip-adjustment input, .trip-adjustment button, .inventory-sale-breakdown summary):focus-visible {
+  outline: 3px solid var(--accent, #7ce7d9);
+  outline-offset: 3px;
+}
+@media (max-width: 520px) {
+  #marketplace-flight-deck .inventory-costs {
+    gap: 8px;
+    padding: 12px;
+  }
+  #marketplace-flight-deck .trip-adjustment,
+  #marketplace-flight-deck .inventory-sale-breakdown {
+    padding: 16px;
+  }
+  #marketplace-flight-deck .trip-adjustment input {
+    font-size: 16px;
+    max-width: none;
+  }
+}
+
+#marketplace-flight-deck .inventory-breakdown {
+  margin-top: 10px;
+  width: 100%;
+}
+#marketplace-flight-deck .inventory-breakdown summary {
+  cursor: pointer;
+  padding: 8px 0;
+  color: var(--accent);
+  font-size: 13px;
+  font-weight: 600;
+}
