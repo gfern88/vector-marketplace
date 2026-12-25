@@ -46,14 +46,12 @@ dialog#au-dialog::backdrop {
 }
 #au-dialog .au-eyebrow {
   font-size: 12px;
-  letter-spacing: 0.14em;
   color: var(--accent);
-  font-weight: 750;
+  font-weight: 600;
 }
 #au-dialog :is(h2, h3, h4) {
-  font-weight: 760;
+  font-weight: 600;
   line-height: 1.15;
-  letter-spacing: -0.035em;
 }
 #au-dialog h2 {
   font-size: clamp(26px, 4vw, 36px);
@@ -86,7 +84,7 @@ dialog#au-dialog::backdrop {
 #au-dialog label {
   display: block;
   font-size: 14px;
-  font-weight: 620;
+  font-weight: 600;
 }
 #au-dialog input:not([type='checkbox']),
 #au-dialog select {
@@ -109,13 +107,13 @@ dialog#au-dialog::backdrop {
 }
 #au-dialog summary {
   cursor: pointer;
-  font-weight: 650;
+  font-weight: 600;
   color: var(--accent);
   padding-block: 10px;
 }
 #au-dialog [data-saved] {
   color: var(--day-profit);
-  font-weight: 650;
+  font-weight: 600;
 }
 #au-dialog .au-error {
   color: var(--error);

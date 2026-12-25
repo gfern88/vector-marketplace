@@ -12,138 +12,66 @@ body {
   accent-color: var(--accent);
 }
 .shell {
-  --rail: clamp(230px, 18.6vw, 277px);
-  display: grid;
-  grid-template-columns: var(--rail) minmax(0, 1fr);
   min-height: 100dvh;
 }
-.top {
-  position: sticky;
-  inset-block-start: 0;
-  height: 100dvh;
-  overflow: auto;
+.top, #session, .rail, .session {
   display: flex;
-  flex-direction: column;
-  gap: clamp(32px, 4vw, 56px);
-  padding: clamp(28px, 3vw, 40px) 13px 22px;
-  background: var(--plum);
-  color: white;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
 }
-/* Signed-out routes have no workspace navigation. */
-.shell:has(#session:empty) {
-  display: block;
-}
-.shell:has(#session:empty) .top {
-  height: auto;
-  position: static;
-  padding: 22px clamp(16px, 3vw, 44px);
-}
-.shell:has(#session:empty) .brand {
-  margin: 0;
-  width: fit-content;
-}
-.top :focus-visible {
-  outline-color: white;
+.top {
+  padding: 12px 4%;
+  border-bottom: 1px solid var(--edge);
+  gap: 18px;
 }
 .top a {
-  color: inherit;
+  color: var(--ink);
   text-decoration: none;
 }
 .brand {
-  display: flex;
-  align-items: center;
-  gap: 0.85em;
-  margin-inline: 0.75em;
-  font-size: clamp(0.82rem, 1.08vw, 1.02rem);
-  font-weight: 780;
-  letter-spacing: 0.16em;
-  white-space: nowrap;
-}
-.brand-mark,
-[data-icon]::before,
-.orb {
-  content: '';
-  display: block;
-  width: 1.4em;
-  height: 1.4em;
-  flex-shrink: 0;
-  background: currentColor;
-  mask: var(--icon) center / contain no-repeat;
-}
-.brand-mark {
-  --icon: url('icons/diamond.svg');
-  width: 1.75em;
-  height: 1.75em;
-}
-[data-icon='today'] {
-  --icon: url('icons/calendar-blank.svg');
-}
-[data-icon='account'] {
-  --icon: url('icons/user-circle.svg');
-}
-[data-icon='connect'] {
-  --icon: url('icons/plugs.svg');
-}
-[data-icon='logout'] {
-  --icon: url('icons/sign-out.svg');
-}
-[data-icon='people'] {
-  --icon: url('icons/users.svg');
+  margin-right: auto;
+  font-size: 20px;
+  font-weight: var(--semibold);
 }
 #session {
-  display: flex;
-  flex-direction: column;
   flex: 1;
-  gap: 28px;
+  justify-content: space-between;
+  min-width: 0;
 }
-#session:empty {
-  display: none;
-}
-.rail {
-  display: grid;
-  gap: 5px;
-}
-.rail a,
-#logout {
-  display: flex;
-  align-items: center;
-  gap: 1em;
-  padding: 0.62em 0.9em;
-  min-height: 44px;
-  border-radius: 0.55em;
-  font-size: clamp(1.05rem, 1.4vw, 1.3rem);
-  letter-spacing: -0.02em;
-}
-.session {
-  margin-top: auto;
-}
+#session:empty, .brand-mark { display: none; }
 .session span {
-  display: block;
-  margin: 0 14px 12px;
-  font-size: 0.92rem;
+  color: var(--muted);
   overflow-wrap: anywhere;
+  font-size: 15px;
 }
-#logout {
-  width: 100%;
-  color: white;
-  background: transparent;
-  border: none;
-  font-weight: 500;
-}
-.rail a:hover,
-#logout:hover {
-  background: #54203f;
-}
-.rail a[aria-current] {
+.rail a, #logout {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 8px 15px;
+  border: 0;
+  border-radius: 8px;
+  font-size: 16px;
+  font-weight: var(--medium);
   color: var(--ink);
-  background: var(--peach);
-  font-weight: 680;
+  background: transparent;
+}
+.rail a:hover, #logout:hover { background: var(--peach); }
+.rail a[aria-current] {
+  color: white;
+  background: var(--plum);
+  font-weight: var(--semibold);
 }
 main {
-  padding: clamp(28px, 3.2vw, 52px);
+  max-width: 1248px;
+  margin-inline: auto;
+  padding: clamp(24px, 3.2vw, 44px);
   min-width: 0;
   overflow-wrap: anywhere;
 }
+h2, h3, strong { font-weight: var(--semibold); }
 h1,
 h2,
 h3,
@@ -151,16 +79,14 @@ p {
   margin: 0;
 }
 h1 {
-  font-size: clamp(2.2rem, 4.3vw, 4rem);
+  font-size: clamp(28px, 3vw, 36px);
   line-height: 1.06;
-  letter-spacing: -0.055em;
-  font-weight: 790;
+  font-weight: 700;
   margin-bottom: 12px;
 }
 h2 {
   font-size: clamp(1.35rem, 1.9vw, 1.75rem);
   line-height: 1.18;
-  letter-spacing: -0.04em;
 }
 p {
   color: var(--muted);
@@ -182,7 +108,7 @@ button,
 .button {
   display: inline-block;
   font: inherit;
-  font-weight: 620;
+  font-weight: 600;
   padding: 9px 15px;
   min-height: 44px;
   border-radius: 9px;
@@ -213,7 +139,7 @@ button:disabled {
   color: var(--error);
 }
 .success {
-  color: #104629;
+  color: var(--profit);
 }
 .error:not(:empty),
 #admin-outcome:not(:empty) {
@@ -241,9 +167,8 @@ button:disabled {
   display: block;
   color: var(--accent);
   font-size: 0.82rem;
-  font-weight: 730;
+  font-weight: 600;
   text-transform: uppercase;
-  letter-spacing: 0.13em;
   margin-block-end: 10px;
 }
 .auth h1 {
@@ -269,7 +194,7 @@ button:disabled {
 .field {
   display: block;
   margin-bottom: 19px;
-  font-weight: 620;
+  font-weight: 600;
 }
 .field input,
 .invite-result input {
@@ -298,6 +223,12 @@ button:disabled {
   gap: 14px;
 }
 .orb {
+  display: block;
+  width: 1.4em;
+  height: 1.4em;
+  flex: none;
+  background: currentColor;
+  mask: var(--icon) center / contain no-repeat;
   --icon: url('icons/desktop.svg');
   font-size: 1.4rem;
 }
@@ -317,7 +248,7 @@ button:disabled {
   margin-bottom: clamp(24px, 3vw, 44px);
 }
 .invite-jump {
-  font-weight: 610;
+  font-weight: 600;
   padding-block: 10px;
   flex-shrink: 0;
 }
@@ -356,7 +287,6 @@ button:disabled {
 }
 .row strong {
   font-size: 1.07rem;
-  letter-spacing: -0.02em;
 }
 .meta,
 .admin-account-detail {
@@ -365,7 +295,7 @@ button:disabled {
   color: var(--muted);
 }
 .pill {
-  font-weight: 620;
+  font-weight: 600;
   color: var(--accent);
 }
 .admin-person-actions {
@@ -376,7 +306,6 @@ button:disabled {
 .admin-action-group > span {
   font-size: 0.74rem;
   color: var(--muted);
-  letter-spacing: 0.085em;
   margin-bottom: 6px;
 }
 .account-empty p {
@@ -406,41 +335,13 @@ button:disabled {
   }
 }
 @media (max-width: 850px) {
-  .shell {
-    display: block;
-  }
-  .top {
-    position: static;
-    height: auto;
-    padding: 17px 14px;
-    gap: 14px;
-  }
-  .brand {
-    margin: 0;
-    width: fit-content;
-  }
-  #session,
-  .rail {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 4px;
-    align-items: center;
-  }
-  #session {
-    flex-direction: row;
-  }
-  .rail a,
-  #logout {
-    font-size: 0.95rem;
-    padding: 9px 10px;
-    gap: 6px;
-  }
-  .session {
-    margin: 0;
-  }
-  .session span {
-    display: none;
-  }
+  .top { padding: 10px 4%; gap: 8px; }
+  .brand { font-size: 17px; }
+  #session, .rail { flex-basis: 100%; }
+  .rail a { flex: 1 1 auto; }
+  .rail a, #logout { padding: 8px; font-size: 15px; }
+  .session { justify-content: space-between; width: 100%; }
+  .session span { flex: 1; min-width: 0; font-size: 14px; }
   main {
     padding: 28px clamp(16px, 5vw, 30px);
   }

@@ -62,7 +62,7 @@ test('Today reconciles the trip estimate and saves a separate local pickup plan'
   await expect(deal.getByText('Saved to 1 item')).toBeVisible();
   await page.locator('#au-dialog [data-close]').click();
   if (!(await hero.innerText()).includes(item)) await task('Review pickup costs').click();
-  await expect(hero).toContainText('A$168.00');
+  await expect(hero.locator('output')).toHaveText('$168.00');
   const confirmed = saved('"costReview"');
   await button('Confirm estimate').click();
   await confirmed;
@@ -98,7 +98,7 @@ test('Today reconciles the trip estimate and saves a separate local pickup plan'
   await button('Save item').click();
   await photoSaved;
   await page.reload();
-  await expect(page.locator('.inv-card').filter({ hasText: item })).toContainText('A$12.00 · estimate');
+  await expect(page.locator('.inv-card').filter({ hasText: item })).toContainText('$12.00 · estimate');
   await button('Today').click();
   await expect(task('Add listing photos')).toHaveCount(0);
   await expect(hero.filter({ hasText: item })).toHaveCount(0);

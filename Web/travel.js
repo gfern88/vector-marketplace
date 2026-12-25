@@ -35,17 +35,18 @@
             : money(row.travel.shareCents / 100) + ' · ' + row.travel.kind
           : 'Not recorded';
         const net =
-          row.costKnown === false || !row.travel || row.travel.shareCents == null
+          row.costKnown === false || !(row.resale > 0) || !row.travel || row.travel.shareCents == null
             ? null
             : row.resale - row.offer - (row.costs || 0) - row.travel.shareCents / 100;
         const detail = document.createElement('dl');
         detail.className = 'inventory-costs';
         detail.setAttribute('aria-label', 'Item cost breakdown');
         for (const [label, value] of [
-          ['Purchase', acquisition],
+          ['Expected sale price', row.resale > 0 ? money(row.resale) : 'Unknown'],
+          ['Purchase price', acquisition],
           ['Other costs', money(row.costs || 0)],
           ['Travel', travel],
-          ['Estimated net', net == null ? 'Unknown' : money(net)],
+          ['Estimated profit', net == null ? 'Unknown' : money(net)],
         ]) {
           const entry = document.createElement('div'),
             term = document.createElement('dt'),

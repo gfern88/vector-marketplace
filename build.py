@@ -43,7 +43,7 @@ def build_linux(html):
         shutil.copytree(ROOT / 'Web' / directory, public / directory, dirs_exist_ok=True)
     for name in ('polish.css', 'linux.js', 'linux-layout.css', 'inventory-polish.css', 'day-content.css', 'day-shell.css', 'today.css', 'australia.js', 'australia.css'):
         shutil.copyfile(ROOT / 'Web' / name, public / name)
-    for name in ('theme.css','inter.woff2'):
+    for name in ('theme.css','familjen-grotesk.woff2','Familjen-OFL.txt'):
         shutil.copyfile(ROOT/'Web/platform'/name, public/name)
     shutil.copytree(ROOT/'Web/platform/icons', public/'icons', dirs_exist_ok=True)
     # The native bundle remains Canadian. Remove its demo map and localise
@@ -51,6 +51,12 @@ def build_linux(html):
     page = html.replace('<html>', '<html lang="en-AU">', 1)
     page = page.replace('<body>', '<body id="linux-workspace">', 1)
     page = page.replace("list.reduce((s,r)=>s+r.qty,0)+' units", "((n)=>n+(n===1?' unit':' units'))(list.reduce((s,r)=>s+r.qty,0))+'")
+    page = page.replace("let inventoryMode='cards'", "let inventoryMode='review'")
+    # Preserve the chosen inventory view and independent resale estimate on unrelated edits.
+    page = page.replace("inventoryMode=data.inventoryMode==='table'?'table':'cards'",
+                        "inventoryMode=['table','review'].includes(data.inventoryMode)?data.inventoryMode:'cards'")
+    page = page.replace("Object.assign(r,next);r.resale=r.ask;", "if(r.ask!==next.ask)next.resale=next.ask;Object.assign(r,next);")
+    page = page.replace("if(k==='offer')r.costKnown=true;r.resale=r.ask;", "if(k==='offer')r.costKnown=true;if(k==='ask')r.resale=r.ask;")
     page = page.replace('Saved locally', 'Saved on host').replace('On this computer', 'On the host')
     page = page.replace('</head>', '<link rel="stylesheet" href="theme.css"><link rel="stylesheet" href="australia.css"><link rel="stylesheet" href="linux-layout.css"><link rel="stylesheet" href="inventory-polish.css"><link rel="stylesheet" href="day-content.css"><link rel="stylesheet" href="day-shell.css"><link rel="stylesheet" href="today.css"><script src="australia.js"></script><script src="linux.js"></script></head>', 1)
     linux_modules = '\n'.join((ROOT/'Web'/name).read_text() for name in ('travel.js','today.js','day-shell.js'))
@@ -62,7 +68,7 @@ def build_linux(html):
     page = re.sub(r'(<script id="mp-geo-data" type="application/json">).*?(</script>)', r'\g<1>{}\2', page, flags=re.S)
     page = re.sub(r'function renderMap\(\)\{.*?(?=function financeData\(\))', '', page, count=1, flags=re.S)
     page = page.replace('Toronto, ON', '').replace("'Toronto'", "''").replace('CAD', 'AUD')
-    page = page.replace("const money=n=>'$'+n.toLocaleString('en-CA')", "const money=n=>new Intl.NumberFormat('en-AU',{style:'currency',currency:'AUD',minimumFractionDigits:2,maximumFractionDigits:2}).formatToParts(n).map(p=>p.type==='currency'?'A$':p.value).join('')")
+    page = page.replace("const money=n=>'$'+n.toLocaleString('en-CA')", "const money=n=>new Intl.NumberFormat('en-AU',{style:'currency',currency:'AUD',currencyDisplay:'narrowSymbol'}).format(n).replace('-', '−')")
     page = page.replace("toLocaleDateString('en-CA')", "toLocaleDateString('en-AU',{timeZone:window.vectorZone})")
     page = page.replace('toLocaleDateString()', "toLocaleDateString('en-AU',{timeZone:window.vectorZone})")
     page = page.replace('toLocaleTimeString()', "toLocaleTimeString('en-AU',{timeZone:window.vectorZone})")

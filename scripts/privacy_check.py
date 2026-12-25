@@ -32,6 +32,11 @@ for path in root.rglob('*'):
         '7607354f1c7c3affaa83d5efbc70b35528d5f4a9d2976f5537c21a5ffc9caa90'
     ):
         continue
+    # Familjen Grotesk Latin variable, @fontsource-variable/familjen-grotesk 5.3.1.
+    if relative.as_posix() == 'Web/platform/familjen-grotesk.woff2' and hashlib.sha256(path.read_bytes()).hexdigest() == (
+        '414d5dfe5f3d02a327f99ad9121bd77ae931b5b754565578fb0ce4fede2de268'
+    ):
+        continue
     if path.suffix == '.png':
         continue
     try:

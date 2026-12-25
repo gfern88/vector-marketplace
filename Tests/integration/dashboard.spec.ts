@@ -128,6 +128,7 @@ test('inventory travel actual persists and is counted once in sale profit', asyn
   const name = `Travel lamp ${Date.now()}`;
   await page.goto(base);
   await page.getByRole('button', { name: 'Inventory', exact: true }).click();
+  await page.getByRole('button', { name: 'Cards', exact: true }).click();
   await page.getByRole('button', { name: 'Add inventory' }).click();
   await page
     .locator('#inv-paste')
@@ -153,11 +154,11 @@ test('inventory travel actual persists and is counted once in sale profit', asyn
   await deal.getByRole('button', { name: 'Save travel to selected items' }).click();
   await expect(deal.getByText('Saved to 1 item')).toBeVisible();
   await page.locator('#au-dialog [data-close]').click();
-  await expect(card.locator('.inventory-costs')).toContainText('A$22.00 · actual');
+  await expect(card.locator('.inventory-costs')).toContainText('$22.00 · actual');
   await page.waitForTimeout(500);
   await page.reload();
   await expect(page.locator('.inv-card').filter({ hasText: name }).locator('.inventory-costs')).toContainText(
-    'A$22.00 · actual',
+    '$22.00 · actual',
   );
   await page
     .locator('.inv-card')
@@ -169,8 +170,8 @@ test('inventory travel actual persists and is counted once in sale profit', asyn
   await page.getByRole('button', { name: 'Sales' }).click();
   await expect(page.locator('#mp-business')).toContainText('$18');
   await page.getByLabel('Actual trip total (A$)').fill('25');
-  await expect(page.locator('#mp-business')).toContainText('Recorded profit A$18.00 → A$15.00');
-  await expect(page.locator('#mp-business')).toContainText('Travel A$22.00 → A$25.00');
+  await expect(page.locator('#mp-business')).toContainText('Recorded profit $18.00 → $15.00');
+  await expect(page.locator('#mp-business')).toContainText('Travel $22.00 → $25.00');
   page.once('dialog', (dialog) => dialog.accept());
   const correction = page.waitForResponse(
     (response) =>

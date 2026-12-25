@@ -145,6 +145,21 @@
         form.elements[k].disabled = !custom && !!form.elements.destination.value;
     };
     settings.elements.custom.onchange = updateCustom;
+    const manualEstimate = candidates.find((row) => row.id === context.rowId)?.profile?.recorded?.estimate;
+    const useEstimate = document.createElement('input');
+    if (Number.isSafeInteger(manualEstimate)) {
+      const label = document.createElement('label');
+      useEstimate.type = 'checkbox';
+      useEstimate.checked = true;
+      label.append(useEstimate, ' Use saved trip estimate of ' + money(manualEstimate) +
+        '. Clear to recalculate from distance and vehicle costs.');
+      overlay.querySelector('[data-driving]').prepend(label);
+      form.addEventListener('input', event => {
+        if (event.target !== useEstimate && (event.target.closest('[data-driving]') ||
+          ['method','minutes','hourly','parking','tolls','wear','destination'].includes(event.target.name)))
+          useEstimate.checked = false;
+      });
+    }
     const updateMethod = () => {
       const delivery = form.elements.method.value === 'delivery';
       overlay.querySelector('[data-driving]').hidden = delivery;
@@ -292,7 +307,9 @@
           itemCount,
           profile: profile(),
         };
-        if (destinationId && args.profile.method !== 'delivery' && args.profile.recorded?.actual == null) {
+        if (useEstimate.checked && args.profile.method !== 'delivery' && args.profile.recorded.actual == null) {
+          args.profile.recorded = { estimate: manualEstimate };
+        } else if (destinationId && args.profile.method !== 'delivery' && args.profile.recorded?.actual == null) {
           if (!homeId || homeId !== savedHomeId) throw Error('Save your home location before routing.');
           args.destinationId = destinationId;
         }
@@ -309,7 +326,9 @@
             ? '<p>Check the energy use, costs and both driving distances. If automatic routing is unavailable, clear the destination and enter kilometres manually.</p>'
             : r.source === 'delivery'
               ? '<p>Manual delivery fee in AUD</p>'
-              : r.outboundMetres == null || r.returnMetres == null
+              : args.profile.recorded?.estimate != null
+              ? '<p>Saved manual trip estimate.</p>'
+            : r.outboundMetres == null || r.returnMetres == null
                 ? '<p>Actual total trip cost entered.</p>'
                 : '<p>' +
                   esc(r.outboundMetres / 1000) +

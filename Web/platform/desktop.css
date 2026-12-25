@@ -5,7 +5,7 @@ body {
   flex-direction: column;
   height: 100dvh;
   background: var(--surface);
-  color: white;
+  color: var(--ink);
   font: 0.95rem/1.4 var(--font);
 }
 header {
@@ -14,15 +14,16 @@ header {
   align-items: center;
   gap: 8px 22px;
   padding: 10px clamp(14px, 2vw, 32px);
-  background: var(--plum);
+  background: var(--surface);
+  border-bottom: 1px solid var(--edge);
 }
 a {
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  font-weight: 630;
+  font-weight: 600;
   min-height: 44px;
-  color: white;
+  color: var(--ink);
   text-decoration: none;
 }
 a:hover {
@@ -30,7 +31,7 @@ a:hover {
   text-underline-offset: 4px;
 }
 a:focus-visible {
-  outline-color: white;
+  outline-color: var(--ink);
 }
 a::before {
   content: '';
@@ -46,7 +47,7 @@ a:last-child::before {
   flex: 1 1 20rem;
 }
 #status {
-  color: var(--peach);
+  color: var(--accent);
 }
 main {
   flex: 1;

@@ -10,7 +10,7 @@
   }
   & .inv-top span:first-child {
     color: var(--ink);
-    font-weight: 680;
+    font-weight: 600;
   }
   & .inv-cards {
     grid-template-columns: minmax(0, 1fr);
@@ -49,8 +49,7 @@
   & .inv-card label {
     display: block;
     font-size: clamp(19px, 1.7vw, 26px);
-    font-weight: 770;
-    letter-spacing: -0.035em;
+    font-weight: 600;
     line-height: 1.2;
     overflow-wrap: anywhere;
     cursor: pointer;
@@ -101,7 +100,7 @@
   & :is(.inventory-breakdown, .inventory-sale-breakdown) summary {
     cursor: pointer;
     font-size: 15px;
-    font-weight: 670;
+    font-weight: 600;
     color: var(--accent);
     padding-block: 8px;
   }
@@ -128,7 +127,7 @@
     border-top: 1px solid var(--edge);
     margin-top: 6px;
     font-size: 17px;
-    font-weight: 720;
+    font-weight: 600;
   }
   & .inventory-costs div:last-child dd {
     color: var(--muted);
@@ -158,7 +157,7 @@
   }
   & .inv-table th {
     color: var(--muted);
-    font-weight: 660;
+    font-weight: 600;
   }
   & .inv-table .mp-small-button {
     text-align: left;
@@ -166,14 +165,14 @@
     border: none;
     background: transparent;
     padding: 6px 2px;
-    font-weight: 670;
+    font-weight: 600;
     text-decoration: underline;
     text-underline-offset: 3px;
   }
   & .inv-table .trip-open {
     display: flex;
     color: var(--accent);
-    font-weight: 510;
+    font-weight: 500;
   }
   & .inv-table input[data-stock-field] {
     text-align: right;
@@ -203,9 +202,8 @@
   & .mp-money-stat strong {
     color: var(--ink);
     font-size: clamp(23px, 2.4vw, 36px);
-    font-weight: 740;
+    font-weight: 600;
     line-height: 1.2;
-    letter-spacing: -0.04em;
     font-variant-numeric: tabular-nums;
   }
   & :is(.mp-chart-panel, .trip-adjustment) {
@@ -218,8 +216,7 @@
   }
   & :is(.mp-chart-panel, .trip-adjustment) h3 {
     font-size: 22px;
-    font-weight: 750;
-    letter-spacing: -0.03em;
+    font-weight: 600;
     margin: 0;
   }
   & :is(.trip-adjustment, .inventory-sale-breakdown) p {
@@ -229,7 +226,7 @@
   }
   & .trip-adjustment label {
     display: block;
-    font-weight: 650;
+    font-weight: 600;
     margin: 16px 0;
   }
   & .trip-adjustment input {
@@ -339,5 +336,111 @@
     & .trip-adjustment input {
       width: 100%;
     }
+  }
+}
+
+/* Review is a compact index and the same card used by the original editor. */
+#linux-workspace #marketplace-flight-deck #mp-business .stock-review {
+  display: grid;
+  grid-template-columns: minmax(0,1.4fr) minmax(0,1fr);
+  align-items: start;
+  gap: 4%;
+  margin-top: 18px;
+  color: var(--ink);
+  & > section > label {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font: var(--medium) 16px/1.4 var(--font);
+    margin-bottom: 12px;
+  }
+  & select { width: auto; }
+  & .review-list button {
+    width: 100%;
+    display: grid;
+    grid-template-columns: 78px minmax(0,1fr) minmax(0,auto);
+    gap: 14px;
+    border: none;
+    border-bottom: 1px solid var(--edge);
+    border-radius: 0;
+    padding: 16px 12px;
+    justify-content: stretch;
+    text-align: left;
+    color: var(--ink);
+    font-size: 17px;
+    background: transparent;
+  }
+  & .review-list button:is([aria-pressed=true],:hover) { background: var(--peach); }
+  & .review-list button[aria-pressed=true] { box-shadow: inset 3px 0 var(--plum); }
+  & .review-list button > span:last-child { text-align: right; }
+  & .review-list small {
+    display: block;
+    font: var(--regular) 15px/1.4 var(--font);
+    color: var(--muted);
+  }
+  & .day-photo { width: 78px; height: 68px; object-fit: cover; border-radius: 8px; }
+  & .day-missing {
+    display: grid;
+    place-content: center;
+    font-size: 0;
+    background: var(--day-tint);
+  }
+  & .day-missing img { width: 26px; }
+  & .review-total { color: var(--ink); font-size: 17px; padding-block: 14px; }
+  & aside { background: var(--raised); border: 1px solid var(--edge); padding: 20px; border-radius: 14px; }
+  & .review-back { display: none; }
+  & .inv-card {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    border: 0;
+    padding: 0;
+    gap: 14px;
+    background: transparent;
+  }
+  & .inv-card-photo { width: 100%; height: auto; aspect-ratio: 2.1; }
+  & .inv-card label { font-size: 24px; }
+  & .inventory-breakdown { grid-column: 1; }
+  & .inventory-costs div { border-bottom: 1px solid var(--edge); padding-block: 8px; }
+  & .inventory-costs div:last-child { border: none; font-size: 18px; }
+  & .review-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+  & .review-actions button { flex: 1 1 auto; }
+  & .review-actions button:last-child, & .review-plan button[type=submit] {
+    background: var(--plum);
+    color: white;
+  }
+  & .review-plan {
+    background: var(--peach);
+    margin-top: 16px;
+    padding: 14px;
+    border-radius: 8px;
+    overflow-wrap: anywhere;
+  }
+  & .review-plan p { color: var(--ink); margin: 0 0 8px; }
+  & .review-plan [role=alert] { color: var(--error); }
+  & .review-plan input { margin: 8px 0; width: 100%; }
+  & .review-plan button { margin: 2px; }
+  @media(max-width: 800px) {
+    grid-template-columns: minmax(0,1fr);
+    gap: 0;
+    &.show-detail > section, &:not(.show-detail) > aside { display: none; }
+    & .review-back { display: inline-flex; margin-bottom: 14px; }
+    & .review-list button { grid-template-columns: 50px minmax(0,1fr) minmax(0,32%); padding: 12px 5px; gap: 8px; font-size: 16px; }
+    & .review-list small { font-size: 14px; }
+    & .day-photo { width: 50px; height: 50px; }
+    & aside { padding: 12px; }
+  }
+}
+#linux-workspace #marketplace-flight-deck {
+  & .inventory-costs div[data-result=profit] dd { color: var(--profit); }
+  & .inventory-costs div[data-result=loss] dd { color: var(--error); }
+  & .mp-money-stat:nth-child(2) strong { font-weight: var(--bold); }
+  @media(max-width: 550px) {
+    & .mp-toolbar .inv-toggle {
+      display: flex;
+      order: 1;
+      flex: 1 0 100%;
+      gap: 4px;
+    }
+    & .inv-toggle button { flex: 1 0 auto; }
   }
 }

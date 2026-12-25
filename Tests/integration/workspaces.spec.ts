@@ -220,7 +220,7 @@ test('two isolated workspaces, live desktop revocation and persistent inventory'
       try {
         await expect.poll(() => progress).toContain('ready');
         await a.setViewportSize({ width: 390, height: 844 });
-        await a.getByRole('button', { name: 'Find listings', exact: true }).click();
+        await a.getByRole('button', { name: 'Discover', exact: true }).click();
         const dialog = a.locator('#vector-worker');
         await expect(dialog).toBeVisible();
         await dialog.locator('[name=query]').fill('Synthetic desk');

@@ -26,7 +26,6 @@
 .integration-section h2 {
   margin: 0;
   font-size: clamp(1.3rem, 3vw, 1.6rem);
-  letter-spacing: -0.025em;
 }
 .integration-grid {
   display: grid;
@@ -68,7 +67,7 @@
   max-width: 100%;
 }
 .integration-badge[data-ready='true'] {
-  color: #104629;
+  color: var(--profit);
   background: #ebf7ee;
   border-color: #aad3b9;
 }
@@ -113,7 +112,7 @@
   background: var(--plum);
   color: var(--surface);
   font: inherit;
-  font-weight: 650;
+  font-weight: 600;
   cursor: pointer;
 }
 .integration-actions button.integration-secondary,
@@ -166,7 +165,7 @@
   overflow-wrap: anywhere;
 }
 .integration-links {
-  font-weight: 620;
+  font-weight: 600;
   display: flex;
   flex-wrap: wrap;
   gap: 4px 18px;
@@ -292,7 +291,7 @@
 .balance dd {
   margin: 4px 0 0;
   font-size: 1.2rem;
-  font-weight: 650;
+  font-weight: 600;
 }
 .balance dl > div:nth-child(3) dd {
   color: var(--accent);

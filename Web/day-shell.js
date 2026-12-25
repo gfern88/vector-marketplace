@@ -13,7 +13,10 @@
     main.prepend(agenda);
     const brand = document.createElement('div');
     brand.className = 'day-brand';
-    brand.innerHTML = window.dayIcon('diamond') + 'Marketplace AI';
+    brand.textContent = 'Marketplace AI';
+    const currency = document.createElement('span');
+    currency.textContent = 'AUD';
+    brand.append(currency);
     const tab = (text) => {
       const button = document.createElement('button');
       button.type = 'button';
@@ -89,7 +92,7 @@
       attention.textContent = attention.textContent.replace(/^⚠\s*/, '');
       if (page === 'Analytics' && !settings) $('#mp-title').textContent = 'Sales';
     }
-    function show(next, focus = true) {
+    function show(next, focus = true, preferred) {
       if (!Object.hasOwn(hashes, next)) return;
       page = next;
       menu(false);
@@ -99,7 +102,7 @@
       if (isAgenda) {
         settings = false;
         attention.setAttribute('aria-pressed', 'false');
-        window.renderToday(agenda, page);
+        window.renderToday(agenda, page, preferred);
         document.title = page + ' · Marketplace AI';
       } else {
         agenda.replaceChildren();

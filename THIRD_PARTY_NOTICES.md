@@ -7,6 +7,7 @@ The MIT license for Marketplace AI does not replace third-party licenses or gran
 | D3 | 7.9.0 | ISC, see licenses/d3-LICENSE |
 | SheetJS Community Edition | 0.18.5 | Apache 2.0, see licenses/xlsx-LICENSE |
 | Inter variable Latin (Fontsource) | 5.3.2 | SIL Open Font License 1.1, see licenses/inter.txt |
+| Familjen Grotesk variable Latin (Fontsource) | 5.3.1 | SIL Open Font License 1.1, see Web/platform/Familjen-OFL.txt |
 | Phosphor Icons Core | 2.1.1 | MIT, see licenses/phosphor-icons.txt |
 | Lucide | 0.468.0 | ISC, see licenses/lucide-LICENSE |
 

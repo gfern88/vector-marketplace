@@ -2,9 +2,9 @@
    control selectors, including the shared macOS dashboard's injected styles. */
 #linux-workspace {
   --day-scrim: rgb(37 5 26 / 52%);
-  --day-profit: #123e25;
-  --day-control-edge: #99838e;
-  --day-tint: #f5ebe9;
+  --day-profit: var(--profit);
+  --day-control-edge: var(--control-edge);
+  --day-tint: var(--peach);
   --day-warning: #7a3909;
 }
 #linux-workspace #marketplace-flight-deck :is(.mp-toolbar, .mp-body) {
@@ -13,7 +13,7 @@
   --mp-muted: var(--muted);
   --mp-ink: var(--ink);
   color: var(--ink);
-  font: 450 15px/1.5 var(--font);
+  font: 400 16px/1.5 var(--font);
 }
 #linux-workspace :is(#vector-worker, #au-dialog, #mp-business, #mp-settings, #mp-toolbar, #va-blocker) {
   color-scheme: light;
@@ -30,7 +30,7 @@
   & :is(input:not([type='checkbox'], [type='radio']), select, textarea) {
     background: var(--raised);
     color: var(--ink);
-    font: 450 16px/1.4 var(--font);
+    font: 400 16px/1.4 var(--font);
     border: 1px solid var(--day-control-edge);
     border-radius: 8px;
     box-sizing: border-box;
@@ -63,7 +63,7 @@
     background: var(--raised);
     color: var(--plum);
     cursor: pointer;
-    font: 640 14px/1.35 var(--font);
+    font: 600 15px/1.35 var(--font);
     overflow-wrap: anywhere;
   }
   & :is(button, .mp-small-button):hover:not(:disabled, [aria-pressed='true']) {
@@ -82,7 +82,7 @@
     color: white;
     background: var(--plum);
     border-color: var(--plum);
-    font-weight: 720;
+    font-weight: 600;
 
     &:hover:not(:disabled) {
       background: var(--accent);
@@ -128,7 +128,7 @@
   border: none;
   border-radius: 16px;
   padding: clamp(18px, 4vw, 32px);
-  font: 450 15px/1.55 var(--font);
+  font: 400 15px/1.55 var(--font);
 
   &::backdrop {
     background: var(--day-scrim);
@@ -138,8 +138,7 @@
     margin-left: 8px;
   }
   & h2 {
-    font: 770 clamp(23px, 4vw, 30px) / 1.15 var(--font);
-    letter-spacing: -0.04em;
+    font: 600 clamp(23px, 4vw, 30px) / 1.15 var(--font);
     margin: 4px 0 16px;
   }
   & :is(p, li span) {
@@ -164,7 +163,7 @@
   }
   & [data-status] {
     color: var(--accent);
-    font-weight: 650;
+    font-weight: 600;
   }
   & a {
     display: inline-block;
@@ -195,7 +194,7 @@
   & :is(.mp-fields label, .inv-label) {
     color: var(--ink);
     font-size: 15px;
-    font-weight: 610;
+    font-weight: 600;
   }
   & .mp-fields {
     gap: 16px;
@@ -207,7 +206,7 @@
   }
   & :is(input:not([type='checkbox'], [type='radio']), select, textarea) {
     font-size: 16px;
-    font-weight: 450;
+    font-weight: 400;
     background: var(--raised);
     color: var(--ink);
     border-color: var(--day-control-edge);
@@ -236,13 +235,13 @@
   & .va-issue summary {
     list-style: revert;
     font-size: 17px;
-    font-weight: 700;
+    font-weight: 600;
     line-height: 1.6;
   }
   & :is(.va-summary, .va-issue summary small) {
     color: var(--day-warning);
     font-size: 14px;
-    font-weight: 550;
+    font-weight: 500;
   }
   & :is(.va-task-row span, .va-task-row small, .va-issue p) {
     color: var(--muted);
