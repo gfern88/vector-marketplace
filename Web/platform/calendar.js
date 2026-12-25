@@ -100,11 +100,11 @@
         state: params.get('state'),
       });
       location.replace('/account/integrations.html#calendars');
-    })().catch(
-      () =>
-        (document.querySelector('p').textContent =
-          'Calendar connection failed or was cancelled. Sign in and try again.'),
-    );
+    })().catch(() => {
+      const status = document.querySelector('[role="status"]');
+      status.classList.add('error');
+      status.textContent = 'Calendar connection failed or was cancelled. Sign in and try again.';
+    });
     return;
   }
   window.initCalendar = async (user) => {

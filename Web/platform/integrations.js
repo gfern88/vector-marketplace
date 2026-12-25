@@ -590,6 +590,7 @@
     if (!user?.id || !['admin', 'user'].includes(user.role))
       throw new Error('Sign in from your account page to manage integrations.');
     get('integration-session').textContent = user.email;
+    get('integration-today').hidden = admin();
     get('billing-description').textContent =
       user.role === 'admin'
         ? 'Configure shared providers and set the total daily request cap for each one.'

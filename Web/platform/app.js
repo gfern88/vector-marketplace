@@ -11,9 +11,6 @@
   const localDate = new Intl.DateTimeFormat('en-AU', {
     day: 'numeric', month: 'short', year: 'numeric', hour: 'numeric', minute: '2-digit', timeZoneName: 'short',
   });
-  const crumb = (page) =>
-    '<nav class="account-breadcrumb" aria-label="Breadcrumb"><a href="/account/?manage">Account</a><span aria-hidden="true">/</span><span aria-current="page">' +
-    page + '</span></nav>';
   const skeleton = (message) =>
     '<div class="account-list-loading"><p role="status">' + message +
     '</p><div class="account-skeleton" aria-hidden="true"><span></span><span></span></div></div>';
@@ -59,10 +56,16 @@
     if (el && el.textContent !== message) el.textContent = message;
   }
   function showSession() {
+    const admin = user?.role === 'admin';
     session.innerHTML = user
-      ? '<div class="session"><span>' +
-        escape(user.email) +
-        '</span><a href="/account/integrations.html" class="inherit-link">Connections</a><button id="logout" class="quiet">Sign out</button></div>'
+      ? `<nav class="rail" aria-label="Workspace">
+          ${admin ? '' : '<a href="/" data-icon="today">Today</a>'}
+          <a href="/account/?manage" aria-current="page" data-icon="${admin ? 'people' : 'account'}">${admin ? 'Workspaces' : 'Account'}</a>
+          <a href="/account/integrations.html" data-icon="connect" class="inherit-link">Connections</a>
+        </nav>
+        <div class="session"><span>${escape(user.email)}</span>
+          <button id="logout" data-icon="logout" class="quiet">Sign out</button>
+        </div>`
       : '';
     if (user)
       document.getElementById('logout').onclick = async () => {
@@ -136,7 +139,7 @@
   async function workspace() {
     clearInterval(poll);
     app.innerHTML =
-      '<section class="workspace">' + crumb('Workspace') + '<h1>Getting things ready</h1><p class="sub">Your inventory and dedicated browser are kept in your workspace.</p><div class="panel account-workspace-status" data-state="starting"><div class="orb" aria-hidden="true"></div><div><h2 aria-live="polite" id="workspace-title">Checking status…</h2><p class="sub" id="workspace-detail">This may take a moment.</p><p class="error" id="error" role="alert"></p><button id="retry" hidden>Retry workspace</button></div></div></section>';
+      '<section class="workspace"><h1>Getting things ready</h1><p class="sub">Your inventory and dedicated browser are kept in your workspace.</p><div class="panel account-workspace-status" data-state="starting"><div class="orb" aria-hidden="true"></div><div><h2 aria-live="polite" id="workspace-title">Checking status…</h2><p class="sub" id="workspace-detail">This may take a moment.</p><p class="error" id="error" role="alert"></p><button id="retry" hidden>Retry workspace</button></div></div></section>';
     const retry = document.getElementById('retry');
     const heading = app.querySelector('h1');
     const orb = app.querySelector('.orb');
@@ -176,7 +179,7 @@
           heading.textContent = 'Account';
           document.getElementById('workspace-title').textContent = 'Workspace running';
           document.getElementById('workspace-detail').innerHTML =
-            '<a href="/" class="button primary">Return to inventory</a>';
+            '<a href="/" class="button primary">Go to Today</a>';
           retry.hidden = true;
           return;
         }
@@ -221,7 +224,7 @@
   async function admin() {
     clearInterval(poll);
     app.innerHTML =
-      '<section class="account-admin">' + crumb('Administration') + '<div class="intro"><div><h1>Manage workspaces</h1><p>Invite people and monitor their workspace status.</p></div><a class="invite-jump" href="#invite-email">Invite someone</a></div><p class="error" id="error" role="alert"></p><div class="grid"><section class="panel"><h2>People & workspaces</h2><p class="sub">Manage workspace runtime separately from access to the account.</p><p class="sub" id="admin-outcome" role="status"></p><div class="list" id="users">' + skeleton('Loading accounts…') + '</div></section><div><section class="panel"><h2>Invite someone</h2><p class="sub">Create a private link for one person. Share it with them directly.</p><form id="invite-form"><label class="field">Email<input id="invite-email" name="email" type="email" autocomplete="email" required></label><button class="primary" type="submit">Create invitation</button></form><div id="invite-result"></div></section><section class="panel invitations"><h2>Invitations</h2><p class="sub">Review or revoke pending invitations.</p><div class="list" id="invitations">' + skeleton('Loading invitations…') + '</div></section></div></div></section>';
+      '<section class="account-admin"><div class="intro"><div><h1>Manage workspaces</h1><p>Invite people and monitor their workspace status.</p></div><a class="invite-jump" href="#invite-email">Invite someone</a></div><p class="error" id="error" role="alert"></p><div class="grid"><section class="panel"><h2>People & workspaces</h2><p class="sub">Manage workspace runtime separately from access to the account.</p><p class="sub" id="admin-outcome" role="status"></p><div class="list" id="users">' + skeleton('Loading accounts…') + '</div></section><div><section class="panel"><h2>Invite someone</h2><p class="sub">Create a private link for one person. Share it with them directly.</p><form id="invite-form"><label class="field">Email<input id="invite-email" name="email" type="email" autocomplete="email" required></label><button class="primary" type="submit">Create invitation</button></form><div id="invite-result"></div></section><section class="panel invitations"><h2>Invitations</h2><p class="sub">Review or revoke pending invitations.</p><div class="list" id="invitations">' + skeleton('Loading invitations…') + '</div></section></div></div></section>';
     const form = document.getElementById('invite-form');
     app.querySelector('h1').tabIndex = -1;
     app.querySelector('h1').focus();

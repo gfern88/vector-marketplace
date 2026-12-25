@@ -1,13 +1,22 @@
+@font-face {
+  font-family: Inter;
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url('./inter.woff2') format('woff2');
+}
 /* Shared Linux dashboard, account and settings palette. */
 :root {
-  color-scheme: dark;
-  --surface: #0a151f;
-  --raised: #112432;
-  --edge: #304957;
-  --ink: #edf7fa;
-  --muted: #aec2ce;
-  --accent: #75e3d8;
-  --error: #ffb4a9;
+  color-scheme: light;
+  --surface: #fcf8f6;
+  --raised: #fff;
+  --edge: #c9babe;
+  --ink: #200619;
+  --muted: #584651;
+  --accent: #681748;
+  --plum: #390729;
+  --peach: #ffb46e;
+  --error: #982320;
   --radius: 14px;
   --space: 16px;
   --font: Inter, ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;

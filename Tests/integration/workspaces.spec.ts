@@ -135,6 +135,7 @@ test('two isolated workspaces, live desktop revocation and persistent inventory'
       ).ok(),
     ).toBeTruthy();
     const name = 'Fixture lamp ' + Date.now();
+    await a.getByRole('button', { name: 'Inventory', exact: true }).click();
     await a.getByRole('button', { name: 'Add inventory' }).click();
     await a
       .locator('#inv-paste')
@@ -143,6 +144,7 @@ test('two isolated workspaces, live desktop revocation and persistent inventory'
     await a.getByRole('button', { name: 'Add 1 item', exact: true }).click();
     await expect(a.getByText(name).first()).toBeVisible();
     await expect(a.locator('.mp-sample').first()).toHaveText('Saved on host');
+    await b.getByRole('button', { name: 'Inventory', exact: true }).click();
     await expect(b.getByRole('button', { name: 'Add inventory' })).toBeVisible();
     const load = async (page: Page, id: string) =>
       (await (await post(page, 'bridge', { id: 'probe', method: 'load', args: {} }, id)).json()).value.state;

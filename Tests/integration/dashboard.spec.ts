@@ -13,6 +13,7 @@ test('inventory can be added and remains after reload', async ({ page }) => {
     'href',
     '/desktop/',
   );
+  await page.getByRole('button', { name: 'Inventory', exact: true }).click();
   await page.getByRole('button', { name: 'Add inventory' }).click();
   await page
     .locator('#inv-paste')
@@ -37,7 +38,9 @@ test('inventory can be added and remains after reload', async ({ page }) => {
 test('mobile inventory preview remains usable', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto(base);
+  await page.getByRole('button', { name: 'Workspace menu' }).click();
   await expect(page.getByRole('link', { name: 'Open Facebook browser' })).toBeVisible();
+  await page.getByRole('button', { name: 'Inventory', exact: true }).click();
   await expect(page.getByRole('button', { name: 'Add inventory' })).toBeVisible();
   await page.screenshot({ path: 'build/preview-mobile.png', fullPage: true });
 });
@@ -114,6 +117,7 @@ test('Australian preferences survive reload and travel costs reduce the AUD deal
   await settings.locator('button[type=submit]').click();
   await expect(settings.locator('[data-saved]')).toContainText('Saved');
   await page.reload();
+  await page.getByRole('button', { name: 'Workspace menu' }).click();
   await page.getByRole('button', { name: 'Location & costs' }).click();
   await expect(settings.locator('[name=custom]')).toBeChecked();
   await expect(settings.locator('[name=postcode]')).toHaveValue('0800');
@@ -123,6 +127,7 @@ test('Australian preferences survive reload and travel costs reduce the AUD deal
 test('inventory travel actual persists and is counted once in sale profit', async ({ page }) => {
   const name = `Travel lamp ${Date.now()}`;
   await page.goto(base);
+  await page.getByRole('button', { name: 'Inventory', exact: true }).click();
   await page.getByRole('button', { name: 'Add inventory' }).click();
   await page
     .locator('#inv-paste')
@@ -151,7 +156,9 @@ test('inventory travel actual persists and is counted once in sale profit', asyn
   await expect(card.locator('.inventory-costs')).toContainText('A$22.00 · actual');
   await page.waitForTimeout(500);
   await page.reload();
-  await expect(page.locator('.inv-card').filter({ hasText: name }).locator('.inventory-costs')).toContainText('A$22.00 · actual');
+  await expect(page.locator('.inv-card').filter({ hasText: name }).locator('.inventory-costs')).toContainText(
+    'A$22.00 · actual',
+  );
   await page
     .locator('.inv-card')
     .filter({ hasText: name })
@@ -159,18 +166,22 @@ test('inventory travel actual persists and is counted once in sale profit', asyn
     .click();
   await page.getByRole('button', { name: 'Record sale' }).click();
   await page.locator('#native-sale').getByRole('button', { name: 'Record sale' }).click();
-  await page.getByRole('button', { name: 'Analytics' }).click();
+  await page.getByRole('button', { name: 'Sales' }).click();
   await expect(page.locator('#mp-business')).toContainText('$18');
   await page.getByLabel('Actual trip total (A$)').fill('25');
   await expect(page.locator('#mp-business')).toContainText('Recorded profit A$18.00 → A$15.00');
   await expect(page.locator('#mp-business')).toContainText('Travel A$22.00 → A$25.00');
   page.once('dialog', (dialog) => dialog.accept());
-  const correction = page.waitForResponse(response =>
-    response.url().endsWith('/api/v1/bridge') && response.request().postDataJSON()?.method === 'save' &&
-    response.request().postDataJSON()?.args?.state?.includes('"travelCents":2500') && response.ok());
+  const correction = page.waitForResponse(
+    (response) =>
+      response.url().endsWith('/api/v1/bridge') &&
+      response.request().postDataJSON()?.method === 'save' &&
+      response.request().postDataJSON()?.args?.state?.includes('"travelCents":2500') &&
+      response.ok(),
+  );
   await page.getByRole('button', { name: 'Update trip total' }).click();
   await correction;
   await page.reload();
-  await page.getByRole('button', { name: 'Analytics' }).click();
+  await page.getByRole('button', { name: 'Sales' }).click();
   await expect(page.locator('#mp-business')).toContainText('$15');
 });

@@ -17,6 +17,8 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
       /home/vector/.config /etc/chromium/native-messaging-hosts
 
 COPY Extension/ /opt/marketplace/Extension/
+COPY Web/platform/theme.css Web/platform/inter.woff2 Web/platform/companion.css /opt/marketplace/Extension/
+RUN sed -i 's|</head>|<link rel="stylesheet" href="theme.css"><link rel="stylesheet" href="companion.css"></head>|' /opt/marketplace/Extension/popup.html
 COPY apps/native-host/linux-extension/background.js /opt/marketplace/Extension/background.js
 COPY apps/native-host/vector_native_host.py /usr/local/bin/vector-native-host
 COPY docker/browser/com.vector.marketplace.json /etc/chromium/native-messaging-hosts/com.vector.marketplace.json

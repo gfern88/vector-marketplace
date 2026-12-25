@@ -1,0 +1,239 @@
+#linux-workspace {
+  margin: 0;
+  background: var(--surface);
+  color: var(--ink);
+  font-family: var(--font);
+  --day-unit: clamp(15px, 1.345vw, 20px);
+}
+#linux-workspace #marketplace-flight-deck {
+  --mp-back: var(--surface);
+  --mp-line: var(--edge);
+  --mp-accent: var(--accent) !important;
+  color-scheme: light;
+  color: var(--ink);
+  background: var(--surface);
+  border: 0;
+  box-shadow: none;
+  border-radius: 0;
+  font-family: var(--font);
+}
+#linux-workspace #marketplace-flight-deck .mp-shell {
+  display: grid;
+  grid-template-columns: calc(13.85 * var(--day-unit)) minmax(0, 1fr);
+  min-height: 100dvh;
+  background: var(--surface);
+}
+#linux-workspace #marketplace-flight-deck .mp-main {
+  background: var(--surface);
+  padding: 0;
+  min-width: 0;
+}
+#linux-workspace #marketplace-flight-deck :is(.mp-top, .mp-nav-foot, .day-menu, [data-linux-unavailable]),
+#linux-workspace #marketplace-flight-deck #day-page[hidden],
+#linux-workspace #marketplace-flight-deck .day-active > :not(#day-page, #mp-feedback) {
+  display: none !important;
+}
+#linux-workspace #marketplace-flight-deck .mp-heading {
+  background: none;
+  border: 0;
+  padding: 24px 24px 16px;
+}
+#linux-workspace #marketplace-flight-deck #mp-title {
+  color: var(--ink);
+  font: 800 clamp(30px, 3.6vw, 58px) / 1.1 var(--font);
+  letter-spacing: -0.045em;
+}
+#linux-workspace #marketplace-flight-deck .workspace-path {
+  padding: 16px 24px 0;
+}
+#linux-workspace #marketplace-flight-deck .workspace-path button:hover {
+  background: var(--peach);
+}
+#linux-workspace #marketplace-flight-deck .mp-nav {
+  position: sticky;
+  top: 0;
+  align-self: start;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  height: 100dvh;
+  max-height: none;
+  overflow-y: auto;
+  overflow-x: hidden;
+  background: var(--plum);
+  color: white;
+  border: 0;
+  padding: 2em 0.65em 1em;
+  gap: 0;
+  font: 500 var(--day-unit) / 1.25 var(--font);
+  scrollbar-width: thin;
+}
+#linux-workspace #marketplace-flight-deck .day-brand {
+  display: flex;
+  gap: 0.8em;
+  align-items: center;
+  white-space: nowrap;
+  font-size: 0.84em;
+  letter-spacing: 0.16em;
+  font-weight: 780;
+  margin: 0 0.74em 3.35em;
+  text-transform: uppercase;
+}
+.day-brand img {
+  width: 1.8em;
+  filter: invert(1);
+}
+#linux-workspace #marketplace-flight-deck .mp-nav :is(button, a) {
+  border: 0;
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: flex-start;
+  min-width: 0;
+  min-height: 44px;
+  padding: 0.6em 0.82em;
+  gap: 1em;
+  color: white;
+  background: transparent;
+  border-radius: 0.5em;
+  font: 480 1.13em/1.24 var(--font);
+  letter-spacing: -0.02em;
+  text-decoration: none;
+  cursor: pointer;
+  box-shadow: none;
+  text-align: left;
+}
+#linux-workspace #marketplace-flight-deck .mp-nav .day-tab {
+  min-height: 2.68em;
+}
+.mp-nav .day-icon {
+  width: 1.28em;
+  height: 1.28em;
+  flex: none;
+  filter: invert(1);
+}
+#linux-workspace #marketplace-flight-deck .mp-nav :is(button, a):hover {
+  background: #54203f;
+}
+#linux-workspace #marketplace-flight-deck .mp-nav button[aria-pressed='true'] {
+  color: var(--ink);
+  background: var(--peach);
+  font-weight: 680;
+}
+.mp-nav [aria-pressed='true'] .day-icon {
+  filter: none;
+}
+#linux-workspace #marketplace-flight-deck #va-nav {
+  font-size: 0.85em;
+  padding: 1em;
+  margin-top: 0.5em;
+}
+#linux-workspace #marketplace-flight-deck #vector-linux-preview {
+  margin-top: auto;
+  position: static;
+  display: flex;
+  align-items: stretch;
+  flex-direction: column;
+  gap: 0;
+  padding: 1em 0 0;
+  flex-wrap: nowrap;
+  z-index: auto;
+  background: transparent;
+  color: white;
+  border: 0;
+  font: inherit;
+}
+#linux-workspace #marketplace-flight-deck #vector-linux-preview > span {
+  flex: none;
+  display: block;
+  font: 500 clamp(12px, 0.72em, 15px) / 1.4 var(--font);
+  color: #f4cedf;
+  padding: 0.65em 1em;
+  background: none;
+  border: 0;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+#linux-workspace #marketplace-flight-deck #vector-linux-preview :is(button, a) {
+  font-size: 0.87em;
+  padding: 0.65em 1em;
+  justify-content: space-between;
+  gap: 0.4em;
+}
+#linux-workspace #marketplace-flight-deck #vector-linux-preview [role='alert'] {
+  color: white;
+}
+#linux-workspace #marketplace-flight-deck :is(button, a, summary, input, textarea, select):focus-visible {
+  outline-color: var(--accent) !important;
+}
+#linux-workspace #marketplace-flight-deck .mp-nav :is(button, a):focus-visible {
+  outline-color: white !important;
+}
+#linux-workspace #marketplace-flight-deck .mp-nav [hidden] {
+  display: none !important;
+}
+@media (max-width: 950px) {
+  #linux-workspace #marketplace-flight-deck .mp-shell {
+    display: block;
+  }
+  #linux-workspace #marketplace-flight-deck .mp-nav {
+    display: flex;
+    flex-flow: row wrap;
+    align-items: center;
+    justify-content: start;
+    height: auto;
+    max-height: 85dvh;
+    position: relative;
+    padding: 0.5em 0.75em;
+  }
+  #linux-workspace #marketplace-flight-deck .day-brand {
+    flex: 0 0 calc(100% - 46px);
+    margin: 0;
+  }
+  #linux-workspace #marketplace-flight-deck .mp-nav button.day-menu {
+    display: flex !important;
+    order: -1;
+    flex: 0 0 46px;
+    padding: 0 10px;
+    min-width: 46px;
+  }
+  #linux-workspace #marketplace-flight-deck .mp-nav .day-tab {
+    font-size: clamp(13px, 2.1vw, 16px);
+    flex: 1 0 auto;
+    min-height: 44px;
+    justify-content: center;
+    gap: 0.4em;
+    padding: 0.45em;
+  }
+  #linux-workspace #marketplace-flight-deck .mp-nav:not(.day-expanded) :is(#va-nav, #vector-linux-preview) {
+    display: none !important;
+  }
+  #linux-workspace #marketplace-flight-deck #vector-linux-preview {
+    width: 100%;
+    padding-top: 0;
+  }
+  #linux-workspace #marketplace-flight-deck #va-nav {
+    margin: 0;
+  }
+  #linux-workspace #marketplace-flight-deck .mp-heading {
+    padding: 16px;
+  }
+}
+@media (max-width: 520px) {
+  .mp-nav .day-tab img {
+    display: none;
+  }
+  #linux-workspace #marketplace-flight-deck .mp-nav {
+    padding: 0.3em;
+  }
+  #linux-workspace #marketplace-flight-deck .mp-nav .day-tab {
+    padding: 0.25em;
+    letter-spacing: -0.04em;
+  }
+}
+#linux-workspace #marketplace-flight-deck .mp-nav button::before {
+  content: none;
+}
+#linux-workspace #marketplace-flight-deck #vector-linux-preview a[href='/account/?manage'] {
+  justify-content: flex-start;
+}

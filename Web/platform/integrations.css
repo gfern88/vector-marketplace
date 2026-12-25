@@ -1,22 +1,7 @@
-[hidden] {
-  display: none !important;
-}
 .integrations {
-  max-width: 960px;
-  margin: 0 auto;
-  padding: 36px 0 64px;
-  font-family: var(--font);
-  color: var(--ink);
-  overflow-wrap: anywhere;
-}
-.integrations-back {
-  color: var(--accent);
-  text-underline-offset: 4px;
-}
-.integrations-heading h1 {
-  margin: 0 0 8px;
-  font-size: clamp(2rem, 6vw, 3.4rem);
-  letter-spacing: -0.055em;
+  width: 100%;
+  max-width: 1140px;
+  margin-inline: auto;
 }
 .integrations-heading p,
 .integration-section p {
@@ -52,10 +37,18 @@
   margin-top: var(--space);
 }
 .integration-panel {
-  border: 1px solid var(--edge);
-  border-radius: var(--radius);
   padding: clamp(14px, 3vw, 24px);
   background: var(--raised);
+  border-radius: var(--radius);
+}
+.integration-section.integration-panel {
+  border-top: 1px solid var(--edge);
+  border-radius: 0;
+  padding: 24px 0 0;
+  background: transparent;
+}
+.integration-panel .integration-form {
+  min-width: 0;
 }
 .integration-card-heading {
   display: flex;
@@ -75,9 +68,9 @@
   max-width: 100%;
 }
 .integration-badge[data-ready='true'] {
-  color: var(--accent);
-  background: var(--raised);
-  border-color: var(--edge);
+  color: #104629;
+  background: #ebf7ee;
+  border-color: #aad3b9;
 }
 .integration-details {
   overflow-wrap: anywhere;
@@ -90,15 +83,15 @@
 .integration-form label {
   display: grid;
   gap: 5px;
-  font-size: 0.9rem;
+  font-size: 1rem;
 }
 .integration-form :is(input, select, textarea) {
   width: 100%;
   min-width: 0;
   font: inherit;
   color: var(--ink);
-  background: var(--surface);
-  border: 1px solid var(--edge);
+  background: var(--raised);
+  border: 1px solid #997e8f;
   border-radius: 8px;
   padding: 10px;
   min-height: 44px;
@@ -114,10 +107,10 @@
 }
 .integration-form button[type='submit'],
 .integration-actions button {
-  border: 1px solid var(--accent);
-  border-radius: 8px;
-  padding: 8px 12px;
-  background: var(--accent);
+  border: 1px solid var(--plum);
+  border-radius: 9px;
+  padding: 9px 15px;
+  background: var(--plum);
   color: var(--surface);
   font: inherit;
   font-weight: 650;
@@ -173,6 +166,7 @@
   overflow-wrap: anywhere;
 }
 .integration-links {
+  font-weight: 620;
   display: flex;
   flex-wrap: wrap;
   gap: 4px 18px;
@@ -203,8 +197,7 @@
   grid-template-columns: minmax(0, 1fr);
   min-width: 0;
 }
-.integration-card-heading,
-.top {
+.integration-card-heading {
   flex-wrap: wrap;
 }
 .integration-section [role='status'],
@@ -219,11 +212,6 @@
 @media (max-width: 430px) {
   .integration-panel {
     padding: 14px;
-  }
-  .top {
-    height: auto;
-    padding: 14px 0;
-    gap: 10px;
   }
   .integration-form input[type='datetime-local'] {
     font-size: 1rem;
@@ -286,7 +274,7 @@
 .balance {
   padding: var(--space);
   border-radius: var(--radius);
-  background: var(--surface);
+  background: var(--raised);
   font-variant-numeric: tabular-nums;
 }
 .balance h3 {
@@ -326,7 +314,7 @@
   color: var(--muted);
 }
 [data-bookings] article {
-  background: var(--surface);
+  background: var(--raised);
   margin-block: 12px;
 }
 [data-bookings] button {

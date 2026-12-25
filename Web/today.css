@@ -1,0 +1,331 @@
+/* Keep the agenda typography independent of the legacy dashboard's rem scale. */
+#day-page .day-agenda {
+  --unit: clamp(13px, 1.345vw, 20px);
+  container: agenda / inline-size;
+  color: var(--ink);
+  font-family: var(--font);
+  font-variation-settings: 'opsz' 32;
+  font-size: var(--unit);
+  max-width: 66em;
+  margin-inline: auto;
+  padding: 2.2em 3.1em 2em 2.36em;
+  overflow-wrap: anywhere;
+  line-height: 1.3;
+}
+#day-page .day-agenda :is(h1, h2, p, dl, dd) {
+  margin: 0;
+}
+#day-page .day-agenda :is(h1, h2) {
+  color: inherit;
+  text-wrap: balance;
+}
+#day-page .day-agenda button {
+  background: transparent;
+  border: none;
+  border-radius: 0.45em;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  padding: 0;
+  cursor: pointer;
+}
+#day-page .day-agenda button:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 4px;
+}
+#day-page .day-agenda :is(.day-heading, .day-area, .day-next, dl div, .day-actions, .day-calendar) {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.55em;
+}
+#day-page .day-agenda .day-heading {
+  align-items: flex-start;
+}
+#day-page .day-agenda h1 {
+  font-size: 4em;
+  font-weight: 820;
+  letter-spacing: -0.045em;
+  line-height: 1.12;
+}
+#day-page .day-agenda .day-area {
+  font-size: 1.15em;
+  font-weight: 720;
+  margin-top: 0.25em;
+  max-width: 48%;
+  min-height: 40px;
+}
+#day-page .day-agenda :is(.day-area, .day-calendar) img {
+  width: 1em;
+  height: 1em;
+  flex-shrink: 0;
+}
+#day-page .day-agenda :is(p, .day-row span span) {
+  color: var(--muted);
+  font-size: 1.35em;
+  font-weight: 490;
+  letter-spacing: -0.025em;
+  line-height: 1.3;
+}
+#day-page .day-agenda .day-next {
+  margin: 2em 0 0.74em;
+  justify-content: flex-start;
+  gap: 0.8em;
+  font-size: 1.06em;
+  font-weight: 790;
+  text-transform: uppercase;
+  letter-spacing: 0.13em;
+}
+#day-page .day-next img {
+  width: 0.95em;
+  height: 0.95em;
+  filter: brightness(0) saturate(100%) invert(56%) sepia(91%) saturate(1529%) hue-rotate(349deg)
+    brightness(99%);
+}
+#day-page .day-content {
+  scroll-margin-top: 5rem;
+}
+#day-page .day-hero {
+  display: grid;
+  grid-template-columns: 50.65% minmax(0, 1fr);
+  align-items: start;
+  gap: 2.16em;
+  padding-bottom: 2.38em;
+}
+#day-page .day-agenda .day-photo {
+  width: 100%;
+  display: block;
+  border-radius: 0.55em;
+  aspect-ratio: 1.41;
+  object-fit: cover;
+}
+#day-page .day-agenda .day-missing {
+  background: #f3e9e5;
+  color: var(--muted);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  text-align: center;
+  gap: 0.5em;
+}
+#day-page .day-missing img {
+  width: 2.5em;
+  height: 2.5em;
+}
+#day-page .day-agenda h2 {
+  font-size: 2.42em;
+  font-weight: 810;
+  letter-spacing: -0.043em;
+  line-height: 1.09;
+  margin-bottom: 0.09em;
+}
+#day-page .day-agenda dl,
+#day-page .day-agenda p.day-help {
+  margin-top: 0.9em;
+  font-size: 1.17em;
+  font-weight: 460;
+  line-height: 1.8;
+}
+#day-page .day-agenda dd {
+  text-align: right;
+  font-weight: 520;
+}
+#day-page .day-agenda .day-total {
+  border-top: 1px solid #877580;
+  color: #093b1d;
+  margin-top: 0.46em;
+  padding-top: 0.52em;
+  font-size: 1.18em;
+  font-weight: 750;
+  line-height: 1.2;
+}
+#day-page .day-agenda .day-loss {
+  color: var(--error);
+}
+#day-page .day-agenda .day-total dd {
+  font-size: 1.25em;
+  letter-spacing: -0.04em;
+  font-weight: 780;
+}
+#day-page .day-agenda .day-actions {
+  margin-top: 1.3em;
+  gap: 2.1em;
+  padding-right: 0.7em;
+}
+#day-page .day-agenda .day-primary {
+  background: var(--plum);
+  color: white;
+  font-weight: 690;
+  font-size: 1.35em;
+  letter-spacing: -0.02em;
+  flex: 1;
+  min-height: max(44px, 2.31em);
+  padding: 0.45em 0.6em;
+  text-align: center;
+}
+#day-page .day-agenda .day-primary:hover {
+  background: var(--accent);
+}
+#day-page .day-agenda :is(.day-edit, .day-calendar) {
+  color: var(--plum);
+  text-decoration: underline;
+  text-underline-offset: 0.23em;
+  min-height: 44px;
+  font-weight: 600;
+  font-size: 1.1em;
+}
+#day-page .day-agenda :is(.day-area, .day-edit, .day-calendar):hover {
+  color: var(--accent);
+  text-decoration: underline;
+}
+#day-page .day-agenda .day-row {
+  display: grid;
+  align-items: center;
+  grid-template-columns: 10.3em minmax(0, 1fr) auto;
+  gap: 1.9em;
+  width: 100%;
+  border-top: 1px solid var(--edge);
+  border-radius: 0;
+  padding: 1.13em 0.8em 1.13em 0;
+}
+#day-page .day-agenda .day-row:hover {
+  background: #f5ece9;
+}
+#day-page .day-row .day-photo {
+  aspect-ratio: 1.5;
+}
+#day-page .day-row .day-missing {
+  font-size: 0.82em;
+}
+#day-page .day-row .day-missing img {
+  width: 1.5em;
+  height: 1.5em;
+}
+#day-page .day-row strong {
+  display: block;
+  font-size: 2em;
+  letter-spacing: -0.03em;
+  font-weight: 790;
+}
+#day-page .day-row > img:last-child {
+  width: 1.65em;
+  height: 1.65em;
+}
+#day-page .day-empty {
+  margin: 3em auto;
+  max-width: 28em;
+  text-align: center;
+}
+#day-page .day-empty img {
+  width: 3em;
+  height: 3em;
+  margin-bottom: 0.7em;
+}
+#day-page .day-agenda .day-empty p {
+  margin: 0.65em 0 1.25em;
+  font-size: 1.1em;
+}
+
+@media (max-width: 950px) {
+  #day-page .day-agenda {
+    --unit: 15px;
+    padding: 1.4em 1.25em;
+  }
+}
+@container agenda (max-width: 700px) {
+  #day-page .day-agenda h1 {
+    font-size: 2.65em;
+  }
+  #day-page .day-agenda .day-area {
+    font-size: 0.96em;
+    margin-top: 0;
+  }
+  #day-page .day-agenda .day-next {
+    font-size: 0.9em;
+  }
+  #day-page .day-hero {
+    display: block;
+    padding-bottom: 1.6em;
+  }
+  #day-page .day-hero .day-photo {
+    aspect-ratio: 1.85;
+    margin-bottom: 1.2em;
+  }
+  #day-page .day-agenda h2 {
+    font-size: 2em;
+  }
+  #day-page .day-agenda :is(p, dl, .day-primary) {
+    font-size: 1.1em;
+  }
+  #day-page .day-agenda .day-total {
+    font-size: 1.03em;
+  }
+  #day-page .day-agenda .day-row {
+    grid-template-columns: 23% minmax(0, 1fr) 1.3em;
+    gap: 0.8em;
+    padding-right: 0;
+  }
+  #day-page .day-row .day-photo {
+    aspect-ratio: 1.1;
+  }
+  #day-page .day-row strong {
+    font-size: 1.19em;
+  }
+  #day-page .day-agenda .day-row span span {
+    font-size: 0.98em;
+  }
+  #day-page .day-row > img:last-child {
+    width: 1.25em;
+    height: 1.25em;
+  }
+}
+
+#day-page .day-plans h2 {
+  margin-top: 1em;
+  font-size: 1.6em;
+}
+#day-page .day-plans article {
+  border-top: 1px solid var(--edge);
+  padding: 1em 0;
+}
+#day-page .day-plans h3 {
+  margin: 0 0 0.25em;
+}
+#day-page .day-plans article p {
+  font-size: 1.05em;
+}
+#day-page .day-plans .day-edit {
+  margin-right: 1.4em;
+}
+#day-page .day-plan-form {
+  margin-top: 1em;
+}
+#day-page .day-plan-form input {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+  padding: 0.45em;
+  margin: 0.45em 0;
+  font: inherit;
+  color: var(--ink);
+  border: 1px solid #99838e;
+  border-radius: 0.45em;
+  background: var(--raised);
+  min-height: 44px;
+}
+#day-page .day-agenda .day-plan-form p {
+  font-size: max(0.91em, 14px);
+  margin: 0.5em 0;
+}
+#day-page .day-plan-form p[role='alert'] {
+  color: var(--error);
+}
+#day-page .day-plan-form .day-primary {
+  width: 100%;
+  margin: 0.2em 0;
+}
+#day-page .day-plan-form .day-edit {
+  font-size: 1em;
+}

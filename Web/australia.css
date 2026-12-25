@@ -1,3 +1,4 @@
+/* The preferences and deal calculator share a single, scrollable dialog. */
 dialog#au-dialog {
   padding: 0;
   border: 0;
@@ -7,247 +8,154 @@ dialog#au-dialog {
 dialog#au-dialog::backdrop {
   background: transparent;
 }
-#au-dialog fieldset {
-  border: 1px solid #385561;
-  margin: 18px 0;
-  padding: 16px;
+#au-dialog * {
+  box-sizing: border-box;
   min-width: 0;
 }
-#au-dialog fieldset label {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  margin: 12px 0;
-}
-#au-dialog fieldset input[type='checkbox'] {
-  width: 18px;
-  height: 18px;
-  flex: none;
-}
-#au-dialog fieldset button {
-  margin: 6px 8px 0 0;
+#au-dialog [hidden] {
+  display: none !important;
 }
 #au-dialog .au-backdrop {
   position: fixed;
   inset: 0;
   z-index: 20000;
-  background: #020a10c9;
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  padding: 20px;
-  font: 14px system-ui;
-  color: #e8f5f6;
+  background: var(--day-scrim);
+  display: grid;
+  place-items: center;
+  padding: clamp(8px, 2vw, 24px);
+  font: 15px/1.5 var(--font);
+  color: var(--ink);
 }
 #au-dialog .au-panel {
-  background: #10212c;
-  border: 1px solid #385561;
-  border-radius: 16px;
-  box-shadow: 0 20px 80px #000a;
   width: min(920px, 100%);
-  max-height: 94vh;
+  max-height: 94dvh;
+  padding: 0 clamp(16px, 4vw, 36px) 28px;
   overflow: auto;
-  padding: 28px;
+  overscroll-behavior: contain;
+  overflow-wrap: anywhere;
+  background: var(--surface);
+  border-radius: 18px;
 }
 #au-dialog header {
-  align-items: flex-start;
   display: flex;
   justify-content: space-between;
-  gap: 20px;
-}
-#au-dialog h2 {
-  font-size: 26px;
-  margin: 8px 0;
-}
-#au-dialog h3 {
-  margin: 28px 0 10px;
-}
-#au-dialog h4 {
-  margin: 22px 0 10px;
-}
-#au-dialog p {
-  color: #a9c2c8;
-  line-height: 1.5;
+  align-items: start;
+  gap: 14px;
+  padding: 24px 0 18px;
+  border-bottom: 1px solid var(--edge);
 }
 #au-dialog .au-eyebrow {
-  font-size: 11px;
-  letter-spacing: 0.16em;
-  color: #78e2d8;
-  font-weight: 700;
+  font-size: 12px;
+  letter-spacing: 0.14em;
+  color: var(--accent);
+  font-weight: 750;
+}
+#au-dialog :is(h2, h3, h4) {
+  font-weight: 760;
+  line-height: 1.15;
+  letter-spacing: -0.035em;
+}
+#au-dialog h2 {
+  font-size: clamp(26px, 4vw, 36px);
+  margin: 6px 0;
+}
+#au-dialog h3 {
+  font-size: 24px;
+  margin: 22px 0 8px;
+}
+#au-dialog h4 {
+  font-size: 19px;
+  margin: 20px 0 8px;
+}
+#au-dialog p {
+  margin: 6px 0 14px;
+  color: var(--muted);
+}
+#au-dialog header p {
+  margin-bottom: 0;
+}
+#au-dialog #au-estimate {
+  margin-top: 24px;
+  border-top: 1px solid var(--edge);
 }
 #au-dialog .au-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 14px;
+  gap: 16px;
 }
 #au-dialog label {
   display: block;
-  font-weight: 600;
-  color: #d9e9eb;
+  font-size: 14px;
+  font-weight: 620;
 }
 #au-dialog input:not([type='checkbox']),
 #au-dialog select {
   display: block;
   width: 100%;
-  margin-top: 7px;
-  background: #091720;
-  border: 1px solid #42616c;
-  border-radius: 7px;
-  padding: 10px;
-  color: #fff;
-  font: inherit;
+  margin-top: 6px;
 }
-#au-dialog button {
-  border: 1px solid #42616c;
-  background: #183541;
-  color: #edfafa;
-  padding: 10px 16px;
-  border-radius: 7px;
-  cursor: pointer;
+#au-dialog .au-check,
+#au-dialog fieldset label {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 12px 0;
 }
-#au-dialog button.au-primary {
-  background: #76e1d6;
-  color: #072329;
-  border-color: #76e1d6;
-  font-weight: 700;
+#au-dialog .au-primary {
   margin: 16px 10px 0 0;
 }
-#au-dialog .au-check {
-  margin-top: 16px;
-}
 #au-dialog details {
-  margin-top: 18px;
-}
-#au-dialog .au-error {
-  color: #ffb2a6;
-}
-#au-dialog .au-results {
-  display: flex;
-  gap: 12px;
-  flex-wrap: wrap;
-}
-#au-dialog .au-results span {
-  background: #183541;
-  border-radius: 8px;
-  padding: 12px;
-  min-width: 110px;
-}
-#au-dialog .au-results strong {
-  display: block;
-  margin-top: 5px;
-}
-#au-dialog [hidden] {
-  display: none !important;
-}
-#au-dialog :focus-visible {
-  outline: 2px solid #76e1d6;
-  outline-offset: 2px;
-}
-@media (max-width: 600px) {
-  #au-dialog .au-backdrop {
-    padding: 8px;
-  }
-  #au-dialog .au-panel {
-    padding: 18px;
-    max-height: 98vh;
-  }
-  #au-dialog .au-grid {
-    grid-template-columns: 1fr;
-  }
-}
-
-#au-dialog *,
-#au-dialog *::before,
-#au-dialog *::after {
-  box-sizing: border-box;
-  min-width: 0;
-}
-#au-dialog a {
-  color: #7be7d7;
-}
-#au-dialog .au-panel {
-  overscroll-behavior: contain;
-  max-height: 94dvh;
-  overflow-wrap: anywhere;
-}
-#au-dialog input:disabled {
-  opacity: 0.5;
+  margin: 18px 0 0;
 }
 #au-dialog summary {
   cursor: pointer;
-}
-#au-dialog input[type='checkbox'] {
-  accent-color: #76e1d6;
+  font-weight: 650;
+  color: var(--accent);
+  padding-block: 10px;
 }
 #au-dialog [data-saved] {
-  color: #76e1d6;
+  color: var(--day-profit);
+  font-weight: 650;
+}
+#au-dialog .au-error {
+  color: var(--error);
+}
+#au-dialog .au-results {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(132px, 100%), 1fr));
+  gap: 14px;
+  border-block: 1px solid var(--edge);
+  margin: 18px 0;
+  padding: 16px 0;
+  color: var(--muted);
+  font-size: 14px;
+}
+#au-dialog .au-results strong {
+  display: block;
+  color: var(--ink);
+  font-size: 19px;
+  font-variant-numeric: tabular-nums;
 }
 #au-dialog fieldset {
-  border: 1px solid #385561;
-  border-radius: 10px;
-  margin: 16px 0;
+  border: 1px solid var(--edge);
+  background: var(--raised);
+  border-radius: 12px;
+  margin: 18px 0;
   padding: 16px;
-  min-width: 0;
 }
-#au-dialog fieldset label {
-  margin: 8px 0;
-  overflow-wrap: anywhere;
+#au-dialog fieldset button {
+  margin: 6px 8px 0 0;
 }
 #au-dialog fieldset [aria-live] {
-  border-top: 1px solid #385561;
+  border-top: 1px solid var(--edge);
   margin-top: 12px;
   padding-top: 12px;
 }
-#au-dialog fieldset [aria-live] p {
-  overflow-wrap: anywhere;
-}
-/* Shared visual hierarchy for saved preferences and deal details. */
-#au-dialog .au-panel {
-  background: var(--surface, #10212c);
-  border-color: var(--edge, #385561);
-  border-radius: var(--radius, 16px);
-  font-family: var(--font, system-ui);
-}
-#au-dialog h2,
-#au-dialog h3,
-#au-dialog h4 {
-  color: var(--ink, #e8f5f6);
-  letter-spacing: -0.02em;
-}
-#au-dialog p {
-  color: var(--muted, #a9c2c8);
-}
-#au-dialog input:not([type='checkbox']),
-#au-dialog select {
-  min-height: 44px;
-  border-color: var(--edge, #42616c);
-}
-#au-dialog .au-results span {
-  background: var(--raised, #183541);
-  border: 1px solid var(--edge, #385561);
-  border-radius: var(--radius, 10px);
-}
-#au-dialog [data-result] fieldset {
-  background: var(--raised, #142d38);
-}
-#au-dialog [data-result] [aria-live] p {
-  padding: 10px 0;
-  margin: 0;
-  border-bottom: 1px solid var(--edge, #385561);
-}
-#au-dialog :is(button, input, select, summary, a):focus-visible {
-  outline: 3px solid var(--accent, #76e1d6);
-  outline-offset: 3px;
-}
 @media (max-width: 600px) {
-  #au-dialog .au-panel {
-    border-radius: var(--radius, 12px);
+  #au-dialog .au-grid {
+    grid-template-columns: 1fr;
   }
-  #au-dialog input:not([type='checkbox']),
-  #au-dialog select {
-    font-size: 16px;
-  }
-  #au-dialog button {
-    min-height: 44px;
+  #au-dialog [data-close] {
+    flex: none;
   }
 }

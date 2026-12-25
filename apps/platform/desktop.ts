@@ -40,12 +40,17 @@ export function desktops(
     if (!user || user.role !== 'user' || !(await ready(user.id))) return reply.redirect('/account/');
     const ticket = randomBytes(32).toString('hex');
     tickets.set(ticket, { session: bind(cookie), id: user.id, expiry: Date.now() + 30000 });
-    return reply.type('text/html').send(`<!doctype html><meta charset=utf-8>
+    return reply.type('text/html').send(`<!doctype html><html lang="en-AU"><meta charset=utf-8>
       <meta name="viewport" content="width=device-width, initial-scale=1">
       <title>Marketplace AI · Browser</title>
-      <style>body{margin:0;display:flex;flex-direction:column;height:100dvh;background:#09131e;color:#c6daea;font:14px system-ui}
-      header{display:flex;justify-content:space-between;padding:12px 18px}a{color:#66dfda}main{flex:1;min-height:0}</style>
-      <header><a href="/">← Workspace</a><span>Searches paused · Resume in Find listings after closing this view</span><span id="status">Connecting to Chromium…</span><a href="/desktop/">Reconnect</a></header>
+      <link rel="stylesheet" href="/account/theme.css">
+      <link rel="stylesheet" href="/account/desktop.css">
+      <header>
+        <a href="/">Today</a>
+        <span class="pause">Searches paused · Resume in Find listings after closing this view</span>
+        <span id="status" role="status">Connecting to Chromium…</span>
+        <a href="/desktop/">Reconnect</a>
+      </header>
       <main></main><script type="module">
       import RFB from '/desktop/core/rfb.js';
       const status=document.querySelector('#status');

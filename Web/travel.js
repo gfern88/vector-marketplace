@@ -12,17 +12,17 @@
     if (settings || view !== 'Stock') return;
     const inventory = document.querySelector('#mp-business');
     if (inventory && !stockRows().length) {
-      const help = document.createElement('p');
+      const help = inventory.querySelector(':scope > p') || document.createElement('p');
       help.className = 'inventory-empty-help';
       help.textContent = 'Add an item to track its purchase cost, travel and estimated profit in AUD.';
       inventory.append(help);
     }
     document.querySelectorAll('[data-stock-edit]').forEach((button) => {
       const row = rows.find((r) => r.id === Number(button.dataset.stockEdit));
-      if (!row || row.qty !== 1) return;
+      if (!row || row.qty !== 1 || button.nextElementSibling?.classList.contains('trip-open')) return;
       const control = document.createElement('button');
       control.type = 'button';
-      control.className = 'mp-small-button';
+      control.className = 'mp-small-button trip-open';
       control.textContent = 'Travel & profit';
       control.onclick = () => window.openAustralia(api, { rowId: row.id });
       button.after(control);
@@ -36,8 +36,8 @@
           : 'Not recorded';
         const net =
           row.costKnown === false || !row.travel || row.travel.shareCents == null
-            ? 'Unknown'
-            : money(row.resale - row.offer - (row.costs || 0) - row.travel.shareCents / 100);
+            ? null
+            : row.resale - row.offer - (row.costs || 0) - row.travel.shareCents / 100;
         const detail = document.createElement('dl');
         detail.className = 'inventory-costs';
         detail.setAttribute('aria-label', 'Item cost breakdown');
@@ -45,7 +45,7 @@
           ['Purchase', acquisition],
           ['Other costs', money(row.costs || 0)],
           ['Travel', travel],
-          ['Estimated net', net],
+          ['Estimated net', net == null ? 'Unknown' : money(net)],
         ]) {
           const entry = document.createElement('div'),
             term = document.createElement('dt'),
@@ -55,19 +55,34 @@
           entry.append(term, amount);
           detail.append(entry);
         }
+        if (net != null) detail.lastElementChild.dataset.result = net < 0 ? 'loss' : 'profit';
         const breakdown = document.createElement('details');
         breakdown.className = 'inventory-breakdown';
         breakdown.open = !window.matchMedia('(max-width: 520px)').matches;
         const summary = document.createElement('summary');
         summary.textContent = 'Cost breakdown';
         breakdown.append(summary, detail);
-        control.after(breakdown);
+        button.closest('.inv-card')?.append(breakdown);
       }
     });
   };
   const analytics = renderAnalytics;
   renderAnalytics = function () {
     analytics();
+    const caption = document.querySelector('#native-sales-chart + .mp-chart-readout');
+    if (caption) {
+      const count = nativeState.sales.length;
+      caption.textContent = count + (count === 1 ? ' sale' : ' sales') + ' recorded · AUD';
+      if (count) {
+        for (const key of ['Revenue', 'Profit', 'Loss']) {
+          const legend = document.createElement('span');
+          legend.className = 'sale-key';
+          legend.dataset.metric = key;
+          legend.textContent = key;
+          caption.append(legend);
+        }
+      }
+    }
     for (const heading of document.querySelectorAll('#mp-business .mp-chart-panel h3')) {
       if (heading.textContent === 'Automation efficiency') heading.parentElement.remove();
     }
@@ -76,6 +91,8 @@
       0,
     );
     const grid = document.querySelector('#mp-business .mp-money-grid');
+    const profitLabel = grid?.querySelector('.mp-money-stat:nth-child(2) span');
+    if (profitLabel) profitLabel.textContent = 'Realised profit';
     if (grid)
       for (const group of new Set(nativeState.sales.map((s) => s.travelGroup).filter(Boolean))) {
         const members = rows.filter((r) => r.travel?.group === group).sort((a, b) => a.id - b.id);

@@ -1,0 +1,72 @@
+/* Keep the noVNC canvas isolated from account form and workspace styles. */
+body {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  height: 100dvh;
+  background: var(--surface);
+  color: white;
+  font: 0.95rem/1.4 var(--font);
+}
+header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 22px;
+  padding: 10px clamp(14px, 2vw, 32px);
+  background: var(--plum);
+}
+a {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 630;
+  min-height: 44px;
+  color: white;
+  text-decoration: none;
+}
+a:hover {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+a:focus-visible {
+  outline-color: white;
+}
+a::before {
+  content: '';
+  width: 1.35em;
+  height: 1.35em;
+  background: currentColor;
+  mask: url('icons/arrow-left.svg') center / contain no-repeat;
+}
+a:last-child::before {
+  mask-image: url('icons/arrows-clockwise.svg');
+}
+.pause {
+  flex: 1 1 20rem;
+}
+#status {
+  color: var(--peach);
+}
+main {
+  flex: 1;
+  min-height: 0;
+}
+@media (max-width: 760px) {
+  header {
+    justify-content: space-between;
+    font-size: 0.86rem;
+    gap: 4px 12px;
+    padding-top: 2px;
+  }
+  .pause {
+    order: 3;
+    flex-basis: 100%;
+  }
+}
+@media (max-width: 460px) {
+  #status {
+    order: 2;
+    flex-basis: 100%;
+  }
+}

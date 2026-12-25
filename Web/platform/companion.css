@@ -1,0 +1,43 @@
+/* The Linux companion inherits the workspace palette. */
+body {
+  background: var(--surface);
+  color: var(--ink);
+  font: 14px/1.5 var(--font);
+}
+h1 {
+  background: var(--plum);
+  color: white;
+  margin: -24px -24px 20px;
+  padding: 20px 24px;
+  font: 780 16px/1.25 var(--font);
+  letter-spacing: 0.15em;
+}
+p,
+small {
+  color: var(--muted);
+}
+.disclosure {
+  background: var(--raised);
+  border-color: var(--edge);
+  color: var(--muted);
+  font-size: 14px;
+}
+.disclosure strong {
+  color: var(--ink);
+}
+.disclosure a,
+.credit a {
+  color: var(--accent);
+}
+button {
+  background: var(--plum);
+  color: white;
+  font: 650 15px/1.3 var(--font);
+}
+button:enabled:hover {
+  background: var(--accent);
+}
+#disconnect {
+  background: var(--peach);
+  color: var(--ink);
+}

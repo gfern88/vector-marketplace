@@ -167,42 +167,7 @@
     panel.id = 'vector-worker';
     panel.setAttribute('role', 'dialog');
     panel.setAttribute('aria-labelledby', 'vector-worker-title');
-    Object.assign(panel.style, {
-      position: 'fixed',
-      inset: '6% 0',
-      margin: 'auto',
-      width: 'min(640px,94vw)',
-      boxSizing: 'border-box',
-      overflowWrap: 'anywhere',
-      zIndex: '10000',
-      overflow: 'auto',
-      background: '#10212c',
-      color: '#e7f4f6',
-      border: '1px solid #42636d',
-      borderRadius: '16px',
-      padding: '24px',
-      boxShadow: '0 20px 80px #000b',
-      font: '14px system-ui',
-    });
-    panel.innerHTML = `<style>
-    #vector-worker {box-sizing:border-box;line-height:1.55!important;box-shadow:0 0 0 100vmax #030b13bb!important}
-    #vector-worker h2{font:600 23px/1.15 system-ui;color:white;margin:4px 0 18px;letter-spacing:-.04em}
-    #vector-worker p{color:#aec4d0;margin:14px 0}
-    #vector-worker button{background:#1f3a4b;border:1px solid #395766;color:white;cursor:pointer;padding:9px 13px;border-radius:8px;font:600 13px system-ui}
-    #vector-worker button[type=submit]{background:#6de2cc;color:#09242b;border-color:transparent}
-    #vector-worker button:not(:disabled):hover{filter:brightness(1.1)}
-    #vector-worker button:disabled{background:#243746;color:#a9bdc5;cursor:default}
-    #vector-worker form{border-block:1px solid #34515c;padding:16px 0;margin:18px 0}
-    #vector-worker label{display:block;font:500 14px/1.6 system-ui;color:#c9dde4;margin-bottom:10px}
-    #vector-worker input:not([type=checkbox]){display:block;margin-top:4px;box-sizing:border-box;width:100%;background:#081722;color:#fff;padding:10px;border-radius:7px;border:1px solid #42636d;font:16px system-ui}
-    #vector-worker input[type=checkbox]{accent-color:#6de2cc;width:16px;height:16px;vertical-align:middle}
-    #vector-worker [data-error]{color:#ffb39e}
-    #vector-worker [data-status]{color:#6de2cc;font-weight:600}
-    #vector-worker a{display:inline-block;margin:12px 6px}
-    #vector-worker ul{padding-left:18px}
-    #vector-worker li{margin:10px 0}
-    #vector-worker li span{display:block;color:#adc7cf;user-select:all}
-    </style><button type="button" data-close style="float:right">Close</button><h2 id="vector-worker-title">Find Marketplace listings</h2><p>Find and review only. Set the same locality and radius in Marketplace before queuing a search.</p><p data-area>Checking saved search area…</p><button type="button" data-setup>Set up search area</button><form><label>Search terms <input name="query" required maxlength="120"></label> <label>Delay in minutes <input name="delay" type="number" min="0" max="10080" value="0"></label><p><label><input type="checkbox" name="consent" required> I authorise this find-only search.</label></p><p><label><input type="checkbox" name="review"> Use my AI automation settings to review up to 10 listing titles. Provider charges may apply.</label></p><button type="submit" disabled>Queue search</button></form><p role="alert" data-error></p><p role="status" data-status>Loading search queue…</p><button type="button" data-pause disabled>Pause</button> <a href="/desktop/" style="color:#9bf5e8">Open Facebook browser</a><div data-jobs></div>`;
+    panel.innerHTML = `<button type="button" data-close>Close</button><h2 id="vector-worker-title">Find Marketplace listings</h2><p>Find and review only. Set the same locality and radius in Marketplace before queuing a search.</p><p data-area>Checking saved search area…</p><button type="button" data-setup>Set up search area</button><form><label>Search terms <input name="query" required maxlength="120"></label> <label>Delay in minutes <input name="delay" type="number" min="0" max="10080" value="0"></label><p><label><input type="checkbox" name="consent" required> I authorise this find-only search.</label></p><p><label><input type="checkbox" name="review"> Use my AI automation settings to review up to 10 listing titles. Provider charges may apply.</label></p><button type="submit" disabled>Queue search</button></form><p role="alert" data-error></p><p role="status" data-status>Loading search queue…</p><button type="button" data-pause disabled>Pause</button> <a href="/desktop/">Open Facebook browser</a><div data-jobs></div>`;
     document.body.append(panel);
     panel.showModal?.();
     let timer,
@@ -288,7 +253,6 @@
         for (const job of state.jobs || []) {
           const card = document.createElement('article');
           Object.assign(card.style, {
-            borderTop: '1px solid #34515c',
             marginTop: '16px',
             paddingTop: '12px',
           });
@@ -506,7 +470,7 @@
       const home = document.createElement('button');
       home.type = 'button';
       home.textContent = 'Workspace';
-      home.onclick = () => dashboard.querySelector('[data-view="Stock"]')?.click();
+      home.onclick = () => window.openDashboardView('Today');
       const current = document.createElement('span');
       current.setAttribute('aria-current', 'page');
       trail.append(home, ' / ', current);
@@ -680,6 +644,7 @@
     }
     document.body.prepend(notice);
     setupLinuxDashboard();
+    window.mountDayShell?.(notice);
     if (window.VECTOR_PLATFORM && document.getElementById('marketplace-flight-deck')) {
       void refreshQueue();
       setInterval(refreshQueue, 15000);
@@ -687,6 +652,6 @@
       document.addEventListener('vector-area-saved', refreshQueue);
     }
     const status = document.querySelector('.mp-sample');
-    if (status) status.textContent = 'Local preview';
+    if (status) status.textContent = 'Workspace loaded';
   };
 })();

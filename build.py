@@ -41,17 +41,20 @@ def build_linux(html):
     public.mkdir(parents=True, exist_ok=True)
     for directory in ('vendor', 'assets'):
         shutil.copytree(ROOT / 'Web' / directory, public / directory, dirs_exist_ok=True)
-    for name in ('polish.css', 'linux.js', 'linux-layout.css', 'inventory-polish.css', 'australia.js', 'australia.css'):
+    for name in ('polish.css', 'linux.js', 'linux-layout.css', 'inventory-polish.css', 'day-content.css', 'day-shell.css', 'today.css', 'australia.js', 'australia.css'):
         shutil.copyfile(ROOT / 'Web' / name, public / name)
-    shutil.copyfile(ROOT/'Web/platform/theme.css', public/'theme.css')
+    for name in ('theme.css','inter.woff2'):
+        shutil.copyfile(ROOT/'Web/platform'/name, public/name)
+    shutil.copytree(ROOT/'Web/platform/icons', public/'icons', dirs_exist_ok=True)
     # The native bundle remains Canadian. Remove its demo map and localise
     # only the Linux build, including exported workspace metadata.
     page = html.replace('<html>', '<html lang="en-AU">', 1)
     page = page.replace('<body>', '<body id="linux-workspace">', 1)
     page = page.replace("list.reduce((s,r)=>s+r.qty,0)+' units", "((n)=>n+(n===1?' unit':' units'))(list.reduce((s,r)=>s+r.qty,0))+'")
     page = page.replace('Saved locally', 'Saved on host').replace('On this computer', 'On the host')
-    page = page.replace('</head>', '<link rel="stylesheet" href="theme.css"><link rel="stylesheet" href="australia.css"><link rel="stylesheet" href="linux-layout.css"><link rel="stylesheet" href="inventory-polish.css"><script src="australia.js"></script><script src="linux.js"></script></head>', 1)
-    page = page.replace("render();$$('[data-boot]')", (ROOT/'Web/travel.js').read_text() + "\nrender();$$('[data-boot]')", 1)
+    page = page.replace('</head>', '<link rel="stylesheet" href="theme.css"><link rel="stylesheet" href="australia.css"><link rel="stylesheet" href="linux-layout.css"><link rel="stylesheet" href="inventory-polish.css"><link rel="stylesheet" href="day-content.css"><link rel="stylesheet" href="day-shell.css"><link rel="stylesheet" href="today.css"><script src="australia.js"></script><script src="linux.js"></script></head>', 1)
+    linux_modules = '\n'.join((ROOT/'Web'/name).read_text() for name in ('travel.js','today.js','day-shell.js'))
+    page = page.replace("render();$$('[data-boot]')", linux_modules + "\nrender();$$('[data-boot]')", 1)
     page = page.replace('costKnown:r.costKnown!==false,cost:qty*r.offer+costs,date:', "travelGroup:r.travel?.group,travelCents:r.travel?.shareCents,baseCostKnown:r.costKnown!==false,costKnown:r.costKnown!==false&&(!r.travel||r.travel.kind==='actual'),cost:qty*(r.offer+(r.costs||0))+costs+(r.travel?.shareCents||0)/100,date:")
     page = page.replace('a+r.qty*r.offer,0),metrics=', 'a+r.qty*(r.offer+(r.costs||0))+(r.travel?.shareCents||0)/100,0),metrics=')
     page = page.replace('profit=r=>r.resale-r.offer-r.costs', 'profit=r=>r.resale-r.offer-r.costs-(r.travel?.shareCents||0)/100')

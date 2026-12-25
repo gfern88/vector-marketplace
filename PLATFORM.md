@@ -27,7 +27,11 @@ The launcher generates a private database password at `$XDG_STATE_HOME/vector/<p
 
 ## Dashboard navigation
 
-**Discover**, **Activity** and **Find listings** open the same find-only queue. Use **Set up search area** if the queue has no saved locality and radius. **Open Facebook browser** opens the workspace desktop. **Connections** and **AI & calendars** open the same settings, and **Pickups** jumps to confirmed bookings. The Linux inventory editor supports local stock management. It does not publish listings, message sellers or research prices.
+**Today** opens first. It shows one task at a time with other items underneath. Select a row to bring it into focus. Confirming an estimate acknowledges the current amounts without turning the estimate into an actual expense. Changing a price or trip reopens the review. **Inventory** contains the full item list, imports, photo editor and backup controls. **Sales** contains analytics and trip adjustments.
+
+**Pickups** collects trip reviews and local pickup plans. For a single-unit item with an estimated driving cost, set a time in the saved workspace zone or choose **No pickup needed**. Review, edit or clear plans in Pickups. Local plans neither contact sellers nor write to an external calendar. Use **Manage pickup bookings** in a member workspace for the separate calendar flow.
+
+On phones, open the **Workspace menu** for location preferences and account shortcuts. **Discover** and **Find listings** open the same find-only queue. **Facebook browser** opens the workspace desktop. **AI & calendars** opens connection settings. The local preview leaves automation off.
 
 Status checks run independently for API connections, spending controls, CLI tools and calendars. If a check fails, use the retry control in that section. A last verified status is informational. Unverified connections are unavailable for new actions. Retrying a status check does not repeat a prompt or calendar write.
 
@@ -46,7 +50,7 @@ On narrow screens, switch between **Cards** and **Table**. Focus the table and u
 - From a completed **Find listings** result, choose **Calculate deal**. Enter your own prices and costs. To create a stock record, explicitly confirm acquisition and save the item. Verify the listing and seller separately.
 - For stock with quantity one, open **Travel & profit**. Enter the item count and select the same number of inventory records after calculating. A shared trip splits the total in cents, giving remainder cents to the lowest item IDs first. Estimates inform the deal calculation. Sales with estimated travel show incomplete profit until an actual total is recorded.
 - Before sale, save the actual delivery fee or actual pickup total to replace an estimate. If nothing was collected, **Record unsuccessful trip** records the actual cost once against that group and clears its item allocations. It does not remove stock records.
-- After sale, use **Analytics** to correct the actual total for the original group. The adjustment replaces only the travel component of each sale. If the group membership no longer matches its ledger, review it manually. Keep group membership and quantities unchanged after allocation. Multi-quantity rows do not have a trip editor.
+- After sale, use **Sales** to correct the actual total for the original group. The adjustment replaces only the travel component of each sale. If the group membership no longer matches its ledger, review it manually. Keep group membership and quantities unchanged after allocation. Multi-quantity rows do not have a trip editor.
 - The standalone calculator is for comparing scenarios. Only explicit inventory saves persist a trip. Market searches remain find-only.
 
 ## Provider setup

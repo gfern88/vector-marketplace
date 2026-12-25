@@ -34,7 +34,7 @@ export async function gateway(pool: Pool, perform: Provisioner = provision) {
       'Permissions-Policy': 'camera=(), microphone=(), geolocation=()',
       'Content-Security-Policy':
         req.routeOptions.url === '/account/*'
-          ? "default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; " +
+          ? "default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self'; " +
             "connect-src 'self'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'"
           : "base-uri 'none'; object-src 'none'; frame-ancestors 'none'",
       'Cache-Control': 'no-store',
@@ -94,14 +94,24 @@ export async function gateway(pool: Pool, perform: Provisioner = provision) {
     root: resolve(root, 'Web/platform'),
     cacheControl: false,
   });
-  for (const location of ['vendor', 'assets'])
+  for (const location of ['vendor', 'assets', 'icons'])
     app.register(staticFiles, {
       prefix: '/' + location + '/',
       root: resolve(web, location),
       decorateReply: false,
       cacheControl: false,
     });
-  for (const file of ['australia.js', 'australia.css', 'linux-layout.css', 'theme.css', 'inventory-polish.css'])
+  for (const file of [
+    'australia.js',
+    'australia.css',
+    'linux-layout.css',
+    'theme.css',
+    'inter.woff2',
+    'inventory-polish.css',
+    'day-shell.css',
+    'day-content.css',
+    'today.css',
+  ])
     app.get('/' + file, async (_req, reply) => reply.sendFile(file, web));
   app.get('/linux.js', async (_req, reply) => reply.sendFile('linux.js', web));
   app.get('/polish.css', async (_req, reply) => reply.sendFile('polish.css', web));
