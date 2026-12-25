@@ -372,3 +372,57 @@ test(
     }
   },
 );
+
+test(
+  'custom connections bind keys to the URL and use the selected protocol for manual and automatic requests',
+  { skip: !testDatabase },
+  async () => {
+    const f = await automationFixture();
+    const calls: string[] = [];
+    const root = 'https://models.example.invalid/api/v1';
+    const preset = {
+      ...saveConnection(primary, 5),
+      protocol: 'chat',
+      baseUrl: root + '/chat/completions',
+      model: 'org/model:latest',
+    };
+    const conn = aiConnections(f.pool, f.seal, f.open, async (target, init) => {
+      calls.push(String(target));
+      assert.equal(init?.redirect, 'error');
+      assert.equal(new Headers(init?.headers).get('authorization'), 'Bearer ' + preset.apiKey);
+      if (init?.method === 'GET')
+        return Response.json({
+          data: [{ id: preset.model }, { id: preset.model }, { id: preset.apiKey }, { id: '<bad>' }],
+        });
+      assert.equal(JSON.parse(String(init?.body)).model, preset.model);
+      return Response.json({ choices: [{ message: { content: 'Custom reply' } }] });
+    });
+    try {
+      assert.deepEqual(await conn(f.first, { ...preset, action: 'test' }), { count: 1, listed: true });
+      await conn(f.first, preset);
+      const saved = { ...preset, action: 'models', apiKey: '' };
+      assert.deepEqual(await conn(f.first, saved), { models: [preset.model] });
+      await assert.rejects(
+        conn(f.first, { ...saved, baseUrl: 'https://different.example.invalid/v1' }),
+        /original URL/,
+      );
+      await assert.rejects(conn(f.other, saved), /original URL/);
+      await assert.rejects(conn(f.first, { ...saved, source: 'shared' }), /admins/);
+      await conn(f.first, { ...saved, action: 'save' });
+      assert.deepEqual(await conn(f.first, { ...primary, action: 'prompt', prompt: 'hello' }), {
+        ...primary,
+        text: 'Custom reply',
+        model: preset.model,
+      });
+      await conn(f.first, { ...config, backup: null, fallbackEnabled: false });
+      const auto = (await conn(f.first, automaticPrompt())) as { text: string };
+      assert.equal(auto.text, 'Custom reply');
+      assert.deepEqual(
+        calls,
+        ['/models', '/models', '/chat/completions', '/chat/completions'].map((p) => root + p),
+      );
+    } finally {
+      await f.stop();
+    }
+  },
+);

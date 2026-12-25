@@ -59,7 +59,11 @@ The platform launcher creates a 32-byte connection key in the project state dire
 
 ### OpenAI and Anthropic
 
-Administrators open **Connections** on the account page to configure a shared provider. Members use **AI & calendars** for personal providers. Supply a model identifier supported by the account and an explicit daily request cap. The gateway uses OpenAI Responses or Anthropic Messages. Each manual prompt requires a billing selection. Only the submitted prompt text is sent. A saved configuration is verified on its first real request.
+Administrators open **Connections** on the account page to configure a shared provider. Members use **AI & calendars** for personal providers. Supply a model identifier supported by the account and an explicit daily request cap. For OpenAI-compatible services choose Responses or Chat Completions. Anthropic-compatible services use Messages. Enter the API base including its version, for example `https://provider.example/v1`. Each billing source has one connection per provider family. Replacing one changes where future prompts and enabled listing reviews go. Only use endpoints you trust with this data.
+
+**Test connection** and **Fetch models** request the base URL's `/models` endpoint without running inference. The second action fills the model picker. Enter an ID manually if a service lacks this endpoint. A model list confirms access to the catalog only. Save, then use **Try a prompt** to check actual generation and billing. On the same endpoint you can leave the key blank to reuse the encrypted credential. Changing the endpoint requires a fresh key or an explicit selection of keyless access.
+
+The gateway accepts public HTTPS endpoints, pins the resolved address for each request and rejects redirects. For a trusted private service, the host operator can set `VECTOR_AI_LOCAL_BASES` to a comma-separated list of exact bases without trailing slashes before starting the platform. This grants all members access to those bases. Use only dedicated model servers. An approved HTTP endpoint carries prompts and credentials in clear text. Prefer HTTPS. Docker loopback refers to the gateway container.
 
 Shared caps cover all members together. Each personal cap belongs to its owner. Attempts are reserved before dispatch, reset at UTC midnight and include failed requests. Removing and re-adding a connection does not reset usage. The request limits operate alongside the following monetary controls.
 
@@ -75,7 +79,11 @@ Shared caps cover all members together. Each personal cap belongs to its owner. 
 
 ### Codex and Claude Code
 
-Each workspace has a separate runner, an outbound network and a persistent CLI home. No inventory, browser session, Docker socket or shared provider credentials are mounted there. The host operator starts sign-in from an interactive terminal for the running member workspace. Replace the example address with the member’s email and choose the relevant command.
+Each workspace has a separate runner, an outbound network and a persistent CLI home. No inventory, browser session, Docker socket or shared provider credentials are mounted there. Open **AI & calendars → Codex & Claude** in a running member workspace.
+
+- **Connect Codex** starts the installed Codex CLI. Use the one-time code only if you initiated this login. Open ChatGPT in the new tab, complete device sign-in, then return to see the status. Cancel or start over if the code expires.
+- **Connect Claude Code** verifies a personal Anthropic API key against the official model catalog, stores it encrypted and passes it only to the isolated Claude Code process. This connection uses Anthropic API billing independently of saved API providers and the review budget. Disconnect it to remove the key. Existing terminal sessions remain supported.
+- The host operator can still start the provider’s own interactive CLI login for the running member. Replace the example address with the member’s email and choose the relevant command.
 
 ```sh
 ./scripts/platform.sh cli-login member@example.invalid codex

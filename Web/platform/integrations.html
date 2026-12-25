@@ -32,7 +32,7 @@
           <nav id="sections" tabindex="-1" class="integration-links" aria-label="Integration sections">
             <a href="#api-heading">AI providers</a>
             <a href="#ai-automation" id="spending-link">Spending</a>
-            <a href="#cli-connections" data-member>CLI</a>
+            <a href="#cli-connections" data-member>Codex &amp; Claude</a>
             <a href="#prompt-heading">Prompt</a>
             <a href="#calendars" data-member>Availability</a>
             <a href="#bookings" data-member>Bookings</a>
@@ -110,10 +110,7 @@
           <section class="integration-section" id="cli-connections" aria-labelledby="cli-heading" hidden>
             <div class="integration-section-heading">
               <h2 id="cli-heading">AI command-line tools</h2>
-              <p>
-                Ask the host operator to start sign-in for your workspace. Complete the provider login
-                yourself.
-              </p>
+              <p>Use these tools for manual prompts. Automatic reviews use the API providers above.</p>
             </div>
             <div id="cli-cards" class="integration-grid"></div>
           </section>
@@ -152,7 +149,23 @@
         </div>
         <p class="integration-details"></p>
         <form class="integration-form">
-          <label>Model<input name="model" required maxlength="128" autocomplete="off" /></label>
+          <label
+            >API base URL<input
+              name="baseUrl"
+              type="url"
+              required
+              maxlength="512"
+              autocomplete="off"
+              spellcheck="false"
+          /></label>
+          <small>Include the API version. Only enter a URL you trust with your key and prompts.</small>
+          <label data-format
+            >API format<select name="protocol">
+              <option value="responses">OpenAI Responses</option>
+              <option value="chat">Chat Completions</option>
+              <option value="messages">Anthropic Messages</option>
+            </select></label
+          >
           <label
             >API key<input
               name="apiKey"
@@ -161,6 +174,21 @@
               maxlength="512"
               autocomplete="off"
               spellcheck="false"
+          /></label>
+          <label><input type="checkbox" name="noAuth" /> Custom endpoint without a key</label>
+          <div class="integration-actions">
+            <button type="button" class="integration-secondary" data-test disabled>Test connection</button>
+            <button type="button" class="integration-secondary" data-models disabled>Fetch models</button>
+          </div>
+          <small data-result role="status"></small>
+          <label data-catalog hidden>Available models<select name="catalog"></select></label>
+          <label
+            >Model<input
+              name="model"
+              required
+              maxlength="128"
+              autocomplete="off"
+              placeholder="Select or enter a model ID"
           /></label>
           <label
             >Daily request cap<input
@@ -191,6 +219,32 @@
           <h3></h3>
           <span class="integration-badge"></span>
         </div>
+        <p class="integration-details"></p>
+        <form class="integration-form" data-connect>
+          <label data-key hidden
+            >Anthropic API key<input
+              type="password"
+              name="apiKey"
+              maxlength="512"
+              autocomplete="off"
+              spellcheck="false"
+          /></label>
+          <div class="integration-actions"><button type="submit" disabled>Connect</button></div>
+        </form>
+        <div data-device hidden>
+          <p>
+            Open ChatGPT and enter this one-time code within 15 minutes. Keep this tab open and never share
+            the code.
+          </p>
+          <strong data-code></strong>
+          <div class="integration-actions">
+            <a href="https://auth.openai.com/codex/device" target="_blank" rel="noopener noreferrer"
+              >Open ChatGPT</a
+            >
+            <button type="button" class="integration-secondary" data-cancel>Cancel</button>
+          </div>
+        </div>
+        <p data-feedback role="status"></p>
         <div class="integration-actions">
           <button type="button" class="integration-secondary" data-logout disabled>Sign out</button>
         </div>

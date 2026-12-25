@@ -1,3 +1,4 @@
+import { EndpointError, listModels, providerFetch } from './ai-endpoint.ts';
 import { createCipheriv, createDecipheriv, randomBytes } from 'node:crypto';
 import type { FastifyInstance } from 'fastify';
 import type { Pool } from 'pg';
@@ -52,15 +53,49 @@ export function registerConnections(
       if (args.action === 'automaticPrompt') return reply.code(403).send({ error: 'Internal review only.' });
       if (kind === 'cli') {
         try {
+          const { action, provider, prompt, id } = args;
+          const scope = 'claude-cli:' + user.id;
+          if (action === 'connectKey' && provider === 'claude') {
+            const key = args.apiKey;
+            if (!store || typeof key !== 'string' || !/^[!-~]{8,512}$/.test(key))
+              return reply.code(400).send({ error: 'Enter an Anthropic API key.' });
+            await listModels(providerFetch, 'anthropic', 'https://api.anthropic.com/v1', key);
+            await pool.query(
+              'INSERT INTO claude_cli_connections(user_id,ciphertext) VALUES($1,$2) ON CONFLICT(user_id) DO UPDATE SET ciphertext=EXCLUDED.ciphertext',
+              [user.id, store.seal(scope, key)],
+            );
+            return { ok: true };
+          }
+          if (action === 'logout' && provider === 'claude') {
+            const removed = await pool.query('DELETE FROM claude_cli_connections WHERE user_id=$1', [
+              user.id,
+            ]);
+            if (removed.rowCount) return { ok: true };
+          }
+          const saved =
+            action === 'status' || (action === 'prompt' && provider === 'claude')
+              ? (
+                  await pool.query('SELECT ciphertext FROM claude_cli_connections WHERE user_id=$1', [
+                    user.id,
+                  ])
+                ).rows[0]
+              : null;
+          const claudeKey = saved && action === 'prompt' ? store?.open(scope, saved.ciphertext) : undefined;
+          if (saved && action === 'prompt' && !claudeKey) throw Error('Connection unavailable');
           const response = await fetch('http://cli-' + user.id + ':4100/', {
             method: 'POST',
             redirect: 'error',
             headers: { 'content-type': 'application/json' },
-            body: JSON.stringify(args),
+            body: JSON.stringify({ action, provider, prompt, id, claudeKey }),
             signal: AbortSignal.timeout(100000),
           });
-          if (response.ok) return await response.json();
-        } catch {
+          if (response.ok) {
+            const result = (await response.json()) as Record<string, unknown>;
+            if (action === 'status' && saved) return { ...result, claude: true, claudeApi: true };
+            return result;
+          }
+        } catch (error) {
+          if (error instanceof EndpointError) return reply.code(400).send({ error: error.message });
           /* Never relay upstream diagnostics. */
         }
         return reply
@@ -71,7 +106,8 @@ export function registerConnections(
       if (!run) return reply.code(503).send({ error: 'Connection service unavailable.' });
       try {
         return await run(user, args);
-      } catch {
+      } catch (error) {
+        if (error instanceof EndpointError) return reply.code(400).send({ error: error.message });
         return reply.code(400).send({
           error:
             kind === 'ai'

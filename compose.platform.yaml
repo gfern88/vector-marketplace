@@ -67,6 +67,7 @@ services:
       provisioner: {condition: service_healthy}
     environment:
       VECTOR_CONNECTION_KEY: ${VECTOR_CONNECTION_KEY:?Run scripts/platform.sh}
+      VECTOR_AI_LOCAL_BASES: ${VECTOR_AI_LOCAL_BASES:-}
       GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-}
       GOOGLE_CLIENT_SECRET: ${GOOGLE_CLIENT_SECRET:-}
       MICROSOFT_CLIENT_ID: ${MICROSOFT_CLIENT_ID:-}

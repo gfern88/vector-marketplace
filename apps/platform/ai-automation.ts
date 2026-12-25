@@ -21,6 +21,8 @@ type Outcome = {
 };
 type Connected = {
   model: string;
+  base_url: string;
+  protocol: string;
   ciphertext: string;
   daily_cap: number;
   max_request_cost_cents: number | null;
@@ -197,7 +199,7 @@ export function aiAutomation(
           rows: [connection],
         } = await client.query<Connected>(
           `
-          SELECT model,ciphertext,daily_cap,max_request_cost_cents FROM api_ai_connections
+          SELECT model,base_url,protocol,ciphertext,daily_cap,max_request_cost_cents FROM api_ai_connections
           WHERE owner=$1 AND provider=$2 FOR UPDATE
         `,
           [owner, selected.provider],

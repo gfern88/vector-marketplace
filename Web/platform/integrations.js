@@ -65,7 +65,7 @@
     for (const button of apiCards.querySelectorAll('button'))
       button.disabled = !ready.has('ai') || busy.has(apiCards);
     for (const button of cliCards.querySelectorAll('button'))
-      button.disabled = !ready.has('cli') || busy.has(cliCards) || !cliAvailable[button.dataset.logout];
+      button.disabled = !ready.has('cli') || busy.has(cliCards);
     const spending = admin() ? sharedCapForm : automationForm;
     const editable = ready.has('spending') && (admin() || ready.has('ai')) && !busy.has(spending);
     get('review-reason').textContent =
@@ -280,7 +280,11 @@
       );
     } else {
       const cap = state.sharedDailyCapCents;
-      lines.push(cap == null ? 'Shared billing is not configured.' : 'Shared daily limit across all workspaces · ' + amount(cap));
+      lines.push(
+        cap == null
+          ? 'Shared billing is not configured.'
+          : 'Shared daily limit across all workspaces · ' + amount(cap),
+      );
       lines.push('Shared reviews use both allowances. Personal reviews use the workspace allowance only.');
     }
     lines.push(nextReset(state.nextResetAt, resetZone.value));
@@ -387,7 +391,7 @@
     );
   }
 
-  async function perform(form, action) {
+  async function perform(form, action, inline) {
     const group = form.closest('#api-connections, #cli-cards') || form;
     if (busy.has(group) || form.querySelector('button').disabled) return;
     busy.add(group);
@@ -397,12 +401,20 @@
       control.disabled = true;
     });
     syncControls();
-    group.after(get('integration-status'));
-    announce('Working…');
+    if (inline) {
+      inline.textContent = 'Working…';
+      inline.dataset.error = 'false';
+    } else {
+      group.after(get('integration-status'));
+      announce('Working…');
+    }
     try {
       await action();
     } catch (error) {
-      announce(error.message, true);
+      if (inline) {
+        inline.textContent = error.message;
+        inline.dataset.error = 'true';
+      } else announce(error.message, true);
     } finally {
       controls.forEach((control, index) => {
         if (control.isConnected) control.disabled = wasDisabled[index];
@@ -450,10 +462,75 @@
       : 'Add a model and credential to connect this provider.';
     const form = card.querySelector('form');
     if (readOnly) {
+      if (connection.baseUrl)
+        card.querySelector('.integration-details').textContent += ' · ' + connection.baseUrl;
       form.remove();
       return card;
     }
-    form.oninput = () => {
+    const fields = form.elements;
+    const result = form.querySelector('[data-result]');
+    const catalog = form.querySelector('[data-catalog]');
+    const defaults = provider === 'openai' ? 'https://api.openai.com/v1' : 'https://api.anthropic.com/v1';
+    fields.baseUrl.value = connection?.baseUrl || defaults;
+    fields.protocol.value = connection?.protocol || (provider === 'openai' ? 'responses' : 'messages');
+    for (const option of [...fields.protocol.options])
+      if ((option.value === 'messages') !== (provider === 'anthropic')) option.remove();
+    fields.noAuth.checked = !!connection?.noAuth;
+    const keyState = () => {
+      const same =
+        connection && fields.baseUrl.value.trim().replace(/\/+$/, '') === (connection.baseUrl || defaults);
+      fields.apiKey.required = !fields.noAuth.checked && (!same || connection?.noAuth);
+      fields.apiKey.disabled = fields.noAuth.checked;
+      fields.apiKey.placeholder =
+        same && !connection.noAuth ? 'Leave blank to keep the saved key' : 'Enter the endpoint’s key';
+    };
+    keyState();
+    const settings = () => ({
+      provider,
+      source,
+      baseUrl: fields.baseUrl.value.trim(),
+      protocol: fields.protocol.value,
+      apiKey: fields.apiKey.value,
+      noAuth: fields.noAuth.checked,
+      model: fields.model.value.trim(),
+    });
+    function check(action) {
+      if (!fields.baseUrl.reportValidity() || !fields.apiKey.reportValidity()) return;
+      void perform(
+        form,
+        async () => {
+          const reply = await command('ai', { ...settings(), action });
+          if (action === 'test') {
+            result.textContent =
+              'Connected. Model list accessible.' +
+              (reply.listed === false ? ' The entered model was not listed.' : '');
+            return;
+          }
+          fields.catalog.replaceChildren(
+            new Option('Choose a model', ''),
+            ...reply.models.map((id) => new Option(id, id)),
+          );
+          catalog.hidden = !reply.models.length;
+          result.textContent = reply.models.length
+            ? reply.models.length + ' models available.'
+            : 'No models returned. Enter a model ID manually.';
+        },
+        result,
+      );
+    }
+    form.querySelector('[data-test]').onclick = () => check('test');
+    form.querySelector('[data-models]').onclick = () => check('models');
+    fields.catalog.onchange = () => {
+      if (fields.catalog.value) fields.model.value = fields.catalog.value;
+    };
+    form.oninput = (event) => {
+      if (['baseUrl', 'noAuth', 'apiKey', 'protocol'].includes(event.target.name)) {
+        result.textContent = '';
+        catalog.hidden = true;
+        fields.catalog.replaceChildren();
+        if (event.target.name === 'baseUrl' || fields.noAuth.checked) fields.apiKey.value = '';
+        keyState();
+      }
       form.dataset.dirty = 'true';
     };
     if (connection) {
@@ -466,18 +543,15 @@
       if (!ready.has('ai') || busy.has(apiCards)) return;
       const body = {
         action: 'save',
-        provider,
-        source,
-        model: form.elements.model.value.trim(),
-        apiKey: form.elements.apiKey.value,
+        ...settings(),
         dailyCap: form.elements.dailyCap.valueAsNumber,
       };
-      form.elements.apiKey.value = '';
       void perform(form, async () => {
         body.maxRequestCostCents = parseAud(form.elements.maxRequestCost.value, true);
         if (body.maxRequestCostCents === 0)
           throw new Error('The per-request cost bound must be greater than zero.');
         await command('ai', body);
+        form.elements.apiKey.value = '';
         delete form.dataset.dirty;
         await refreshApi();
         announce(`${apiProviders[provider]} connection saved.`);
@@ -517,8 +591,7 @@
     apiCards.querySelectorAll('form').forEach((form, index) => {
       const draft = drafts[index];
       if (draft?.dataset.dirty) {
-        for (const input of draft.querySelectorAll('input')) form.elements[input.name].replaceWith(input);
-        form.dataset.dirty = 'true';
+        form.replaceWith(draft);
       }
     });
     const readonly =
@@ -546,7 +619,79 @@
         card.querySelector('h3').textContent = label;
         badge.dataset.ready = String(connected);
         badge.textContent = connected ? 'Available' : 'Unavailable';
+        const connect = card.querySelector('[data-connect]');
+        const device = card.querySelector('[data-device]');
+        const feedback = card.querySelector('[data-feedback]');
+        const codex = provider === 'codex';
+        const details = card.querySelector('.integration-details');
+        details.textContent = connected
+          ? codex
+            ? 'Signed in to Codex.'
+            : result.claudeApi
+              ? 'Connected with your Anthropic API key.'
+              : 'Using your existing Claude Code session.'
+          : codex
+            ? 'Sign in with ChatGPT using a one-time device code.'
+            : 'Connect with an Anthropic API key. Claude Code uses separate API billing outside the review budget.';
+        connect.hidden = connected;
+        connect.querySelector('[data-key]').hidden = codex;
+        connect.elements.apiKey.required = !codex;
+        connect.querySelector('button').textContent = 'Connect ' + label;
+        let timer;
+        function finish(message) {
+          clearTimeout(timer);
+          device.hidden = true;
+          device.querySelector('[data-code]').textContent = '';
+          connect.hidden = false;
+          feedback.textContent = message;
+        }
+        connect.onsubmit = (event) => {
+          event.preventDefault();
+          void perform(
+            connect,
+            async () => {
+              if (!codex) {
+                const apiKey = connect.elements.apiKey.value;
+                connect.elements.apiKey.value = '';
+                await command('cli', { action: 'connectKey', provider, apiKey });
+                await refreshCli();
+                return;
+              }
+              const { id, code } = await command('cli', { action: 'deviceStart', provider });
+              feedback.textContent = 'Waiting for approval…';
+              device.querySelector('[data-code]').textContent = code;
+              device.hidden = false;
+              connect.hidden = true;
+              const poll = async () => {
+                if (!card.isConnected || device.hidden) return;
+                try {
+                  const { state } = await command('cli', { action: 'deviceCheck', provider, id });
+                  if (device.hidden) return;
+                  if (state === 'connected') {
+                    finish('Connected.');
+                    await refreshCli();
+                  } else if (state === 'pending') timer = setTimeout(poll, 3000);
+                  else finish('Sign-in ended. Connect again to retry.');
+                } catch {
+                  finish('Unable to check login. Refresh to check your connection.');
+                }
+              };
+              timer = setTimeout(poll, 3000);
+              device.querySelector('[data-cancel]').onclick = () =>
+                void perform(
+                  device,
+                  async () => {
+                    await command('cli', { action: 'deviceCancel', provider, id });
+                    finish('Sign-in cancelled.');
+                  },
+                  feedback,
+                );
+            },
+            feedback,
+          );
+        };
         const logout = card.querySelector('[data-logout]');
+        logout.hidden = !connected;
         logout.dataset.logout = provider;
         logout.disabled = !connected;
         logout.addEventListener('click', () => {
@@ -608,10 +753,15 @@
     refreshApi = monitor('ai', 'AI providers', apiCards, loadApi);
     refreshAutomation = monitor('spending', 'AI spending', spending, loadAutomation);
     // Content above a deep link changes height as each independent check finishes.
-    const destination = ['#bookings', '#calendars'].includes(location.hash) ? location.hash.slice(1) : '';
+    const destination = ['#bookings', '#calendars', '#cli-connections', '#api-heading'].includes(
+      location.hash,
+    )
+      ? location.hash.slice(1)
+      : '';
     function alignDestination() {
       const target = get(destination);
-      if (target && document.activeElement === target) target.scrollIntoView?.();
+      if (target && (document.activeElement === target || document.activeElement === document.body))
+        target.scrollIntoView?.();
     }
     void refreshApi().then(alignDestination);
     void refreshAutomation().then(alignDestination);

@@ -112,6 +112,54 @@ test('two isolated workspaces, live desktop revocation and persistent inventory'
     await expect(panel.locator('#calendars')).toContainText('Google Calendar');
     await expect(panel.locator('#calendars')).toContainText('Microsoft Outlook');
     await expect(panel.locator('#api-connections input[name=model]').first()).toHaveValue('fixture-model');
+    // Exercise the mobile controls without sending any credentials to a live provider.
+    const api = panel.locator('#api-connections article').first();
+    await panel.setViewportSize({ width: 390, height: 844 });
+    await api.locator('[name=baseUrl]').fill('https://example.invalid/v1');
+    await api.locator('[name=protocol]').selectOption('chat');
+    await api.locator('[name=apiKey]').fill('synthetic-key');
+    const testRoute = '**/api/v1/connections/ai';
+    await panel.route(testRoute, async (route) => {
+      const { action, protocol, baseUrl } = route.request().postDataJSON();
+      if (!['test', 'models'].includes(action)) return route.continue();
+      expect(protocol).toBe('chat');
+      expect(baseUrl).toBe('https://example.invalid/v1');
+      return route.fulfill({ json: action === 'test' ? { count: 1 } : { models: ['org/model:latest'] } });
+    });
+    await api.getByRole('button', { name: 'Test connection' }).click();
+    await expect(api.locator('[data-result]')).toContainText('Connected');
+    await api.getByRole('button', { name: 'Fetch models' }).click();
+    await api.locator('[name=catalog]').selectOption('org/model:latest');
+    await expect(api.locator('[name=model]')).toHaveValue('org/model:latest');
+    await api.getByRole('button', { name: 'Save connection' }).click();
+    await expect(api.locator('[name=apiKey]')).toHaveValue('');
+    await expect(api.locator('.integration-details')).toContainText('org/model:latest');
+    await panel.unroute(testRoute);
+    const cliRoute = '**/api/v1/connections/cli';
+    let linked = false;
+    await panel.route(cliRoute, async (route) => {
+      const { action } = route.request().postDataJSON();
+      if (action === 'connectKey') linked = true;
+      if (action === 'logout') linked = false;
+      return route.fulfill({
+        json:
+          action === 'deviceStart'
+            ? { code: 'ABCD-EFGH', id: 'session' }
+            : action === 'deviceCheck'
+              ? { state: 'pending' }
+              : { codex: false, claude: linked, claudeApi: linked },
+      });
+    });
+    await panel.getByRole('button', { name: 'Connect Codex' }).click();
+    await expect(panel.locator('[data-code]').first()).toHaveText('ABCD-EFGH');
+    await panel.locator('[data-cancel]').first().click();
+    await expect(panel.locator('[data-code]').first()).toBeHidden();
+    await panel.locator('#cli-cards input:visible').fill('synthetic-cli-key');
+    await panel.getByRole('button', { name: 'Connect Claude Code' }).click();
+    await expect(panel.locator('#cli-cards')).toContainText('Connected with your Anthropic API key');
+    await panel.locator('#cli-cards [data-logout]:visible').click();
+    await expect(panel.getByRole('button', { name: 'Connect Claude Code' })).toBeVisible();
+    await panel.unroute(cliRoute);
     const automation = panel.locator('#automation-form');
     await expect(automation.locator('[name=enabled]')).not.toBeChecked();
     await automation.locator('[name=primary]').selectOption('openai:personal');
