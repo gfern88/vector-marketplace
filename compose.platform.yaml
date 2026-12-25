@@ -45,6 +45,7 @@ services:
       VECTOR_PROJECT: ${VECTOR_PROJECT:-vector}
       VECTOR_GATEWAY: ${VECTOR_PROJECT:-vector}-gateway
       VECTOR_API_IMAGE: ${VECTOR_PROJECT:-vector}-api:local
+      VECTOR_CLI_IMAGE: ${VECTOR_PROJECT:-vector}-cli:local
       VECTOR_BROWSER_IMAGE: ${VECTOR_PROJECT:-vector}-browser:local
     volumes:
       - ${VECTOR_DOCKER_SOCKET:-/var/run/docker.sock}:/var/run/docker.sock
@@ -65,6 +66,12 @@ services:
       postgres: {condition: service_healthy}
       provisioner: {condition: service_healthy}
     environment:
+      VECTOR_CONNECTION_KEY: ${VECTOR_CONNECTION_KEY:?Run scripts/platform.sh}
+      GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-}
+      GOOGLE_CLIENT_SECRET: ${GOOGLE_CLIENT_SECRET:-}
+      MICROSOFT_CLIENT_ID: ${MICROSOFT_CLIENT_ID:-}
+      MICROSOFT_CLIENT_SECRET: ${MICROSOFT_CLIENT_SECRET:-}
+      MICROSOFT_TENANT_ID: ${MICROSOFT_TENANT_ID:-common}
       DATABASE_URL: postgresql://vector:${VECTOR_DB_PASSWORD}@postgres:5432/vector
       VECTOR_WORKER_CONTROL: "1"
       VECTOR_OSRM_URL: ${VECTOR_OSRM_URL:-}

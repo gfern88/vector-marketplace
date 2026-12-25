@@ -1,3 +1,32 @@
+dialog#au-dialog {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  overflow: visible;
+}
+dialog#au-dialog::backdrop {
+  background: transparent;
+}
+#au-dialog fieldset {
+  border: 1px solid #385561;
+  margin: 18px 0;
+  padding: 16px;
+  min-width: 0;
+}
+#au-dialog fieldset label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 12px 0;
+}
+#au-dialog fieldset input[type='checkbox'] {
+  width: 18px;
+  height: 18px;
+  flex: none;
+}
+#au-dialog fieldset button {
+  margin: 6px 8px 0 0;
+}
 #au-dialog .au-backdrop {
   position: fixed;
   inset: 0;

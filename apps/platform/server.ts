@@ -1,3 +1,4 @@
+import { registerConnections } from './connections.ts';
 import { estimateDeal } from '../api/australia.ts';
 import fastify from 'fastify';
 import staticFiles from '@fastify/static';
@@ -75,6 +76,7 @@ export async function gateway(pool: Pool, perform: Provisioner = provision) {
       disconnect(undefined, req.headers.cookie);
   });
   await registerAuth(app, pool);
+  registerConnections(app, pool, origin.origin, ready);
   app.get('/healthz', async () => {
     await pool.query('SELECT 1');
     return { ok: true };

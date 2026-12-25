@@ -48,10 +48,10 @@ class FakeDocker:
             action = argv[argv.index("--file") + 2]
             project = argv[argv.index("--project-name") + 1]
             if action == "up":
-                self.states[project] = {"api": "running", "browser": "running"}
+                self.states[project] = {"api": "running", "browser": "running", "cli": "running"}
             elif action == "stop":
                 if project in self.states:
-                    self.states[project] = {"api": "exited", "browser": "exited"}
+                    self.states[project] = {"api": "exited", "browser": "exited", "cli": "exited"}
             elif action == "down":
                 self.states.pop(project, None)
             return subprocess.CompletedProcess(argv, 0, "", "")

@@ -20,8 +20,18 @@ if [[ -z ${VECTOR_DB_PASSWORD:-} ]]; then
 fi
 [[ $VECTOR_DB_PASSWORD =~ ^[A-Za-z0-9_-]+$ ]] || { echo "Invalid database password format" >&2; exit 2; }
 export VECTOR_DB_PASSWORD
+if [[ -z ${VECTOR_CONNECTION_KEY:-} ]]; then
+  dir=${XDG_STATE_HOME:-$HOME/.local/state}/vector/$VECTOR_PROJECT
+  mkdir -p "$dir"
+  if [[ ! -e $dir/connection-key ]]; then
+    (umask 077; set -C; openssl rand -hex 32 > "$dir/connection-key")
+  fi
+  VECTOR_CONNECTION_KEY=$(<"$dir/connection-key")
+fi
+[[ $VECTOR_CONNECTION_KEY =~ ^[0-9a-fA-F]{64}$ ]] || { echo "Invalid connection key" >&2; exit 2; }
+export VECTOR_CONNECTION_KEY
 build() {
-  for service in browser api provisioner; do
+  for service in browser api provisioner cli; do
     docker build -f "docker/$service/Dockerfile" -t "$VECTOR_PROJECT-$service:local" .
   done
   docker build -f docker/platform/Dockerfile -t "$VECTOR_PROJECT-gateway:local" \
@@ -47,6 +57,24 @@ case ${1:-up} in
       docker compose exec -T gateway node apps/platform/bootstrap.ts "$2"
     fi
     ;;
+  cli-login)
+    [[ $# == 3 && -t 0 ]] || { echo 'Supply a member email and CLI in an interactive terminal.' >&2; exit 2; }
+    case "$3" in
+      codex) login=(codex login --device-auth) ;;
+      claude) login=(claude auth login) ;;
+      *) echo 'Choose codex or claude.' >&2; exit 2 ;;
+    esac
+    member=$(docker compose exec -T postgres psql -U vector -d vector -At -v ON_ERROR_STOP=1 -v email="$2" <<'SQL'
+SELECT u.id FROM users u JOIN workspaces w ON w.user_id=u.id
+WHERE u.email=lower(:'email') AND u.status='active' AND u.role='user' AND w.enabled AND w.state='running';
+SQL
+    )
+    [[ $member =~ ^[0-9a-f-]{36}$ ]] || { echo 'No running member workspace found.' >&2; exit 1; }
+    target=$(docker ps --filter "label=com.docker.compose.project=$VECTOR_PROJECT-${member//-/}" \
+      --filter label=com.docker.compose.service=cli --format '{{.ID}}')
+    [[ $target =~ ^[0-9a-f]{12}$ ]] || { echo 'No unique CLI container found.' >&2; exit 1; }
+    exec docker exec -it --user 1000:1000 "$target" "${login[@]}"
+    ;;
   down)
     # Remove ingress before tearing down workspaces. No persistent volume is removed.
     docker compose rm -sf gateway
@@ -61,5 +89,5 @@ for line in sys.stdin:
 '
     docker compose down
     ;;
-  *) echo 'Usage: scripts/platform.sh [build|up|bootstrap EMAIL|down]' >&2; exit 2 ;;
+  *) echo 'Usage: scripts/platform.sh [build|up|bootstrap EMAIL|cli-login EMAIL codex|cli-login EMAIL claude|down]' >&2; exit 2 ;;
 esac

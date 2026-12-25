@@ -10,7 +10,9 @@ export VECTOR_ADMIN_EMAIL=operator@example.invalid
 export VECTOR_SYNTHETIC_COMPANION=yes
 VECTOR_ADMIN_PASSWORD=$(openssl rand -hex 24)
 VECTOR_DB_PASSWORD=$(openssl rand -hex 32)
-export VECTOR_ADMIN_PASSWORD VECTOR_DB_PASSWORD
+VECTOR_CONNECTION_KEY=$(openssl rand -hex 32)
+export VECTOR_ADMIN_PASSWORD VECTOR_DB_PASSWORD VECTOR_CONNECTION_KEY
+unset GOOGLE_CLIENT_ID GOOGLE_CLIENT_SECRET MICROSOFT_CLIENT_ID MICROSOFT_CLIENT_SECRET
 export VECTOR_DOCKER_SOCKET=${VECTOR_DOCKER_SOCKET:-/var/run/docker.sock}
 export DOCKER_SOCKET_GID=$(stat -c %g "$VECTOR_DOCKER_SOCKET")
 export COMPOSE_FILE=compose.platform.yaml
@@ -21,7 +23,7 @@ cleanup() {
   docker compose down -v
   docker volume ls --format '{{.Name}} {{.Label "com.docker.compose.project"}}' |
     while read -r name owner; do
-      if [[ "$owner" =~ ^$project-[0-9a-f]{32}$ && "$name" =~ ^$project-[0-9a-f-]{36}-(bridge|chromium|data)$ ]]; then
+      if [[ "$owner" =~ ^$project-[0-9a-f]{32}$ && "$name" =~ ^$project-[0-9a-f-]{36}-(bridge|chromium|data|cli)$ ]]; then
         docker volume rm "$name"
       fi
     done

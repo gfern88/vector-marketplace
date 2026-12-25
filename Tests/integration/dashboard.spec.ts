@@ -87,6 +87,7 @@ test('Australian preferences survive reload and travel costs reduce the AUD deal
     energyPrice: 2,
   })) {
     await deal.locator('[name=' + key + ']').fill(String(value));
+    await expect(deal.locator('[name=' + key + ']')).toHaveValue(String(value));
   }
   const calculate = deal.getByRole('button', { name: 'Calculate deal' }),
     results = deal.locator('[data-result]');
@@ -117,4 +118,51 @@ test('Australian preferences survive reload and travel costs reduce the AUD deal
   await expect(settings.locator('[name=custom]')).toBeChecked();
   await expect(settings.locator('[name=postcode]')).toHaveValue('0800');
   await expect(deal.locator('[name=destination]')).toBeDisabled();
+});
+
+test('inventory travel actual persists and is counted once in sale profit', async ({ page }) => {
+  const name = `Travel lamp ${Date.now()}`;
+  await page.goto(base);
+  await page.getByRole('button', { name: 'Add inventory' }).click();
+  await page
+    .locator('#inv-paste')
+    .fill(`Item,Qty,Cost,Asking,Minimum,Category,Condition\n${name},1,40,80,60,Home,Good`);
+  await page.getByRole('button', { name: 'Preview rows' }).click();
+  await page.getByRole('button', { name: 'Add 1 item', exact: true }).click();
+  const card = page.locator('.inv-card').filter({ hasText: name });
+  await card.getByRole('button', { name: 'Travel & profit' }).click();
+  const deal = page.locator('#au-estimate');
+  for (const [key, value] of Object.entries({
+    resale: '80',
+    purchase: '40',
+    other: '0',
+    minProfit: '0',
+    roi: '0',
+    maxOffer: '100',
+  }))
+    await deal.locator(`[name=${key}]`).fill(value);
+  await deal.locator('[name=method]').selectOption('delivery');
+  await deal.locator('[name=fee]').fill('22');
+  await deal.locator('[name=feeType]').selectOption('actual');
+  await deal.getByRole('button', { name: 'Calculate deal' }).click();
+  await deal.getByRole('button', { name: 'Save travel to selected items' }).click();
+  await expect(deal.getByText('Saved to 1 item')).toBeVisible();
+  await page.locator('#au-dialog [data-close]').click();
+  await expect(card).toContainText('Travel $22');
+  await page.waitForTimeout(500);
+  await page.reload();
+  await expect(page.locator('.inv-card').filter({ hasText: name })).toContainText('Travel $22');
+  await page
+    .locator('.inv-card')
+    .filter({ hasText: name })
+    .getByRole('button', { name: 'Edit item' })
+    .click();
+  await page.getByRole('button', { name: 'Record sale' }).click();
+  await page.locator('#native-sale').getByRole('button', { name: 'Record sale' }).click();
+  await page.getByRole('button', { name: 'Analytics' }).click();
+  await expect(page.locator('#mp-business')).toContainText('$18');
+  await page.getByLabel('Actual trip total (A$)').fill('25');
+  page.once('dialog', (dialog) => dialog.accept());
+  await page.getByRole('button', { name: 'Update trip total' }).click();
+  await expect(page.locator('#mp-business')).toContainText('$15');
 });

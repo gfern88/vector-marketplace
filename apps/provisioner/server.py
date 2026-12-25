@@ -128,7 +128,7 @@ class WorkspaceProvisioner:
     def status(self, workspace: str) -> str:
         states: list[list[str]] = []
         project = self.project(workspace)
-        for service in ("api", "browser"):
+        for service in ("api", "browser", "cli"):
             result = self.runner([
                 "docker", "ps", "--all",
                 "--filter", f"label=com.docker.compose.project={project}",
@@ -143,13 +143,13 @@ class WorkspaceProvisioner:
                 if state:
                     services.append(state)
             states.append(services)
-        if not states[0] and not states[1]:
+        if not any(states):
             return "absent"
-        if states[0] == ["running"] and states[1] == ["running"]:
+        if all(service == ["running"] for service in states):
             attached = self._gateway_networks()
             return "running" if all(net in attached for net in self.network_names(workspace)) else "failed"
-        all_states = states[0] + states[1]
-        if len(states[0]) == 1 and len(states[1]) == 1 and all(s in {"exited", "dead"} for s in all_states):
+        all_states = [item for service in states for item in service]
+        if all(len(service) == 1 for service in states) and all(s in {"exited", "dead"} for s in all_states):
             return "stopped"
         if any(s in {"created", "restarting", "removing", "starting"} for s in all_states):
             return "starting"

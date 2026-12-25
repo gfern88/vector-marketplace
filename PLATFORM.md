@@ -1,6 +1,6 @@
 # Multi-user Linux preview
 
-This is a development deployment for one trusted Linux host on a private network or VPN. Use test accounts and synthetic inventory. The original macOS build and [single-user preview](LINUX.md) remain separate. The dashboard supports inventory, a sandboxed Chromium desktop and a server-side queue for individual find-only searches. The search flow has been tested with simulated listings. Live Facebook behaviour remains unverified. AI, seller contact, publication and calendars remain disabled.
+This is a development deployment for one trusted Linux host on a private network or VPN. Use test accounts and synthetic inventory. The original macOS build and [single-user preview](LINUX.md) remain separate. The dashboard supports inventory, a sandboxed Chromium desktop and a server-side queue for individual find-only searches. The search flow has been tested with simulated listings. Live Facebook behaviour remains unverified. Manual AI prompts and read-only calendar checks are available under **AI & calendars**. Seller contact, publication and automatic AI actions remain disabled.
 
 ## Start the host
 
@@ -30,8 +30,50 @@ The launcher generates a private database password at `$XDG_STATE_HOME/vector/<p
 1. Open **Location & costs**. Search by locality, state or four-digit postcode and choose the matching result. Check the suggested time zone, enter a radius in kilometres and indicate whether you can collect purchases. **Save preferences** stores these settings and the current transport fields in your private workspace. The pickup setting describes the buyer. Confirm seller availability separately.
 2. The [offline directory](packages/places/README.md) uses a pinned GeoNames extract. Coverage and time zone suggestions are approximate. Use **My locality is missing** for a manual area, enter a four-digit postcode and choose the time zone yourself. Known postal-only entries are unavailable for pickup. Manual areas have no coordinates.
 3. Enter AUD values for one item, including non-travel expenses and your own limits. For petrol, diesel or EV, enter consumption per 100 km, energy price and both driving legs. Optional costs include wear, parking, tolls and time. For Uber Parcel or another courier, enter the fee as an estimate, quote or actual cost. No booking or quote request is sent.
-4. **Calculate deal** splits travel costs across the specified item count. The first items receive any remaining cents. The first share is used for profit, return and the maximum offer. Unknown transport costs leave those values unknown. The calculator does not write back to inventory, change buying limits or send offers.
+4. **Calculate deal** splits travel costs across the specified item count. The first items receive any remaining cents. The first share is used for profit, return and the maximum offer. Unknown transport costs leave those values unknown. Use **Travel & profit** in inventory to save an allocation. The calculator never changes buying limits or sends offers.
 5. Older unmarked Linux data requires confirmation that all amounts are already AUD. Confirmation backs up the snapshot and adds a currency marker. Cancel for an original download. Explicit foreign-currency data is blocked for review. There is no exchange-rate conversion.
+
+## Sourcing and trip accounting
+
+- From a completed **Find listings** result, choose **Calculate deal**. Enter your own prices and costs. To create a stock record, explicitly confirm acquisition and save the item. Verify the listing and seller separately.
+- For stock with quantity one, open **Travel & profit**. Enter the item count and select the same number of inventory records after calculating. A shared trip splits the total in cents, giving remainder cents to the lowest item IDs first. Estimates inform the deal calculation. Sales with estimated travel show incomplete profit until an actual total is recorded.
+- Before sale, save the actual delivery fee or actual pickup total to replace an estimate. If nothing was collected, **Record unsuccessful trip** records the actual cost once against that group and clears its item allocations. It does not remove stock records.
+- After sale, use **Analytics** to correct the actual total for the original group. The adjustment replaces only the travel component of each sale. If the group membership no longer matches its ledger, review it manually. Keep group membership and quantities unchanged after allocation. Multi-quantity rows do not have a trip editor.
+- The standalone calculator is for comparing scenarios. Only explicit inventory saves persist a trip. Market searches remain find-only.
+
+## Provider setup
+
+The platform launcher creates a 32-byte connection key in the project state directory alongside the database password. Protect and back up `connection-key` separately from PostgreSQL. An operator may instead supply a stable 64-hex-digit `VECTOR_CONNECTION_KEY`. Losing it requires reconnecting providers. The gateway encrypts API credentials and calendar tokens with owner and provider context. They are outside inventory snapshots. Docker administrators remain trusted. Do not log request bodies, OAuth callback query strings or authorization headers at the reverse proxy.
+
+### OpenAI and Anthropic
+
+Administrators open **Connections** on the account page to configure a shared provider. Members use **AI & calendars** for personal providers. Supply a model identifier supported by the account and an explicit daily request cap. The gateway uses OpenAI Responses or Anthropic Messages. Each manual prompt requires a billing selection. Only the submitted prompt text is sent. A saved configuration is verified on its first real request.
+
+Shared caps cover all members together. Each personal cap belongs to its owner. Attempts are reserved before dispatch, reset at UTC midnight and include failed requests. Removing and re-adding a connection does not reset usage. These are request limits, not AUD spend limits. Provider fallback is off. No AI runs automatically against listings, conversations or inventory.
+
+### Codex and Claude Code
+
+Each workspace has a separate runner, an outbound network and a persistent CLI home. No inventory, browser session, Docker socket or shared provider credentials are mounted there. The host operator starts sign-in from an interactive terminal for the running member workspace. Replace the example address with the member’s email and choose the relevant command.
+
+```sh
+./scripts/platform.sh cli-login member@example.invalid codex
+./scripts/platform.sh cli-login member@example.invalid claude
+```
+
+The member completes the provider login privately. No password, OAuth code or subscription token belongs in chat. Reload **AI & calendars** to see status or sign out. Prompts run one at a time per workspace with standard input and fixed CLI arguments. CLI billing and usage limits are controlled by the signed-in provider. Archive retains the session volume. Sign out before retiring the workspace.
+
+### Google Calendar and Microsoft Outlook
+
+Register each provider as a web application and use the exact HTTPS origin from `PUBLIC_ORIGIN`. Configure the gateway environment before `./scripts/platform.sh up`. Keep the same settings for later rebuilds.
+
+| Provider | Operator environment | Redirect path | Delegated access |
+| --- | --- | --- | --- |
+| Google | `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | `/account/google.html` | [Calendar free/busy](https://developers.google.com/workspace/calendar/api/v3/reference/freebusy/query) |
+| Microsoft | `MICROSOFT_CLIENT_ID`, `MICROSOFT_CLIENT_SECRET`, optional `MICROSOFT_TENANT_ID` (defaults to `common`) | `/account/microsoft.html` | [Calendars.ReadBasic](https://learn.microsoft.com/en-us/graph/api/calendar-list-calendarview?view=graph-rest-1.0), offline_access |
+
+Enable the Google Calendar API and configure the OAuth consent screen. Select supported Microsoft account types to match the tenant setting. Members connect each calendar from their own signed-in browser. OAuth requests use one-time state, a ten-minute expiry and PKCE. Disconnect removes the local authorization. Revoke any remaining grant in the provider account separately.
+
+Save a workspace time zone under **Location & costs**. Enter the proposed pickup start and end in that zone plus outbound and return minutes. Ambiguous or skipped daylight-saving times require another selection. The server checks the buffered interval on all connected primary calendars. A busy period, incomplete response or provider failure prevents a free result. Google supplies busy periods. Outlook is queried for cancellation and availability fields only. No event details are stored. This is a point-in-time check. Weekly scheduling, event creation, reminders, rescheduling and cancellation are outside this preview.
 
 ## Optional driving routes
 
@@ -63,7 +105,7 @@ One worker starts with each workspace API process. It acquires the workspace soc
 - PostgreSQL stores accounts, Argon2id password hashes, invitation and session digests, throttling records, workspace state and a lifecycle audit trail. Sessions expire after 12 hours. Cookies use HttpOnly, SameSite Strict and Secure over HTTPS. Rate limiting uses the immediate peer address, which may be shared behind a proxy.
 - One gateway resolves the workspace UUID from the signed-in account. A dashboard header detects stale tabs. Desktop tickets last 30 seconds, are single use and require the matching session and origin. The gateway checks active desktop sessions periodically and closes them on logout or suspension.
 - The provisioner accepts a restricted set of actions over a private Unix socket. It has no network interface beyond loopback. **Access to the Docker socket is equivalent to host administration.** Only this service mounts it. Protect the checkout, images, host and socket. Review browser egress rules before inviting anyone. Chromium can reach destinations accessible from its Docker network, including private services unless the host firewall restricts them.
-- Each UUID gets its own Compose project with an API and Chromium, separate networks, a SQLite volume, a Chromium profile volume and a native-messaging socket volume. noVNC readiness requires a Chromium window. No workspace ports are published. The gateway joins each pair of networks. Host capacity and Docker's available address pools limit concurrency. There are no per-workspace resource quotas yet.
+- Each UUID gets its own Compose project with an API, Chromium and a CLI runner, separate networks, a SQLite volume, a Chromium profile volume, a CLI session volume and a native-messaging socket volume. noVNC readiness requires a Chromium window. No workspace ports are published. The gateway joins each pair of networks. Host capacity and Docker's available address pools limit concurrency. There are no per-workspace resource quotas yet.
 - If provisioning fails, check Docker capacity, networks, image availability, Chromium namespace permissions and host security logs before retrying. Keep the Chromium sandbox and host security policy enabled. A successful local test does not establish reliability against Facebook.
 
 ## Verification

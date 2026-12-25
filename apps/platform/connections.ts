@@ -1,0 +1,85 @@
+import { createCipheriv, createDecipheriv, randomBytes } from 'node:crypto';
+import type { FastifyInstance } from 'fastify';
+import type { Pool } from 'pg';
+import { currentUser } from './auth.ts';
+import { aiConnections } from './ai.ts';
+import { calendars } from './calendars.ts';
+
+export function credentialStore(hex: string) {
+  if (!/^[a-fA-F0-9]{64}$/.test(hex)) throw Error('Invalid connection key.');
+  const key = Buffer.from(hex, 'hex');
+  function seal(owner: string, plain: string) {
+    const nonce = randomBytes(12);
+    const cipher = createCipheriv('aes-256-gcm', key, nonce);
+    cipher.setAAD(Buffer.from(owner));
+    const content = Buffer.concat([cipher.update(plain, 'utf8'), cipher.final()]);
+    return Buffer.concat([nonce, cipher.getAuthTag(), content]).toString('base64url');
+  }
+  function open(owner: string, encoded: string) {
+    const data = Buffer.from(encoded, 'base64url');
+    if (data.length < 28) throw Error('Invalid connection data.');
+    const cipher = createDecipheriv('aes-256-gcm', key, data.subarray(0, 12));
+    cipher.setAAD(Buffer.from(owner));
+    cipher.setAuthTag(data.subarray(12, 28));
+    return Buffer.concat([cipher.update(data.subarray(28)), cipher.final()]).toString('utf8');
+  }
+  return { seal, open };
+}
+
+export function registerConnections(
+  app: FastifyInstance,
+  pool: Pool,
+  origin: string,
+  ready: (id: string) => Promise<boolean>,
+) {
+  const store = process.env.VECTOR_CONNECTION_KEY ? credentialStore(process.env.VECTOR_CONNECTION_KEY) : null;
+  const ai = store && aiConnections(pool, store.seal, store.open);
+  const calendar = store && calendars(pool, store.seal, store.open, origin);
+  app.post<{ Params: { kind: string } }>(
+    '/api/v1/connections/:kind',
+    { bodyLimit: 32768 },
+    async (req, reply) => {
+      const user = await currentUser(pool, req.headers.cookie);
+      if (!user) return reply.code(401).send({ error: 'Sign in to continue.' });
+      const { kind } = req.params;
+      if (req.headers['x-vector-workspace'] !== user.id || (user.role === 'admin' && kind !== 'ai'))
+        return reply.code(403).send({ error: 'Account changed. Reload the page.' });
+      if (user.role === 'user' && !(await ready(user.id)))
+        return reply.code(409).send({ error: 'Workspace unavailable.' });
+      if (!req.body || typeof req.body !== 'object' || Array.isArray(req.body))
+        return reply.code(400).send({ error: 'Invalid request.' });
+      const args = req.body as Record<string, unknown>;
+      if (kind === 'cli') {
+        try {
+          const response = await fetch('http://cli-' + user.id + ':4100/', {
+            method: 'POST',
+            redirect: 'error',
+            headers: { 'content-type': 'application/json' },
+            body: JSON.stringify(args),
+            signal: AbortSignal.timeout(100000),
+          });
+          if (response.ok) return await response.json();
+        } catch {
+          /* Never relay upstream diagnostics. */
+        }
+        return reply
+          .code(503)
+          .send({ error: 'CLI unavailable. Check sign-in or wait for your current request to finish.' });
+      }
+      const run = kind === 'ai' ? ai : kind === 'calendar' ? calendar : null;
+      if (!run) return reply.code(503).send({ error: 'Connection service unavailable.' });
+      try {
+        return await run(user, args);
+      } catch {
+        return reply
+          .code(400)
+          .send({
+            error:
+              kind === 'ai'
+                ? 'Check your provider, model, credential and remaining daily requests.'
+                : 'Could not verify the calendar. Reconnect and review availability manually.',
+          });
+      }
+    },
+  );
+}

@@ -71,6 +71,49 @@ test('two isolated workspaces, live desktop revocation and persistent inventory'
     await admin.goto(base + '/account/');
     await expect(admin.locator('#users')).toContainText(first.email);
     await admin.screenshot({ path: 'build/platform-admin.png' });
+    const adminId = (await (await get(admin, 'auth/me')).json()).user.id;
+    expect((await post(admin, 'connections/calendar', { action: 'status' }, adminId)).status()).toBe(403);
+    expect((await post(a, 'connections/cli', { action: 'status' }, second.id)).status()).toBe(403);
+    expect((await post(a, 'connections/calendar', { action: 'status' }, second.id)).status()).toBe(403);
+    const credential = {
+      action: 'save',
+      provider: 'openai',
+      source: 'personal',
+      model: 'fixture-model',
+      apiKey: randomUUID(),
+      dailyCap: 3,
+    };
+    expect((await post(a, 'connections/ai', { ...credential, source: 'shared' }, first.id)).ok()).toBeFalsy();
+    expect((await post(a, 'connections/ai', credential, first.id)).ok()).toBeTruthy();
+    const status = async (page: Page, id: string) =>
+      (await (await post(page, 'connections/ai', { action: 'status' }, id)).json()).connections;
+    expect(await status(b, second.id)).toEqual([]);
+    const own = await status(a, first.id);
+    expect(own[0].model).toBe('fixture-model');
+    expect(JSON.stringify(own)).not.toContain(credential.apiKey);
+    const panel = a;
+    await panel.goto(base + '/account/integrations.html');
+    await expect(panel.locator('#cli-cards .integration-badge')).toHaveText(['Unavailable', 'Unavailable'], {
+      timeout: 15000,
+    });
+    await expect(panel.locator('#calendars')).toContainText('Google Calendar');
+    await expect(panel.locator('#calendars')).toContainText('Microsoft Outlook');
+    await expect(panel.locator('#api-connections input[name=model]').first()).toHaveValue('fixture-model');
+    await panel.setViewportSize({ width: 390, height: 844 });
+    expect(await panel.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+    await panel.screenshot({ path: 'build/integrations-mobile.png', fullPage: true });
+    await a.setViewportSize({ width: 1280, height: 800 });
+    await a.goto(base + '/');
+    expect(
+      (
+        await post(
+          a,
+          'connections/ai',
+          { action: 'remove', provider: 'openai', source: 'personal' },
+          first.id,
+        )
+      ).ok(),
+    ).toBeTruthy();
     const name = 'Fixture lamp ' + Date.now();
     await a.getByRole('button', { name: 'Add inventory' }).click();
     await a
@@ -175,6 +218,28 @@ test('two isolated workspaces, live desktop revocation and persistent inventory'
         await a.getByRole('button', { name: 'Find listings', exact: true }).click();
         await expect(dialog).toContainText('Fixture desk result');
         await a.screenshot({ path: 'build/worker-desktop.png' });
+        await dialog.getByRole('button', { name: 'Calculate deal' }).first().click();
+        const deal = a.locator('#au-estimate');
+        await expect(deal).toContainText('Fixture desk result');
+        await deal.locator('[name=method]').selectOption('delivery');
+        await deal.locator('[name=feeType]').selectOption('actual');
+        for (const [key, value] of Object.entries({
+          resale: 120,
+          purchase: 60,
+          other: 4,
+          minProfit: 20,
+          roi: 25,
+          maxOffer: 90,
+          fee: 18,
+        }))
+          await deal.locator('[name=' + key + ']').fill(String(value));
+        await deal.getByRole('button', { name: 'Calculate deal' }).click();
+        await expect(deal.locator('[data-result]')).toContainText('Profit $38.00');
+        await deal.locator('[data-acquired]').check();
+        await deal.getByRole('button', { name: 'Save item and travel to inventory' }).click();
+        await expect.poll(() => load(a, first.id)).toContain('Fixture desk result');
+        await expect.poll(() => load(a, first.id)).toContain('"shareCents":1800');
+        await a.getByRole('button', { name: 'Close', exact: true }).click();
         await b.goto(base + '/');
       } finally {
         fixture.stdin.end();

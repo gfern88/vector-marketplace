@@ -266,6 +266,19 @@
                 li.append(label);
               }
             } catch {}
+            if (window.openAustralia && window.vectorTravel) {
+              const calculate = document.createElement('button');
+              calculate.type = 'button';
+              calculate.textContent = 'Calculate deal';
+              calculate.onclick = () => {
+                panel.querySelector('[data-close]').click();
+                window.openAustralia(
+                  (args) => request({ id: 'au-' + crypto.randomUUID(), method: 'australia', args }),
+                  { item },
+                );
+              };
+              li.append(' ', calculate);
+            }
             list.append(li);
           }
           card.append(list);
@@ -366,6 +379,11 @@
       account.textContent = 'Account';
       Object.assign(account.style, { color: '#a6fff2', fontWeight: '600', marginLeft: '18px' });
       notice.append(account);
+      const integrations = document.createElement('a');
+      integrations.href = '/account/integrations.html';
+      integrations.textContent = 'AI & calendars';
+      Object.assign(integrations.style, { color: '#a6fff2', fontWeight: '600', marginLeft: '18px' });
+      notice.append(integrations);
       const logout = document.createElement('button');
       logout.type = 'button';
       logout.textContent = 'Sign out';

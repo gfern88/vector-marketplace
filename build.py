@@ -46,6 +46,11 @@ def build_linux(html):
     # The native bundle remains Canadian. Remove its demo map and localise
     # only the Linux build, including exported workspace metadata.
     page = html.replace('</head>', '<link rel="stylesheet" href="australia.css"><script src="australia.js"></script><script src="linux.js"></script></head>', 1)
+    page = page.replace("render();$$('[data-boot]')", (ROOT/'Web/travel.js').read_text() + "\nrender();$$('[data-boot]')", 1)
+    page = page.replace('costKnown:r.costKnown!==false,cost:qty*r.offer+costs,date:', "travelGroup:r.travel?.group,travelCents:r.travel?.shareCents,baseCostKnown:r.costKnown!==false,costKnown:r.costKnown!==false&&(!r.travel||r.travel.kind==='actual'),cost:qty*(r.offer+(r.costs||0))+costs+(r.travel?.shareCents||0)/100,date:")
+    page = page.replace('a+r.qty*r.offer,0),metrics=', 'a+r.qty*(r.offer+(r.costs||0))+(r.travel?.shareCents||0)/100,0),metrics=')
+    page = page.replace('profit=r=>r.resale-r.offer-r.costs', 'profit=r=>r.resale-r.offer-r.costs-(r.travel?.shareCents||0)/100')
+    page = page.replace("money(received-cost))", "money(received-cost-Object.values(nativeState.travelExpenses||{}).reduce((a,n)=>a+n,0)/100))")
     page = re.sub(r'(<script id="mp-geo-data" type="application/json">).*?(</script>)', r'\g<1>{}\2', page, flags=re.S)
     page = re.sub(r'function renderMap\(\)\{.*?(?=function financeData\(\))', '', page, count=1, flags=re.S)
     page = page.replace('Toronto, ON', '').replace("'Toronto'", "''").replace('CAD', 'AUD')

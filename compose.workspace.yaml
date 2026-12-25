@@ -1,5 +1,25 @@
 # One isolated API + Chromium pair per UUID. The provisioner supplies all variables.
 services:
+  cli:
+    image: ${VECTOR_CLI_IMAGE:-vector-cli:local}
+    user: "1000:1000"
+    restart: unless-stopped
+    read_only: true
+    init: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    pids_limit: 192
+    tmpfs: ["/tmp:rw,nosuid,size=128m"]
+    volumes: ["cli-home:/sessions"]
+    networks:
+      workspace-api:
+        aliases: ["cli-${VECTOR_WORKSPACE}"]
+      cli-outbound: {}
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:4100/healthz').then(r=>process.exit(r.ok?0:1))"]
+      interval: 5s
+      timeout: 3s
+      retries: 12
   api:
     image: ${VECTOR_API_IMAGE:?VECTOR_API_IMAGE is required}
     user: "1000:1000"
@@ -72,6 +92,7 @@ services:
           - browser-${VECTOR_WORKSPACE:?VECTOR_WORKSPACE is required}
 
 networks:
+  cli-outbound: {}
   workspace-api:
     name: ${VECTOR_PROJECT:?VECTOR_PROJECT is required}-${VECTOR_WORKSPACE:?VECTOR_WORKSPACE is required}-api
     internal: true
@@ -79,6 +100,8 @@ networks:
     name: ${VECTOR_PROJECT:?VECTOR_PROJECT is required}-${VECTOR_WORKSPACE:?VECTOR_WORKSPACE is required}-browser
 
 volumes:
+  cli-home:
+    name: ${VECTOR_PROJECT}-${VECTOR_WORKSPACE}-cli
   workspace-data:
     name: ${VECTOR_PROJECT:?VECTOR_PROJECT is required}-${VECTOR_WORKSPACE:?VECTOR_WORKSPACE is required}-data
   chromium-profile:

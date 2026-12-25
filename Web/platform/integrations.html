@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Marketplace AI · Integrations</title>
+    <link rel="stylesheet" href="/account/style.css" />
+    <link rel="stylesheet" href="/account/integrations.css" />
+    <script src="/account/calendar.js" defer></script>
+    <script src="/account/integrations.js" defer></script>
+  </head>
+  <body>
+    <div class="shell">
+      <header class="top">
+        <a class="brand" href="/account/"
+          ><span class="brand-mark" aria-hidden="true"></span><span>MARKETPLACE AI</span></a
+        >
+        <a class="integrations-back" href="/account/">Back to account</a>
+      </header>
+      <main class="integrations">
+        <header class="integrations-heading">
+          <h1>Integrations</h1>
+          <p id="integration-session">Loading your account…</p>
+        </header>
+        <p id="integration-status" role="status" aria-live="polite"></p>
+        <div id="integration-controls" hidden>
+          <section class="integration-section" aria-labelledby="api-heading">
+            <div class="integration-section-heading">
+              <h2 id="api-heading">AI providers</h2>
+              <p id="billing-description"></p>
+            </div>
+            <div id="api-connections" class="integration-grid"></div>
+            <div id="shared-connections" class="integration-grid" hidden></div>
+          </section>
+          <section class="integration-section" id="cli-connections" aria-labelledby="cli-heading" hidden>
+            <div class="integration-section-heading">
+              <h2 id="cli-heading">AI command-line tools</h2>
+              <p>
+                Ask the host operator to start sign-in for your workspace. Complete the provider login
+                yourself.
+              </p>
+            </div>
+            <div id="cli-cards" class="integration-grid"></div>
+          </section>
+          <section class="integration-section integration-panel" aria-labelledby="prompt-heading">
+            <h2 id="prompt-heading">Try a prompt</h2>
+            <p>Your prompt goes to the provider and billing source you choose.</p>
+            <form id="integration-prompt-form" class="integration-form">
+              <label>Provider and billing source<select name="connection" required></select></label>
+              <label
+                >Prompt<textarea
+                  name="prompt"
+                  rows="4"
+                  maxlength="4000"
+                  placeholder="Enter a prompt"
+                  required
+                ></textarea>
+              </label>
+              <div class="integration-actions"><button type="submit">Send prompt</button></div>
+            </form>
+            <pre id="integration-output" aria-live="polite" hidden></pre>
+          </section>
+          <section id="calendars" hidden></section>
+        </div>
+      </main>
+    </div>
+    <template id="api-card">
+      <article class="integration-panel">
+        <div class="integration-card-heading">
+          <h3></h3>
+          <span class="integration-badge"></span>
+        </div>
+        <p class="integration-details"></p>
+        <form class="integration-form">
+          <label>Model<input name="model" required maxlength="128" autocomplete="off" /></label>
+          <label
+            >API key<input
+              name="apiKey"
+              type="password"
+              required
+              maxlength="512"
+              autocomplete="off"
+              spellcheck="false"
+          /></label>
+          <label
+            >Daily request cap<input
+              name="dailyCap"
+              type="number"
+              min="1"
+              max="1000"
+              step="1"
+              value="100"
+              required
+          /></label>
+          <div class="integration-actions">
+            <button type="submit">Save connection</button>
+            <button type="button" class="integration-secondary" data-remove hidden>Remove</button>
+          </div>
+        </form>
+      </article>
+    </template>
+    <template id="cli-card">
+      <article class="integration-panel">
+        <div class="integration-card-heading">
+          <h3></h3>
+          <span class="integration-badge"></span>
+        </div>
+        <div class="integration-actions">
+          <button type="button" class="integration-secondary" data-logout>Sign out</button>
+        </div>
+      </article>
+    </template>
+  </body>
+</html>

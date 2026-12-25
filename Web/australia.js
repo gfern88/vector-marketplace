@@ -27,22 +27,46 @@
     if (!Number.isSafeInteger(n)) throw Error('Check ' + name + '.');
     return n;
   };
-  window.openAustralia = async (call) => {
+  window.openAustralia = async (call, context = {}) => {
     if (document.getElementById('au-dialog')) return;
     const previous = document.activeElement,
-      overlay = document.createElement('div');
+      overlay = document.createElement('dialog');
     overlay.id = 'au-dialog';
-    overlay.innerHTML = `<div class="au-backdrop"><section class="au-panel" role="dialog" aria-modal="true" aria-labelledby="au-title"><header><div><span class="au-eyebrow">AUSTRALIAN WORKSPACE</span><h2 id="au-title">Location & deal calculator</h2><p>Set your search area and compare a deal in Australian dollars.</p></div><button type="button" data-close aria-label="Close">✕</button></header><p class="au-error" role="alert"></p><form id="au-settings"><h3>Search area</h3><p>Choose a locality and match its radius in Marketplace. Locality centres are approximate. Data from <a href="https://www.geonames.org/" target="_blank" rel="noreferrer">GeoNames</a> · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noreferrer">CC BY 4.0</a>, adapted for this directory.</p><div class="au-grid"><label>Find home suburb or postcode<input name="homeSearch" autocomplete="off" placeholder="Search locality"></label><label>Home location<select name="home"><option value="">Select a location</option></select></label><label>Time zone<select name="timezone" required><option value="">Select a time zone</option></select></label><label>Search radius (km)<input name="radius" type="number" min="1" max="500" required></label></div><label class="au-check"><input name="custom" type="checkbox"> My locality is missing</label><div data-manual hidden><p>Unverified area. Choose the time zone above and enter driving distances manually.</p><div class="au-grid"><label>Locality name<input name="locality" maxlength="80"></label><label>State or territory<select name="region"><option value="">Choose</option><option>ACT</option><option>NSW</option><option>NT</option><option>QLD</option><option>SA</option><option>TAS</option><option>VIC</option><option>WA</option></select></label><label>Postcode<input name="postcode" inputmode="numeric" maxlength="4"></label></div></div><label class="au-check"><input name="pickup" type="checkbox"> I can collect purchases locally</label><button class="au-primary" type="submit">Save preferences</button><span data-saved role="status"></span></form><form id="au-estimate"><h3>Deal calculator</h3><p>Enter expenses and limits for one item. The trip cost is shared across all items. Blank optional extras are excluded.</p><div class="au-grid"><label>Transport method<select name="method"><option value="petrol">Petrol</option><option value="diesel">Diesel</option><option value="ev-home">EV · home charging</option><option value="ev-public">EV · public charging</option><option value="delivery">Manual delivery / Uber Parcel</option></select></label><label>Items sharing trip<input name="itemCount" type="number" min="1" max="100" step="1" value="1" required></label><label>Resale value (A$)<input name="resale" inputmode="decimal" required></label><label>Purchase price (A$)<input name="purchase" inputmode="decimal" required></label><label>Other expenses (A$)<input name="other" inputmode="decimal" required></label><label>Minimum profit (A$)<input name="minProfit" inputmode="decimal" required></label><label>Minimum return (%)<input name="roi" type="number" min="0" step="0.01" required></label><label>Maximum offer (A$)<input name="maxOffer" inputmode="decimal" required></label></div><div data-driving><h4>Pickup route & vehicle</h4><p>Select a destination for estimated road distances from your saved home locality, or enter both legs manually. Verify the actual pickup point separately.</p><div class="au-grid"><label>Find destination<input name="destinationSearch" autocomplete="off" placeholder="Search locality"></label><label>Destination for automatic route<select name="destination"><option value="">Use manual distance</option></select></label><label>Outbound distance (km)<input name="outbound" type="number" min="0" step="0.001"></label><label>Return distance (km)<input name="return" type="number" min="0" step="0.001"></label><label>Consumption (litres or kWh / 100 km)<input name="energy" type="number" min="0" step="0.001"></label><label>Energy price (A$ / litre or kWh)<input name="energyPrice" inputmode="decimal"></label></div></div><div data-delivery hidden><h4>Delivery</h4><div class="au-grid"><label>Delivery fee (A$)<input name="fee" inputmode="decimal"></label><label>Fee type<select name="feeType"><option value="estimate">Estimate</option><option value="quote">Quote</option><option value="actual">Actual</option></select></label></div></div><details><summary>Additional transport costs</summary><div class="au-grid"><label>Wear (A$ / km; pickup only)<input name="wear" inputmode="decimal"></label><label>Time (minutes)<input name="minutes" type="number" min="0" step="1"></label><label>Time rate (A$ / hour)<input name="hourly" inputmode="decimal"></label><label>Parking (A$; pickup only)<input name="parking" inputmode="decimal"></label><label>Tolls (A$; pickup only)<input name="tolls" inputmode="decimal"></label></div></details><button class="au-primary" type="submit">Calculate deal</button><div data-result role="status"></div></form></section></div>`;
+    overlay.innerHTML = `<div class="au-backdrop"><section class="au-panel" role="dialog" aria-modal="true" aria-labelledby="au-title"><header><div><span class="au-eyebrow">AUSTRALIAN WORKSPACE</span><h2 id="au-title">Location & deal calculator</h2><p>Set your search area and compare a deal in Australian dollars.</p></div><button type="button" data-close aria-label="Close">✕</button></header><p class="au-error" role="alert"></p><form id="au-settings"><h3>Search area</h3><p>Choose a locality and match its radius in Marketplace. Locality centres are approximate. Data from <a href="https://www.geonames.org/" target="_blank" rel="noreferrer">GeoNames</a> · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noreferrer">CC BY 4.0</a>, adapted for this directory.</p><div class="au-grid"><label>Find home suburb or postcode<input name="homeSearch" autocomplete="off" placeholder="Search locality"></label><label>Home location<select name="home"><option value="">Select a location</option></select></label><label>Time zone<select name="timezone" required><option value="">Select a time zone</option></select></label><label>Search radius (km)<input name="radius" type="number" min="1" max="500" required></label></div><label class="au-check"><input name="custom" type="checkbox"> My locality is missing</label><div data-manual hidden><p>Unverified area. Choose the time zone above and enter driving distances manually.</p><div class="au-grid"><label>Locality name<input name="locality" maxlength="80"></label><label>State or territory<select name="region"><option value="">Choose</option><option>ACT</option><option>NSW</option><option>NT</option><option>QLD</option><option>SA</option><option>TAS</option><option>VIC</option><option>WA</option></select></label><label>Postcode<input name="postcode" inputmode="numeric" maxlength="4"></label></div></div><label class="au-check"><input name="pickup" type="checkbox"> I can collect purchases locally</label><button class="au-primary" type="submit">Save preferences</button><span data-saved role="status"></span></form><form id="au-estimate"><h3>Deal calculator</h3><p>Enter expenses and limits for one item. The trip cost is shared across all items. Blank optional extras are excluded.</p><div class="au-grid"><label>Transport method<select name="method"><option value="petrol">Petrol</option><option value="diesel">Diesel</option><option value="ev-home">EV · home charging</option><option value="ev-public">EV · public charging</option><option value="delivery">Manual delivery / Uber Parcel</option></select></label><label>Items sharing trip<input name="itemCount" type="number" min="1" max="100" step="1" value="1" required></label><label>Resale value (A$)<input name="resale" inputmode="decimal" required></label><label>Purchase price (A$)<input name="purchase" inputmode="decimal" required></label><label>Other expenses (A$)<input name="other" inputmode="decimal" required></label><label>Minimum profit (A$)<input name="minProfit" inputmode="decimal" required></label><label>Minimum return (%)<input name="roi" type="number" min="0" step="0.01" required></label><label>Maximum offer (A$)<input name="maxOffer" inputmode="decimal" required></label></div><div data-driving><h4>Pickup route & vehicle</h4><p>Select a destination for estimated road distances from your saved home locality, or enter both legs manually. Verify the actual pickup point separately.</p><div class="au-grid"><label>Find destination<input name="destinationSearch" autocomplete="off" placeholder="Search locality"></label><label>Destination for automatic route<select name="destination"><option value="">Use manual distance</option></select></label><label>Outbound distance (km)<input name="outbound" type="number" min="0" step="0.001"></label><label>Return distance (km)<input name="return" type="number" min="0" step="0.001"></label><label>Consumption (litres or kWh / 100 km)<input name="energy" type="number" min="0" step="0.001"></label><label>Energy price (A$ / litre or kWh)<input name="energyPrice" inputmode="decimal"></label><label>Actual total trip cost (A$, optional)<input name="actualTrip" inputmode="decimal"></label></div></div><div data-delivery hidden><h4>Delivery</h4><div class="au-grid"><label>Delivery fee (A$)<input name="fee" inputmode="decimal"></label><label>Fee type<select name="feeType"><option value="estimate">Estimate</option><option value="quote">Quote</option><option value="actual">Actual</option></select></label></div></div><details><summary>Additional transport costs</summary><div class="au-grid"><label>Wear (A$ / km; pickup only)<input name="wear" inputmode="decimal"></label><label>Time (minutes)<input name="minutes" type="number" min="0" step="1"></label><label>Time rate (A$ / hour)<input name="hourly" inputmode="decimal"></label><label>Parking (A$; pickup only)<input name="parking" inputmode="decimal"></label><label>Tolls (A$; pickup only)<input name="tolls" inputmode="decimal"></label></div></details><button class="au-primary" type="submit">Calculate deal</button><div data-result role="status"></div></form></section></div>`;
     document.body.append(overlay);
+    overlay.showModal?.();
+    overlay.addEventListener('cancel', (e) => {
+      e.preventDefault();
+      close();
+    });
+    if (context.item) {
+      const intro = overlay.querySelector('#au-estimate h3');
+      const description = document.createElement('p');
+      description.textContent = 'Listing: ' + String(context.item.title || 'Marketplace item');
+      intro.after(description);
+    }
     const panel = overlay.querySelector('.au-panel'),
       settings = overlay.querySelector('#au-settings'),
       form = overlay.querySelector('#au-estimate'),
       error = overlay.querySelector('.au-error');
+    const candidates = window.vectorTravel?.items() || [];
+    const existingGroup = candidates.find((x) => x.id === context.rowId)?.group;
+    if (existingGroup)
+      form.elements.itemCount.value = String(candidates.filter((x) => x.group === existingGroup).length);
+    if (context.rowId) {
+      const row = candidates.find((x) => x.id === context.rowId);
+      if (row) {
+        form.elements.purchase.value = String(row.offer);
+        form.elements.resale.value = String(row.resale);
+        form.elements.other.value = String(row.other);
+      }
+    }
     let homeId = '',
       homeResults = [],
       savedHomeId = '',
       revision = 0;
     const close = () => {
+      overlay.close?.();
       overlay.remove();
       previous?.focus();
     };
@@ -145,12 +169,14 @@
         returnMetres: optional(form, 'return', 1000),
         energyMilliUnitsPer100Km: optional(form, 'energy', 1000),
         energyCentsPerUnit: amount(form, 'energyPrice'),
+        recorded: amount(form, 'actualTrip') === null ? {} : { actual: amount(form, 'actualTrip') },
         wear: { enabled: wear !== null, centsPerKm: wear },
         time,
         parking: { enabled: parking !== null, cents: parking },
         tolls: { enabled: tolls !== null, cents: tolls },
       };
     };
+    settings.inert = form.inert = true;
     try {
       const data = await call({ action: 'status' }),
         p = data.settings || {};
@@ -172,7 +198,7 @@
       settings.elements.timezone.value = p.timezone || '';
       settings.elements.radius.value = p.radiusKm ?? '';
       settings.elements.pickup.checked = !!p.pickup;
-      const saved = p.profile;
+      const saved = candidates.find((x) => x.id === context.rowId)?.profile || p.profile;
       if (saved) {
         form.elements.method.value = saved.method || 'petrol';
         if (saved.energyMilliUnitsPer100Km != null)
@@ -193,6 +219,8 @@
           if (tm.minutes != null) form.elements.minutes.value = tm.minutes;
           if (tm.centsPerHour != null) form.elements.hourly.value = (tm.centsPerHour / 100).toFixed(2);
         }
+        if (saved.recorded?.actual != null)
+          form.elements.actualTrip.value = (saved.recorded.actual / 100).toFixed(2);
         if (saved.outboundMetres != null) form.elements.outbound.value = saved.outboundMetres / 1000;
         if (saved.returnMetres != null) form.elements.return.value = saved.returnMetres / 1000;
         for (const key of ['actual', 'quote', 'estimate'])
@@ -206,6 +234,7 @@
     } catch (e) {
       showError(e);
     }
+    settings.inert = form.inert = false;
     settings.onsubmit = async (e) => {
       e.preventDefault();
       try {
@@ -218,6 +247,10 @@
           : undefined;
         if (!manual && (!homeId || homeId !== settings.elements.home.value))
           throw Error('Choose a home location.');
+        const preference = profile();
+        // Never carry one collection's actual cost or delivery quote into another deal.
+        if (preference.method === 'delivery') preference.fee = {};
+        else delete preference.recorded;
         const response = await call({
           action: 'save',
           settings: {
@@ -226,7 +259,7 @@
             timezone: settings.elements.timezone.value,
             radiusKm: Number(settings.elements.radius.value),
             pickup: settings.elements.pickup.checked,
-            profile: profile(),
+            profile: preference,
           },
         });
         savedHomeId = response?.place?.id || homeId;
@@ -254,7 +287,7 @@
           itemCount,
           profile: profile(),
         };
-        if (destinationId && args.profile.method !== 'delivery') {
+        if (destinationId && args.profile.method !== 'delivery' && args.profile.recorded?.actual == null) {
           if (!homeId || homeId !== savedHomeId) throw Error('Save your home location before routing.');
           args.destinationId = destinationId;
         }
@@ -271,15 +304,17 @@
             ? '<p>Check the energy use, costs and both driving distances. If automatic routing is unavailable, clear the destination and enter kilometres manually.</p>'
             : r.source === 'delivery'
               ? '<p>Manual delivery fee in AUD</p>'
-              : '<p>' +
-                esc(r.outboundMetres / 1000) +
-                ' km out · ' +
-                esc(r.returnMetres / 1000) +
-                ' km back' +
-                (r.source === 'osrm'
-                  ? ' · Approximate road route · <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">© OpenStreetMap contributors</a>'
-                  : '') +
-                '</p>') +
+              : r.outboundMetres == null || r.returnMetres == null
+                ? '<p>Actual total trip cost entered.</p>'
+                : '<p>' +
+                  esc(r.outboundMetres / 1000) +
+                  ' km out · ' +
+                  esc(r.returnMetres / 1000) +
+                  ' km back' +
+                  (r.source === 'osrm'
+                    ? ' · Approximate road route · <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">© OpenStreetMap contributors</a>'
+                    : '') +
+                  '</p>') +
           '<div class="au-results"><span>Trip <strong>' +
           money(r.tripCents) +
           '</strong></span><span>Per item <strong>' +
@@ -293,6 +328,74 @@
           '</strong></span></div><p>Trip shares · ' +
           esc((r.allocations || []).map(money).join(', ') || 'Unknown') +
           '</p>';
+        if (window.vectorTravel && (context.item || context.rowId)) {
+          const picker = document.createElement('fieldset');
+          const legend = document.createElement('legend');
+          legend.textContent = context.item ? 'Save this result' : 'Inventory items sharing this trip';
+          picker.append(legend);
+          if (context.item) {
+            const label = document.createElement('label'),
+              check = document.createElement('input');
+            check.type = 'checkbox';
+            check.dataset.acquired = 'true';
+            label.append(
+              check,
+              document.createTextNode(' I have acquired this item and want to add it to inventory.'),
+            );
+            picker.append(label);
+          }
+          if (context.rowId)
+            for (const item of candidates) {
+              const label = document.createElement('label'),
+                checkbox = document.createElement('input');
+              checkbox.type = 'checkbox';
+              checkbox.value = String(item.id);
+              checkbox.checked =
+                item.id === context.rowId || (!!existingGroup && existingGroup === item.group);
+              label.append(checkbox, document.createTextNode(' ' + item.name));
+              picker.append(label);
+            }
+          const save = document.createElement('button');
+          save.type = 'button';
+          save.textContent = context.item
+            ? 'Save item and travel to inventory'
+            : 'Save travel to selected items';
+          save.onclick = () => {
+            try {
+              if (context.item && !picker.querySelector('[data-acquired]').checked)
+                throw Error('Confirm that you have acquired the item before adding inventory.');
+              const ids = context.item
+                ? []
+                : [...picker.querySelectorAll('input:checked')].map((x) => Number(x.value));
+              const count = window.vectorTravel.save({ context, ids, args, result: r });
+              save.disabled = true;
+              save.textContent = 'Saved to ' + count + ' item' + (count === 1 ? '' : 's');
+              showError(null);
+            } catch (e) {
+              showError(e);
+            }
+          };
+          picker.append(save);
+          if (context.rowId) {
+            const failed = document.createElement('button');
+            failed.type = 'button';
+            failed.textContent = 'Record unsuccessful trip';
+            failed.onclick = () => {
+              try {
+                if (!confirm('Record this actual trip cost as an unsuccessful trip with no items collected?'))
+                  return;
+                window.vectorTravel.save({ context, ids: [], args, result: r, failedTrip: true });
+                failed.disabled = true;
+                failed.textContent = 'Unsuccessful trip recorded';
+                showError(null);
+              } catch (e) {
+                showError(e);
+              }
+            };
+            picker.append(failed);
+          }
+          result.append(picker);
+        }
         showError(null);
         result.scrollIntoView?.({ block: 'nearest' });
       } catch (e) {
@@ -300,7 +403,8 @@
         showError(e);
       }
     };
-    form.addEventListener('input', () => {
+    form.addEventListener('input', (event) => {
+      if (event.target.closest('[data-result]')) return;
       revision++;
       overlay.querySelector('[data-result]').replaceChildren();
     });

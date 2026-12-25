@@ -48,7 +48,7 @@
     session.innerHTML = user
       ? '<div class="session"><span>' +
         escape(user.email) +
-        '</span><button id="logout" class="quiet">Sign out</button></div>'
+        '</span><a href="/account/integrations.html" style="color:inherit">Connections</a><button id="logout" class="quiet">Sign out</button></div>'
       : '';
     if (user)
       document.getElementById('logout').onclick = async () => {
