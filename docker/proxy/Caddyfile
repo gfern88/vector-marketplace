@@ -1,0 +1,32 @@
+{
+    admin off
+    auto_https off
+}
+:8080 {
+    @invalid not host 127.0.0.1 localhost
+    respond @invalid 403
+    basic_auth {
+        preview {$PREVIEW_HASH}
+    }
+    header {
+        X-Frame-Options DENY
+        Referrer-Policy no-referrer
+    }
+    @badUpgrade {
+        header Upgrade websocket
+        not header Origin http://{http.request.hostport}
+    }
+    respond @badUpgrade 403
+    redir /desktop/ /desktop/vnc.html?autoconnect=true&path=desktop/websockify&resize=scale
+    handle_path /desktop/* {
+        reverse_proxy browser:6080 {
+            header_up -Authorization
+            header_up -Cookie
+        }
+    }
+    handle {
+        reverse_proxy api:3000 {
+            header_up -Authorization
+        }
+    }
+}

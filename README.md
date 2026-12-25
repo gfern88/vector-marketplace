@@ -1,4 +1,5 @@
 # Marketplace AI
+> **Linux development preview** — See [multi-user Docker setup](PLATFORM.md) or the [single-user preview](LINUX.md). The installation steps below cover the original macOS application.
 
 Free and open source Facebook Marketplace automation by [Floss and Pixel](https://flossandpixel.com).
 

@@ -1,0 +1,59 @@
+@font-face {
+  font-family: 'Familjen Grotesk';
+  font-style: normal;
+  font-weight: 400 700;
+  font-display: swap;
+  src: url('./familjen-grotesk.woff2') format('woff2');
+}
+/* Shared Linux dashboard, account and settings palette. */
+:root {
+  color-scheme: light;
+  --surface: #faf7f3;
+  --raised: #fff;
+  --edge: #dfd6d9;
+  --ink: #34132c;
+  --muted: #715e69;
+  --accent: #681748;
+  --plum: #481038;
+  --peach: #f6e3d4;
+  --error: #982320;
+  --profit: #146547;
+  --travel: #df8849;
+  --other: #b08b9f;
+  --control-edge: #99838e;
+  --regular: 400;
+  --medium: 500;
+  --semibold: 600;
+  --bold: 700;
+  --radius: 14px;
+  --space: 16px;
+  --font: 'Familjen Grotesk', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+}
+body {
+  font-variant-numeric: tabular-nums;
+  font-synthesis: none;
+}
+:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 3px;
+}
+:where(a, button, summary, input, select, textarea) {
+  scroll-margin-block: 6rem;
+}
+@media (prefers-reduced-motion: no-preference) {
+  :where(button, a, input, select, textarea) {
+    transition:
+      border-color 140ms ease,
+      background-color 140ms ease,
+      color 140ms ease;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    animation: none !important;
+    transition: none !important;
+  }
+}

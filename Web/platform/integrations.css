@@ -1,0 +1,343 @@
+.integrations {
+  width: 100%;
+  max-width: 1140px;
+  margin-inline: auto;
+}
+.integrations-heading p,
+.integration-section p {
+  color: var(--muted);
+  margin: 6px 0 0;
+  line-height: 1.5;
+}
+#integration-status {
+  line-height: 1.6;
+  margin: var(--space) 0 4px;
+  color: var(--accent);
+}
+#integration-status[data-error='true'] {
+  color: var(--error);
+}
+.integration-section {
+  margin-top: calc(2 * var(--space));
+}
+.integration-section-heading {
+  margin-bottom: 14px;
+}
+.integration-section h2 {
+  margin: 0;
+  font-size: clamp(1.3rem, 3vw, 1.6rem);
+}
+.integration-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space);
+}
+.integration-grid + .integration-grid {
+  margin-top: var(--space);
+}
+.integration-panel {
+  padding: clamp(14px, 3vw, 24px);
+  background: var(--raised);
+  border-radius: var(--radius);
+}
+.integration-section.integration-panel {
+  border-top: 1px solid var(--edge);
+  border-radius: 0;
+  padding: 24px 0 0;
+  background: transparent;
+}
+.integration-panel .integration-form {
+  min-width: 0;
+}
+.integration-card-heading {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  align-items: center;
+}
+.integration-card-heading h3 {
+  margin: 0;
+}
+.integration-badge {
+  color: var(--muted);
+  font-size: 0.78rem;
+  border: 1px solid var(--edge);
+  border-radius: 99px;
+  padding: 3px 8px;
+  max-width: 100%;
+}
+.integration-badge[data-ready='true'] {
+  color: var(--profit);
+  background: #ebf7ee;
+  border-color: #aad3b9;
+}
+.integration-details {
+  overflow-wrap: anywhere;
+}
+.integration-form {
+  display: grid;
+  gap: 12px;
+  margin-top: 16px;
+}
+.integration-form label {
+  display: grid;
+  gap: 5px;
+  font-size: 1rem;
+}
+.integration-form :is(input, select, textarea) {
+  width: 100%;
+  min-width: 0;
+  font: inherit;
+  color: var(--ink);
+  background: var(--raised);
+  border: 1px solid #997e8f;
+  border-radius: 8px;
+  padding: 10px;
+  min-height: 44px;
+}
+.integration-form textarea {
+  resize: vertical;
+}
+.integration-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 8px;
+}
+.integration-form button[type='submit'],
+.integration-actions button {
+  border: 1px solid var(--plum);
+  border-radius: 9px;
+  padding: 9px 15px;
+  background: var(--plum);
+  color: var(--surface);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+.integration-actions button.integration-secondary,
+.integration-actions button[data-reset],
+.integration-actions[data-buttons] button,
+.integration-actions[data-write] button,
+.integration-actions button[data-recheck] {
+  background: var(--raised);
+  color: var(--ink);
+  border-color: var(--edge);
+}
+.integrations :focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+#integration-output {
+  background: var(--surface);
+  border-radius: 8px;
+  border: 1px solid var(--edge);
+  padding: 14px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font: inherit;
+  line-height: 1.5;
+}
+@media (max-width: 620px) {
+  .integration-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .integrations {
+    padding-top: 32px;
+  }
+}
+.integrations .integration-form label:has(input[type='checkbox']) {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  line-height: 1.5;
+}
+.integrations .integration-form input[type='checkbox'] {
+  width: 1.2rem;
+  min-height: 1.2rem;
+  accent-color: var(--accent);
+  flex: 0 0 auto;
+}
+.automation-activity {
+  padding-left: 20px;
+  color: var(--muted);
+  line-height: 1.7;
+  overflow-wrap: anywhere;
+}
+.integration-links {
+  font-weight: 600;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 18px;
+  margin-top: var(--space);
+  padding-block: 6px;
+  border-block: 1px solid var(--edge);
+}
+.integrations a {
+  color: var(--accent);
+  text-underline-offset: 4px;
+  display: inline-block;
+  padding: 12px 0;
+}
+.integrations button {
+  min-height: 44px;
+  max-width: 100%;
+  white-space: normal;
+}
+.integrations .integration-section button:disabled {
+  color: var(--muted);
+  background: var(--raised);
+  border-color: var(--edge);
+  opacity: 1;
+  cursor: not-allowed;
+}
+.integration-form,
+.integration-form label {
+  grid-template-columns: minmax(0, 1fr);
+  min-width: 0;
+}
+.integration-card-heading {
+  flex-wrap: wrap;
+}
+.integration-section [role='status'],
+[data-health] {
+  margin-bottom: 10px;
+}
+#bookings {
+  border-top: 1px solid var(--edge);
+  margin-top: 24px;
+  scroll-margin-top: 16px;
+}
+@media (max-width: 430px) {
+  .integration-panel {
+    padding: 14px;
+  }
+  .integration-form input[type='datetime-local'] {
+    font-size: 1rem;
+    padding-inline: 5px;
+  }
+}
+#spending-summary {
+  margin: var(--space) 0;
+  border-radius: 8px;
+}
+.reset-zone {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+#reset-zone {
+  font: inherit;
+  padding: 8px;
+  max-width: 100%;
+  min-height: 44px;
+  color: var(--ink);
+  border: 1px solid var(--edge);
+  background: var(--raised);
+  border-radius: 8px;
+}
+
+.integrations :is(h2, section, nav) {
+  scroll-margin-top: var(--space);
+}
+.integrations :is([role='status'], [data-health]):empty {
+  margin: 0;
+  padding: 0;
+  border: none;
+}
+.integration-section [data-state] {
+  margin-block: 12px;
+  padding-inline-start: 12px;
+  border-inline-start: 3px solid var(--edge);
+}
+.integration-section [data-state='success'] {
+  border-inline-start-color: var(--accent);
+}
+.integration-section [data-state='error'] {
+  border-inline-start-color: var(--error);
+  color: var(--error);
+}
+.integration-form > button[type='submit'] {
+  justify-self: start;
+}
+.integrations button:enabled:hover {
+  border-color: var(--ink);
+}
+.balances,
+.balance dl {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 310px), 1fr));
+  gap: 12px;
+}
+.balance {
+  padding: var(--space);
+  border-radius: var(--radius);
+  background: var(--raised);
+  font-variant-numeric: tabular-nums;
+}
+.balance h3 {
+  font-size: 1rem;
+  margin: 0;
+}
+.balance dl {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 100px), 1fr));
+  margin: 12px 0 0;
+}
+.balance dt {
+  font-size: 0.88rem;
+  color: var(--muted);
+}
+.balance dd {
+  margin: 4px 0 0;
+  font-size: 1.2rem;
+  font-weight: 600;
+}
+.balance dl > div:nth-child(3) dd {
+  color: var(--accent);
+}
+.reset-zone {
+  margin-top: 10px;
+  color: var(--muted);
+}
+#bookings h3 {
+  font-size: 1.3rem;
+  margin: var(--space) 0 8px;
+}
+[data-form-title] {
+  margin: 8px 0;
+  font-size: 1.15rem;
+}
+[data-bookings] {
+  margin: var(--space) 0;
+  color: var(--muted);
+}
+[data-bookings] article {
+  background: var(--raised);
+  margin-block: 12px;
+}
+[data-bookings] button {
+  margin: 10px 8px 0 0;
+}
+@media (max-width: 620px) {
+  .integration-links {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .integration-actions button {
+    flex: 1 1 100%;
+  }
+  .integration-form > button[type='submit'] {
+    justify-self: stretch;
+  }
+  .balance dl {
+    display: block;
+  }
+  .balance dl > div {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 4px 12px;
+  }
+}

@@ -1,0 +1,5 @@
+<osm version="0.6" generator="fixture">
+<node id="1" lat="-12.4611" lon="130.8418"/>
+<node id="2" lat="-12.4613" lon="130.8416"/>
+<node id="3" lat="-12.4609" lon="130.8413"/>
+<way id="4"><nd ref="1"/><nd ref="2"/><nd ref="3"/><tag k="highway" v="residential"/></way></osm>

@@ -1,0 +1,159 @@
+/* The preferences and deal calculator share a single, scrollable dialog. */
+dialog#au-dialog {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  overflow: visible;
+}
+dialog#au-dialog::backdrop {
+  background: transparent;
+}
+#au-dialog * {
+  box-sizing: border-box;
+  min-width: 0;
+}
+#au-dialog [hidden] {
+  display: none !important;
+}
+#au-dialog .au-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 20000;
+  background: var(--day-scrim);
+  display: grid;
+  place-items: center;
+  padding: clamp(8px, 2vw, 24px);
+  font: 15px/1.5 var(--font);
+  color: var(--ink);
+}
+#au-dialog .au-panel {
+  width: min(920px, 100%);
+  max-height: 94dvh;
+  padding: 0 clamp(16px, 4vw, 36px) 28px;
+  overflow: auto;
+  overscroll-behavior: contain;
+  overflow-wrap: anywhere;
+  background: var(--surface);
+  border-radius: 18px;
+}
+#au-dialog header {
+  display: flex;
+  justify-content: space-between;
+  align-items: start;
+  gap: 14px;
+  padding: 24px 0 18px;
+  border-bottom: 1px solid var(--edge);
+}
+#au-dialog .au-eyebrow {
+  font-size: 12px;
+  color: var(--accent);
+  font-weight: 600;
+}
+#au-dialog :is(h2, h3, h4) {
+  font-weight: 600;
+  line-height: 1.15;
+}
+#au-dialog h2 {
+  font-size: clamp(26px, 4vw, 36px);
+  margin: 6px 0;
+}
+#au-dialog h3 {
+  font-size: 24px;
+  margin: 22px 0 8px;
+}
+#au-dialog h4 {
+  font-size: 19px;
+  margin: 20px 0 8px;
+}
+#au-dialog p {
+  margin: 6px 0 14px;
+  color: var(--muted);
+}
+#au-dialog header p {
+  margin-bottom: 0;
+}
+#au-dialog #au-estimate {
+  margin-top: 24px;
+  border-top: 1px solid var(--edge);
+}
+#au-dialog .au-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+#au-dialog label {
+  display: block;
+  font-size: 14px;
+  font-weight: 600;
+}
+#au-dialog input:not([type='checkbox']),
+#au-dialog select {
+  display: block;
+  width: 100%;
+  margin-top: 6px;
+}
+#au-dialog .au-check,
+#au-dialog fieldset label {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 12px 0;
+}
+#au-dialog .au-primary {
+  margin: 16px 10px 0 0;
+}
+#au-dialog details {
+  margin: 18px 0 0;
+}
+#au-dialog summary {
+  cursor: pointer;
+  font-weight: 600;
+  color: var(--accent);
+  padding-block: 10px;
+}
+#au-dialog [data-saved] {
+  color: var(--day-profit);
+  font-weight: 600;
+}
+#au-dialog .au-error {
+  color: var(--error);
+}
+#au-dialog .au-results {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(132px, 100%), 1fr));
+  gap: 14px;
+  border-block: 1px solid var(--edge);
+  margin: 18px 0;
+  padding: 16px 0;
+  color: var(--muted);
+  font-size: 14px;
+}
+#au-dialog .au-results strong {
+  display: block;
+  color: var(--ink);
+  font-size: 19px;
+  font-variant-numeric: tabular-nums;
+}
+#au-dialog fieldset {
+  border: 1px solid var(--edge);
+  background: var(--raised);
+  border-radius: 12px;
+  margin: 18px 0;
+  padding: 16px;
+}
+#au-dialog fieldset button {
+  margin: 6px 8px 0 0;
+}
+#au-dialog fieldset [aria-live] {
+  border-top: 1px solid var(--edge);
+  margin-top: 12px;
+  padding-top: 12px;
+}
+@media (max-width: 600px) {
+  #au-dialog .au-grid {
+    grid-template-columns: 1fr;
+  }
+  #au-dialog [data-close] {
+    flex: none;
+  }
+}

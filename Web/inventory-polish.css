@@ -1,0 +1,446 @@
+/* Inventory uses the same photo-led rows and ruled cost summaries as Today. */
+#linux-workspace #marketplace-flight-deck {
+  & .inv-top,
+  & .inv-bulk {
+    color: var(--muted);
+    font-size: 14px;
+  }
+  & .inv-bulk label {
+    cursor: pointer;
+  }
+  & .inv-top span:first-child {
+    color: var(--ink);
+    font-weight: 600;
+  }
+  & .inv-cards {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+  }
+  & .inv-card {
+    grid-template-columns: clamp(105px, 14vw, 208px) minmax(0, 1fr);
+    gap: 12px clamp(16px, 2vw, 32px);
+    padding: 22px 0;
+    border: 0;
+    border-top: 1px solid var(--edge);
+    border-radius: 0;
+    background: transparent;
+    color: var(--ink);
+  }
+  & .inv-card:has([data-stock-check]:checked) {
+    background: var(--day-tint);
+  }
+  & .inv-card-photo {
+    display: grid;
+    place-items: center;
+    width: 100%;
+    min-width: 0;
+    height: auto;
+    aspect-ratio: 3 / 2;
+    background: var(--day-tint);
+    border-radius: 12px;
+  }
+  & .inv-card-photo .mp-listing-photo {
+    background: var(--day-tint);
+  }
+  & .mp-photo-fallback {
+    color: var(--muted);
+    font-size: 13px;
+  }
+  & .inv-card label {
+    display: block;
+    font-size: clamp(19px, 1.7vw, 26px);
+    font-weight: 600;
+    line-height: 1.2;
+    overflow-wrap: anywhere;
+    cursor: pointer;
+  }
+  & .inv-card p {
+    margin: 6px 0;
+    color: var(--muted);
+    font-size: 16px;
+  }
+  & .inv-card small {
+    font-size: 14px;
+    color: var(--day-warning);
+    border-color: var(--edge);
+    margin-bottom: 8px;
+  }
+  & .inv-card .mp-small-button {
+    margin: 4px 8px 0 0;
+    min-height: 42px;
+  }
+  & .va-status {
+    gap: 2px 16px;
+    font-size: 14px;
+    margin: 6px 0;
+  }
+  & .va-status span {
+    color: var(--muted);
+    padding: 0;
+    border: none;
+  }
+  & .va-status [data-live='true'] {
+    color: var(--day-profit);
+  }
+  & .va-status [data-needs='true'] {
+    color: var(--day-warning);
+  }
+  & .inventory-empty-help {
+    color: var(--muted);
+    line-height: 1.55;
+    padding-block: 24px;
+    border-top: 1px solid var(--edge);
+  }
+  & .inventory-breakdown {
+    padding: 0;
+    border: none;
+    min-width: 0;
+    grid-column: 1 / -1;
+  }
+  & :is(.inventory-breakdown, .inventory-sale-breakdown) summary {
+    cursor: pointer;
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--accent);
+    padding-block: 8px;
+  }
+  & .inventory-costs {
+    margin: 0;
+    font-size: 15px;
+  }
+  & .inventory-costs div {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 4px 0;
+    overflow-wrap: anywhere;
+    color: var(--muted);
+  }
+  & .inventory-costs dd {
+    margin: 0;
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+    color: var(--ink);
+  }
+  & .inventory-costs div:last-child {
+    padding-top: 8px;
+    border-top: 1px solid var(--edge);
+    margin-top: 6px;
+    font-size: 17px;
+    font-weight: 600;
+  }
+  & .inventory-costs div:last-child dd {
+    color: var(--muted);
+  }
+  & .inventory-costs [data-result='profit'] dd {
+    color: var(--day-profit);
+  }
+  & .inventory-costs [data-result='loss'] dd {
+    color: var(--error);
+  }
+
+  /* Retain horizontal scrolling and the sticky item column on narrow screens. */
+  & .inv-scroll {
+    scrollbar-color: var(--accent) var(--day-tint);
+  }
+  & .inv-scroll::before {
+    color: var(--muted);
+  }
+  & .inv-table {
+    font-size: 14px;
+    font-variant-numeric: tabular-nums;
+  }
+  & .inv-table :is(th, td) {
+    border-color: var(--edge);
+    padding: 12px 8px;
+    overflow-wrap: anywhere;
+  }
+  & .inv-table th {
+    color: var(--muted);
+    font-weight: 600;
+  }
+  & .inv-table .mp-small-button {
+    text-align: left;
+    justify-content: start;
+    border: none;
+    background: transparent;
+    padding: 6px 2px;
+    font-weight: 600;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+  & .inv-table .trip-open {
+    display: flex;
+    color: var(--accent);
+    font-weight: 500;
+  }
+  & .inv-table input[data-stock-field] {
+    text-align: right;
+    padding-inline: 6px;
+    width: 96px;
+  }
+
+  /* Sales summary, trip adjustments and native D3 chart. */
+  & .mp-money-grid {
+    grid-template-columns: repeat(auto-fit, minmax(min(190px, 100%), 1fr));
+    gap: 16px;
+    border-block: 1px solid var(--edge);
+    padding: 18px 0;
+  }
+  & .mp-money-stat {
+    padding: 0;
+    border: 0;
+    background: transparent;
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+  & .mp-money-stat span {
+    color: var(--muted);
+    font-size: 15px;
+    margin-bottom: 4px;
+  }
+  & .mp-money-stat strong {
+    color: var(--ink);
+    font-size: clamp(23px, 2.4vw, 36px);
+    font-weight: 600;
+    line-height: 1.2;
+    font-variant-numeric: tabular-nums;
+  }
+  & :is(.mp-chart-panel, .trip-adjustment) {
+    padding: 18px;
+    margin-bottom: 20px;
+    border: 1px solid var(--edge);
+    border-radius: 14px;
+    background: var(--raised);
+    overflow-wrap: anywhere;
+  }
+  & :is(.mp-chart-panel, .trip-adjustment) h3 {
+    font-size: 22px;
+    font-weight: 600;
+    margin: 0;
+  }
+  & :is(.trip-adjustment, .inventory-sale-breakdown) p {
+    color: var(--muted);
+    line-height: 1.55;
+    margin: 8px 0;
+  }
+  & .trip-adjustment label {
+    display: block;
+    font-weight: 600;
+    margin: 16px 0;
+  }
+  & .trip-adjustment input {
+    display: block;
+    width: min(100%, 240px);
+    margin-top: 7px;
+  }
+  & .trip-preview {
+    border-block: 1px solid var(--edge);
+    padding: 8px 0;
+    margin-bottom: 14px;
+  }
+  & .trip-adjustment .trip-feedback {
+    color: var(--error);
+  }
+  & .mp-chart-panel {
+    --sale-revenue: var(--peach);
+    --sale-profit: var(--plum);
+    --sale-loss: var(--error);
+  }
+  & #native-sales-chart {
+    color: var(--muted);
+    width: 100%;
+  }
+  & #native-sales-chart text {
+    fill: var(--muted);
+    font-family: var(--font);
+  }
+  & #native-sales-chart > rect {
+    fill: var(--sale-revenue);
+    stroke: var(--day-warning);
+  }
+  & #native-sales-chart g rect {
+    fill: var(--sale-profit);
+  }
+  & #native-sales-chart rect[fill='#ff987e'] {
+    fill: var(--sale-loss);
+  }
+  & .mp-chart-readout {
+    font-size: 14px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 14px;
+    color: var(--muted);
+  }
+  & .sale-key {
+    border-left: 8px solid var(--sale-revenue);
+    padding-left: 6px;
+  }
+  & .sale-key[data-metric='Profit'] {
+    border-color: var(--sale-profit);
+  }
+  & .sale-key[data-metric='Loss'] {
+    border-color: var(--sale-loss);
+  }
+
+  @media (min-width: 1024px) {
+    & .inv-card:has(.inventory-breakdown) {
+      grid-template-columns: min(18%, 220px) minmax(0, 1fr) minmax(265px, 35%);
+    }
+    & .inventory-breakdown {
+      grid-column: 3;
+      grid-row: 1;
+    }
+  }
+  @media (max-width: 760px) {
+    & .inv-card {
+      grid-template-columns: clamp(64px, 20vw, 112px) minmax(0, 1fr);
+      gap: 8px 12px;
+      padding: 16px 0 10px;
+    }
+    & .inv-card-photo {
+      aspect-ratio: 1;
+    }
+    & .inv-card label {
+      font-size: 17px;
+    }
+    & .inv-card .mp-small-button {
+      min-height: 44px;
+      padding-inline: 9px;
+    }
+    & .linux-stock-table .inv-table th:first-child {
+      padding-inline: 2px;
+      font-size: 12px;
+      text-align: center;
+    }
+    & .linux-stock-table .inv-table :is(th, td):is(:first-child, :nth-child(2)) {
+      background: var(--surface);
+      box-shadow: none;
+    }
+    & .linux-stock-table .inv-table :is(th, td):nth-child(2) {
+      box-shadow: 5px 0 9px rgb(57 7 41 / 8%);
+    }
+    & .mp-money-grid {
+      gap: 12px;
+    }
+    & .mp-money-stat {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 6px;
+    }
+    & .mp-money-stat strong {
+      font-size: 21px;
+    }
+    & .trip-adjustment input {
+      width: 100%;
+    }
+  }
+}
+
+/* Review is a compact index and the same card used by the original editor. */
+#linux-workspace #marketplace-flight-deck #mp-business .stock-review {
+  display: grid;
+  grid-template-columns: minmax(0,1.4fr) minmax(0,1fr);
+  align-items: start;
+  gap: 4%;
+  margin-top: 18px;
+  color: var(--ink);
+  & > section > label {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font: var(--medium) 16px/1.4 var(--font);
+    margin-bottom: 12px;
+  }
+  & select { width: auto; }
+  & .review-list button {
+    width: 100%;
+    display: grid;
+    grid-template-columns: 78px minmax(0,1fr) minmax(0,auto);
+    gap: 14px;
+    border: none;
+    border-bottom: 1px solid var(--edge);
+    border-radius: 0;
+    padding: 16px 12px;
+    justify-content: stretch;
+    text-align: left;
+    color: var(--ink);
+    font-size: 17px;
+    background: transparent;
+  }
+  & .review-list button:is([aria-pressed=true],:hover) { background: var(--peach); }
+  & .review-list button[aria-pressed=true] { box-shadow: inset 3px 0 var(--plum); }
+  & .review-list button > span:last-child { text-align: right; }
+  & .review-list small {
+    display: block;
+    font: var(--regular) 15px/1.4 var(--font);
+    color: var(--muted);
+  }
+  & .day-photo { width: 78px; height: 68px; object-fit: cover; border-radius: 8px; }
+  & .day-missing {
+    display: grid;
+    place-content: center;
+    font-size: 0;
+    background: var(--day-tint);
+  }
+  & .day-missing img { width: 26px; }
+  & .review-total { color: var(--ink); font-size: 17px; padding-block: 14px; }
+  & aside { background: var(--raised); border: 1px solid var(--edge); padding: 20px; border-radius: 14px; }
+  & .review-back { display: none; }
+  & .inv-card {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    border: 0;
+    padding: 0;
+    gap: 14px;
+    background: transparent;
+  }
+  & .inv-card-photo { width: 100%; height: auto; aspect-ratio: 2.1; }
+  & .inv-card label { font-size: 24px; }
+  & .inventory-breakdown { grid-column: 1; }
+  & .inventory-costs div { border-bottom: 1px solid var(--edge); padding-block: 8px; }
+  & .inventory-costs div:last-child { border: none; font-size: 18px; }
+  & .review-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+  & .review-actions button { flex: 1 1 auto; }
+  & .review-actions button:last-child, & .review-plan button[type=submit] {
+    background: var(--plum);
+    color: white;
+  }
+  & .review-plan {
+    background: var(--peach);
+    margin-top: 16px;
+    padding: 14px;
+    border-radius: 8px;
+    overflow-wrap: anywhere;
+  }
+  & .review-plan p { color: var(--ink); margin: 0 0 8px; }
+  & .review-plan [role=alert] { color: var(--error); }
+  & .review-plan input { margin: 8px 0; width: 100%; }
+  & .review-plan button { margin: 2px; }
+  @media(max-width: 800px) {
+    grid-template-columns: minmax(0,1fr);
+    gap: 0;
+    &.show-detail > section, &:not(.show-detail) > aside { display: none; }
+    & .review-back { display: inline-flex; margin-bottom: 14px; }
+    & .review-list button { grid-template-columns: 50px minmax(0,1fr) minmax(0,32%); padding: 12px 5px; gap: 8px; font-size: 16px; }
+    & .review-list small { font-size: 14px; }
+    & .day-photo { width: 50px; height: 50px; }
+    & aside { padding: 12px; }
+  }
+}
+#linux-workspace #marketplace-flight-deck {
+  & .inventory-costs div[data-result=profit] dd { color: var(--profit); }
+  & .inventory-costs div[data-result=loss] dd { color: var(--error); }
+  & .mp-money-stat:nth-child(2) strong { font-weight: var(--bold); }
+  @media(max-width: 550px) {
+    & .mp-toolbar .inv-toggle {
+      display: flex;
+      order: 1;
+      flex: 1 0 100%;
+      gap: 4px;
+    }
+    & .inv-toggle button { flex: 1 0 auto; }
+  }
+}

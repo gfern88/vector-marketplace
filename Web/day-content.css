@@ -1,0 +1,267 @@
+/* Linux-only content surfaces. Keep navigation and Today outside the legacy
+   control selectors, including the shared macOS dashboard's injected styles. */
+#linux-workspace {
+  --day-scrim: rgb(37 5 26 / 52%);
+  --day-profit: var(--profit);
+  --day-control-edge: var(--control-edge);
+  --day-tint: var(--peach);
+  --day-warning: #7a3909;
+}
+#linux-workspace #marketplace-flight-deck :is(.mp-toolbar, .mp-body) {
+  --mp-accent: var(--accent);
+  --mp-line: var(--edge);
+  --mp-muted: var(--muted);
+  --mp-ink: var(--ink);
+  color: var(--ink);
+  font: 400 16px/1.5 var(--font);
+}
+#linux-workspace :is(#vector-worker, #au-dialog, #mp-business, #mp-settings, #mp-toolbar, #va-blocker) {
+  color-scheme: light;
+  accent-color: var(--accent);
+
+  & a {
+    color: var(--accent);
+    text-underline-offset: 3px;
+  }
+  & :is(button, input, select, textarea, summary, a, .inv-scroll):focus-visible {
+    outline: 3px solid var(--accent) !important;
+    outline-offset: 3px;
+  }
+  & :is(input:not([type='checkbox'], [type='radio']), select, textarea) {
+    background: var(--raised);
+    color: var(--ink);
+    font: 400 16px/1.4 var(--font);
+    border: 1px solid var(--day-control-edge);
+    border-radius: 8px;
+    box-sizing: border-box;
+    min-height: 44px;
+    padding: 10px 12px;
+  }
+  & select {
+    appearance: auto;
+  }
+  & :is(input, textarea)::placeholder {
+    color: var(--muted);
+    opacity: 1;
+  }
+  & input[type='checkbox'] {
+    width: 18px;
+    height: 18px;
+    flex: none;
+    vertical-align: middle;
+    margin: 0 3px 2px 0;
+  }
+  & :is(button, .mp-small-button) {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 42px;
+    max-width: 100%;
+    padding: 9px 15px;
+    border: 1px solid var(--edge);
+    border-radius: 9px;
+    background: var(--raised);
+    color: var(--plum);
+    cursor: pointer;
+    font: 600 15px/1.35 var(--font);
+    overflow-wrap: anywhere;
+  }
+  & :is(button, .mp-small-button):hover:not(:disabled, [aria-pressed='true']) {
+    background: var(--day-tint);
+    border-color: var(--accent);
+  }
+  &
+    :is(
+      .mp-action,
+      .au-primary,
+      #inv-add,
+      #inv-preview,
+      .trip-adjustment button,
+      #vector-worker button[type='submit']
+    ):enabled {
+    color: white;
+    background: var(--plum);
+    border-color: var(--plum);
+    font-weight: 600;
+
+    &:hover:not(:disabled) {
+      background: var(--accent);
+      color: white;
+    }
+  }
+  & :is(.mp-small-button, button)[aria-pressed='true']:enabled {
+    background: var(--peach);
+    color: var(--ink);
+    border-color: var(--peach);
+  }
+  & :is(input, select, button):disabled {
+    cursor: not-allowed;
+    color: var(--muted);
+    background: var(--day-tint);
+    border-color: var(--edge);
+    opacity: 1;
+  }
+  & [role='alert'] {
+    color: var(--error);
+  }
+  & [hidden] {
+    display: none !important;
+  }
+  @media (max-width: 760px) {
+    & :is(button, summary) {
+      min-height: 44px;
+    }
+  }
+}
+
+/* The gateway opens search in a native dialog over the current page. */
+#linux-workspace #vector-worker {
+  width: min(640px, 94vw);
+  max-height: 90dvh;
+  margin: auto;
+  box-sizing: border-box;
+  overflow-wrap: anywhere;
+  overflow: auto;
+  overscroll-behavior: contain;
+  background: var(--surface);
+  color: var(--ink);
+  border: none;
+  border-radius: 16px;
+  padding: clamp(18px, 4vw, 32px);
+  font: 400 15px/1.55 var(--font);
+
+  &::backdrop {
+    background: var(--day-scrim);
+  }
+  & [data-close] {
+    float: right;
+    margin-left: 8px;
+  }
+  & h2 {
+    font: 600 clamp(23px, 4vw, 30px) / 1.15 var(--font);
+    margin: 4px 0 16px;
+  }
+  & :is(p, li span) {
+    color: var(--muted);
+    margin: 12px 0;
+  }
+  & form {
+    border-block: 1px solid var(--edge);
+    padding-block: 18px;
+    margin-block: 18px;
+  }
+  & label {
+    display: block;
+    font-size: 14px;
+    font-weight: 600;
+    margin-bottom: 12px;
+  }
+  & input:not([type='checkbox']) {
+    display: block;
+    margin-top: 6px;
+    width: 100%;
+  }
+  & [data-status] {
+    color: var(--accent);
+    font-weight: 600;
+  }
+  & a {
+    display: inline-block;
+    margin: 12px 6px;
+  }
+  & article {
+    border-top: 1px solid var(--edge);
+    margin-top: 16px;
+    padding-top: 12px;
+  }
+  & ul {
+    padding-left: 18px;
+  }
+  & li span {
+    display: block;
+    user-select: all;
+  }
+}
+
+/* Import, edit, backup and attention pages. */
+#linux-workspace #marketplace-flight-deck #mp-settings {
+  color: var(--ink);
+  background: transparent;
+  padding: 0;
+  border: 0;
+  min-width: 0;
+
+  & :is(.mp-fields label, .inv-label) {
+    color: var(--ink);
+    font-size: 15px;
+    font-weight: 600;
+  }
+  & .mp-fields {
+    gap: 16px;
+  }
+  & :is(.mp-settings-note, .mp-field-help) {
+    color: var(--muted);
+    font-size: 14px;
+    line-height: 1.5;
+  }
+  & :is(input:not([type='checkbox'], [type='radio']), select, textarea) {
+    font-size: 16px;
+    font-weight: 400;
+    background: var(--raised);
+    color: var(--ink);
+    border-color: var(--day-control-edge);
+  }
+  & label.mp-small-button {
+    display: grid;
+    align-items: start;
+    justify-content: stretch;
+    background: transparent;
+    border: 0;
+    padding: 0;
+    cursor: default;
+  }
+  & .mp-settings-footer {
+    border-top: 1px solid var(--edge);
+    padding-top: 16px;
+  }
+  & .va-issue {
+    color: var(--ink);
+    border: 0;
+    border-top: 1px solid var(--edge);
+    border-radius: 0;
+    background: transparent;
+    padding: 14px 0 4px;
+  }
+  & .va-issue summary {
+    list-style: revert;
+    font-size: 17px;
+    font-weight: 600;
+    line-height: 1.6;
+  }
+  & :is(.va-summary, .va-issue summary small) {
+    color: var(--day-warning);
+    font-size: 14px;
+    font-weight: 500;
+  }
+  & :is(.va-task-row span, .va-task-row small, .va-issue p) {
+    color: var(--muted);
+  }
+  & .va-task-row strong {
+    color: var(--ink);
+  }
+  & .va-task-row {
+    flex-wrap: wrap;
+  }
+  & .va-issue > div + div {
+    border-color: var(--edge);
+  }
+}
+#linux-workspace #marketplace-flight-deck :is(#va-blocker, .va-card-issue) {
+  background: #fff0e1;
+  border-color: var(--peach);
+  color: var(--day-warning);
+
+  & :is(p, small) {
+    color: var(--muted);
+  }
+}

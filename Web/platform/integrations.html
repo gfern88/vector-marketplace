@@ -1,0 +1,200 @@
+<!doctype html>
+<html lang="en-AU">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Marketplace AI · Integrations</title>
+    <link rel="stylesheet" href="/account/theme.css" />
+    <link rel="stylesheet" href="/account/style.css" />
+    <link rel="stylesheet" href="/account/integrations.css" />
+    <script src="/account/calendar.js" defer></script>
+    <script src="/account/integrations.js" defer></script>
+  </head>
+  <body class="account-page">
+    <div class="shell">
+      <header class="top">
+        <a class="brand" href="/account/"
+          ><span class="brand-mark" aria-hidden="true"></span><span>Marketplace AI</span></a
+        >
+        <nav class="rail" aria-label="Workspace">
+          <a href="/" data-icon="today" id="integration-today" hidden>Today</a>
+          <a href="/account/?manage" data-icon="account" class="integrations-back">Account</a>
+          <a href="/account/integrations.html" data-icon="connect" aria-current="page">Connections</a>
+        </nav>
+      </header>
+      <main class="integrations">
+        <header class="integrations-heading">
+          <h1>Integrations</h1>
+          <p id="integration-session">Loading your account…</p>
+        </header>
+        <p id="integration-status" role="status" aria-live="polite"></p>
+        <div id="integration-controls" hidden>
+          <nav id="sections" tabindex="-1" class="integration-links" aria-label="Integration sections">
+            <a href="#api-heading">AI providers</a>
+            <a href="#ai-automation" id="spending-link">Spending</a>
+            <a href="#cli-connections" data-member>CLI</a>
+            <a href="#prompt-heading">Prompt</a>
+            <a href="#calendars" data-member>Availability</a>
+            <a href="#bookings" data-member>Bookings</a>
+          </nav>
+          <section class="integration-section" aria-labelledby="api-heading">
+            <div class="integration-section-heading">
+              <h2 id="api-heading">AI providers</h2>
+              <p id="billing-description"></p>
+            </div>
+            <div id="api-connections" class="integration-grid"></div>
+            <div id="shared-connections" class="integration-grid" hidden></div>
+          </section>
+          <section
+            class="integration-section integration-panel"
+            id="ai-automation"
+            hidden
+            aria-labelledby="automation-heading"
+          >
+            <h2 id="automation-heading">Spending and AI reviews</h2>
+            <p>
+              Enable reviews here and opt in on each search. Each attempt reserves the full estimate, even if
+              it fails. Provider charges can exceed your estimate.
+            </p>
+            <div id="spending-summary">
+              <div id="automation-spend" role="status"></div>
+              <label class="reset-zone"
+                >Show reset time in
+                <select id="reset-zone"></select
+              ></label>
+            </div>
+            <p id="review-reason" role="status"></p>
+            <form id="automation-form" class="integration-form">
+              <label><input type="checkbox" name="enabled" /> Enable automatic AI reviews</label>
+              <label
+                >Primary provider and payer<select name="primary">
+                  <option value="">Choose a provider</option>
+                </select></label
+              >
+              <label
+                ><input type="checkbox" name="fallbackEnabled" /> Use a backup only when the primary quota is
+                exhausted</label
+              >
+              <label
+                >Backup provider and payer<select name="backup">
+                  <option value="">No backup</option>
+                </select></label
+              >
+              <label
+                >Daily spending limit (A$)<input
+                  name="dailyCap"
+                  inputmode="decimal"
+                  placeholder="Enter a limit"
+                  required
+              /></label>
+              <button type="submit" disabled>Save AI review settings</button>
+            </form>
+            <div id="automation-activity"></div>
+          </section>
+          <section class="integration-section integration-panel" id="ai-shared-cap" hidden>
+            <h2>Shared AI spending limit</h2>
+            <p>
+              Once set, this allowance covers shared reviews and manual prompts across all workspaces.
+              Reservations use the model cost you enter. Check your provider billing limits separately.
+            </p>
+            <form id="shared-cap-form" class="integration-form">
+              <label
+                >Shared daily limit (A$)<input
+                  name="dailyCap"
+                  inputmode="decimal"
+                  placeholder="Enter a limit"
+                  required /></label
+              ><button type="submit" disabled>Save shared limit</button>
+            </form>
+          </section>
+          <section class="integration-section" id="cli-connections" aria-labelledby="cli-heading" hidden>
+            <div class="integration-section-heading">
+              <h2 id="cli-heading">AI command-line tools</h2>
+              <p>
+                Ask the host operator to start sign-in for your workspace. Complete the provider login
+                yourself.
+              </p>
+            </div>
+            <div id="cli-cards" class="integration-grid"></div>
+          </section>
+          <section class="integration-section integration-panel" aria-labelledby="prompt-heading">
+            <h2 id="prompt-heading">Try a prompt</h2>
+            <p>Your prompt goes to the provider and billing source you choose.</p>
+            <p id="prompt-reason" role="status">Checking available providers…</p>
+            <form id="integration-prompt-form" class="integration-form">
+              <label>Provider and billing source<select name="connection" required></select></label>
+              <label
+                >Prompt<textarea
+                  name="prompt"
+                  rows="4"
+                  maxlength="4000"
+                  placeholder="Enter a prompt"
+                  required
+                ></textarea>
+              </label>
+              <div class="integration-actions"><button type="submit" disabled>Send prompt</button></div>
+            </form>
+            <pre id="integration-output" aria-live="polite" hidden></pre>
+          </section>
+          <section id="calendars" hidden></section>
+          <nav class="integration-links" aria-label="Return links">
+            <a href="#sections">Back to sections</a>
+            <a href="/account/?manage">Account home</a>
+          </nav>
+        </div>
+      </main>
+    </div>
+    <template id="api-card">
+      <article class="integration-panel">
+        <div class="integration-card-heading">
+          <h3></h3>
+          <span class="integration-badge"></span>
+        </div>
+        <p class="integration-details"></p>
+        <form class="integration-form">
+          <label>Model<input name="model" required maxlength="128" autocomplete="off" /></label>
+          <label
+            >API key<input
+              name="apiKey"
+              type="password"
+              required
+              maxlength="512"
+              autocomplete="off"
+              spellcheck="false"
+          /></label>
+          <label
+            >Daily request cap<input
+              name="dailyCap"
+              type="number"
+              min="1"
+              max="1000"
+              step="1"
+              value="100"
+              required
+          /></label>
+          <label
+            >Maximum estimated cost per request (A$, optional)<input
+              name="maxRequestCost"
+              inputmode="decimal"
+              placeholder="Enter a bound"
+          /></label>
+          <div class="integration-actions">
+            <button type="submit" disabled>Save connection</button>
+            <button type="button" class="integration-secondary" data-remove disabled hidden>Remove</button>
+          </div>
+        </form>
+      </article>
+    </template>
+    <template id="cli-card">
+      <article class="integration-panel">
+        <div class="integration-card-heading">
+          <h3></h3>
+          <span class="integration-badge"></span>
+        </div>
+        <div class="integration-actions">
+          <button type="button" class="integration-secondary" data-logout disabled>Sign out</button>
+        </div>
+      </article>
+    </template>
+  </body>
+</html>
