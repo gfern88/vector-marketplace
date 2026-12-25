@@ -1,3 +1,4 @@
+import { reviewPhotos, providerInput } from './ai-media.ts';
 import {
   apiHeaders,
   endpoint,
@@ -65,13 +66,15 @@ async function requestText(
   prompt: string,
   fetcher: typeof fetch,
   config: Endpoint,
+  photos: string[] = [],
 ) {
   const { base_url, protocol } = endpoint(provider, config.base_url, config.protocol);
   const isOpenAI = protocol === 'responses';
   const headers = apiHeaders(provider, key);
+  const contentInput = providerInput(protocol, prompt, photos);
   const body = isOpenAI
-    ? { model, input: prompt, store: false, max_output_tokens: 1024 }
-    : { model, messages: [{ role: 'user', content: prompt }], max_tokens: 1024 };
+    ? { model, input: contentInput, store: false, max_output_tokens: 1024 }
+    : { model, messages: [{ role: 'user', content: contentInput }], max_tokens: 1024 };
   try {
     const response = await fetcher(base_url + '/' + (protocol === 'chat' ? 'chat/completions' : protocol), {
       method: 'POST',
@@ -167,7 +170,7 @@ export function aiConnections(
     const original = 'api-ai:' + owner + ':' + provider;
     return config.base_url ? original + ':' + config.base_url : original;
   }
-  const automation = aiAutomation(pool, async (choice, owner, connection, prompt) => {
+  const automation = aiAutomation(pool, async (choice, owner, connection, prompt, photos) => {
     try {
       return {
         text: await requestText(
@@ -177,6 +180,7 @@ export function aiConnections(
           prompt,
           fetcher,
           connection,
+          photos,
         ),
       };
     } catch (error) {
@@ -301,6 +305,7 @@ export function aiConnections(
       return { saved: true };
     }
 
+    const photos = reviewPhotos(args.photos);
     const prompt = typeof args.prompt === 'string' ? args.prompt.trim() : '';
     if (!prompt || Buffer.byteLength(prompt) > 16_000)
       throw new Error('Enter a prompt of up to 16000 bytes.');
@@ -329,6 +334,7 @@ export function aiConnections(
       prompt,
       fetcher,
       connection,
+      photos,
     );
     return { text, provider: provider as Provider, source: source as Source, model: connection.model };
   };

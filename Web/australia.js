@@ -53,6 +53,7 @@
       settings = overlay.querySelector('#au-settings'),
       form = overlay.querySelector('#au-estimate'),
       error = overlay.querySelector('.au-error');
+    if(context.item&&Number.isSafeInteger(context.item.priceCents))form.elements.purchase.value=(context.item.priceCents/100).toFixed(2);
     const candidates = window.vectorTravel?.items() || [];
     const existingGroup = candidates.find((x) => x.id === context.rowId)?.group;
     if (existingGroup)

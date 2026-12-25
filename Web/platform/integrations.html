@@ -1,6 +1,8 @@
 <!doctype html>
 <html lang="en-AU">
   <head>
+    <link rel="apple-touch-icon" href="/account/app-192.png" />
+    <link rel="manifest" href="/account/manifest.webmanifest" />
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
     <title>Marketplace AI · Integrations</title>
@@ -8,6 +10,7 @@
     <link rel="stylesheet" href="/account/style.css" />
     <link rel="stylesheet" href="/account/integrations.css" />
     <script src="/account/calendar.js" defer></script>
+    <script src="/account/alerts.js" defer></script>
     <script src="/account/integrations.js" defer></script>
   </head>
   <body class="account-page">
@@ -33,6 +36,7 @@
             <a href="#api-heading">AI providers</a>
             <a href="#ai-automation" id="spending-link">Spending</a>
             <a href="#cli-connections" data-member>Codex &amp; Claude</a>
+            <a href="#alerts" data-member>Notifications</a>
             <a href="#prompt-heading">Prompt</a>
             <a href="#calendars" data-member>Availability</a>
             <a href="#bookings" data-member>Bookings</a>
@@ -54,7 +58,7 @@
             <h2 id="automation-heading">Spending and AI reviews</h2>
             <p>
               Enable reviews here and opt in on each search. Each attempt reserves the full estimate, even if
-              it fails. Provider charges can exceed your estimate.
+              it fails. Allow for photo costs. Provider charges can exceed your estimate.
             </p>
             <div id="spending-summary">
               <div id="automation-spend" role="status"></div>
@@ -132,6 +136,14 @@
               <div class="integration-actions"><button type="submit" disabled>Send prompt</button></div>
             </form>
             <pre id="integration-output" aria-live="polite" hidden></pre>
+          </section>
+          <section class="integration-section integration-panel" id="alerts" hidden>
+            <h2>Mobile notifications</h2>
+            <p role="status">Checking this device…</p>
+            <div class="integration-actions">
+              <button type="button" disabled data-toggle>Enable on this device</button
+              ><button type="button" class="integration-secondary" hidden data-test>Send test</button>
+            </div>
           </section>
           <section id="calendars" hidden></section>
           <nav class="integration-links" aria-label="Return links">

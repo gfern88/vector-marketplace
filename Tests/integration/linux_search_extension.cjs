@@ -62,7 +62,14 @@ test('Linux companion has a fixed search destination and returns visible canonic
   assert.deepEqual(history, ['https://www.facebook.com/marketplace/search/?query=desk%20%26%20chair']);
   assert.deepEqual(JSON.parse(JSON.stringify(result)), {
     state: 'completed',
-    items: [{ title: 'Desk', url: 'https://www.facebook.com/marketplace/item/42/' }],
+    items: [
+      {
+        title: 'Desk',
+        description: 'Perth',
+        priceCents: 4200,
+        url: 'https://www.facebook.com/marketplace/item/42/',
+      },
+    ],
   });
   assert.doesNotMatch(readFileSync('Extension/background.js', 'utf8'), /searchMarketplace/);
 });

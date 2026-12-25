@@ -170,6 +170,8 @@ def restore(source: Path, target: Path) -> None:
             with dst:
                 dst.execute('CREATE TABLE IF NOT EXISTS search_worker_control (singleton INTEGER PRIMARY KEY CHECK(singleton=1), paused INTEGER NOT NULL, reason TEXT NOT NULL)')
                 dst.execute("INSERT INTO search_worker_control VALUES(1,1,'manual') ON CONFLICT(singleton) DO UPDATE SET paused=1,reason='manual'")
+                if 'search_schedules' in tables:
+                    dst.execute("UPDATE search_schedules SET enabled=0")
                 if 'search_worker_jobs' in tables:
                     dst.execute("UPDATE search_worker_jobs SET state='cancelled' WHERE state IN ('queued','running')")
                     columns = {r[1] for r in dst.execute('PRAGMA table_info(search_worker_jobs)')}

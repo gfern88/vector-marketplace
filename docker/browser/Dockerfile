@@ -29,7 +29,7 @@ RUN chmod 0755 /usr/local/bin/vector-native-host /usr/local/bin/vector-browser-e
     && chown -R 1000:1000 /data/chromium /run/vector /home/vector
 
 # The Linux companion only supports an explicit, find-only search request.
-RUN sed -i 's/on this Mac/on this Linux host/g; s/the desktop app and Chrome/the local preview and Chromium/g; s/Marketplace AI reads visible Marketplace listings, photos, controls, and relevant conversation text for the tasks you enable. It sends this data to the Marketplace AI app on this Linux host and, when needed, your selected AI provider. Marketplace AI has no cloud backend and does not sell data./This Linux preview can search visible Marketplace listings only after you choose Connect Marketplace. It returns titles and item links to the local preview. It does not contact sellers, publish listings, or run AI tasks./' /opt/marketplace/Extension/popup.html
+RUN sed -i 's/on this Mac/on this Linux host/g; s/the desktop app and Chrome/the local preview and Chromium/g; s/Marketplace AI reads visible Marketplace listings, photos, controls, and relevant conversation text for the tasks you enable. It sends this data to the Marketplace AI app on this Linux host and, when needed, your selected AI provider. Marketplace AI has no cloud backend and does not sell data./This Linux preview can search visible Marketplace listings only after you choose Connect Marketplace. It returns visible card details, prices and links. You can schedule repeat searches and opt in to AI reviews with up to three listing photos. It never contacts sellers or publishes listings./' /opt/marketplace/Extension/popup.html
 
 USER 1000:1000
 WORKDIR /home/vector

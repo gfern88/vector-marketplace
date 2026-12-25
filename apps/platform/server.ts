@@ -1,3 +1,4 @@
+import { registerPush } from './push.ts';
 import { registerConnections } from './connections.ts';
 import { estimateDeal } from '../api/australia.ts';
 import fastify, { type FastifyReply, type FastifyRequest } from 'fastify';
@@ -59,16 +60,24 @@ export async function gateway(pool: Pool, perform: Provisioner = provision) {
   const workspaces = await lifecycle(pool, perform, (id) => disconnect?.(id));
   const ready = async (id: string) => (await workspaces.state(id)) === 'running';
   disconnect = desktops(app, pool, origin, ready);
+  const notify = await registerPush(app, pool, origin.origin, ready);
+  app.get('/push-worker.js', async (_req, reply) =>
+    reply.sendFile('push-worker.js', resolve(root, 'Web/platform')),
+  );
   const review = registerConnections(app, pool, origin.origin, ready);
   if (process.env.VECTOR_WORKER_CONTROL === '1') {
-    const control = permissionServer(async (id) => {
-      const result = await pool.query(
-        `SELECT 1 FROM workspaces w JOIN users u ON u.id=w.user_id
+    const control = permissionServer(
+      async (id) => {
+        const result = await pool.query(
+          `SELECT 1 FROM workspaces w JOIN users u ON u.id=w.user_id
          WHERE u.id=$1 AND u.role='user' AND u.status='active' AND w.enabled AND w.state='running'`,
-        [id],
-      );
-      return result.rowCount === 1 && !disconnect.occupied(id);
-    }, review);
+          [id],
+        );
+        return result.rowCount === 1 && !disconnect.occupied(id);
+      },
+      review,
+      notify,
+    );
     app.addHook('onReady', async () => {
       control.listen(3101, '0.0.0.0');
       await once(control, 'listening');
@@ -132,7 +141,14 @@ export async function gateway(pool: Pool, perform: Provisioner = provision) {
       '</script>';
     return reply
       .type('text/html')
-      .send(html.replace('<script src="linux.js">', inject + '<script src="linux.js">'));
+      .send(
+        html
+          .replace(
+            '<head>',
+            '<head><link rel="apple-touch-icon" href="/account/app-192.png" /><link rel="manifest" href="/account/manifest.webmanifest" />',
+          )
+          .replace('<script src="linux.js">', inject + '<script src="linux.js">'),
+      );
   });
   app.get('/api/v1/admin/users', async (req, reply) => {
     const user = await currentUser(pool, req.headers.cookie);

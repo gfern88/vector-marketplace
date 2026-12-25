@@ -57,8 +57,12 @@ test('actual Linux companion search against intercepted Chromium pages, with no 
   await new Promise((r) => setImmediate(r));
   vm.runInContext('tabId=7;reconnectEnabled=true;ready=true;port={}', scope);
   const area = { name: 'Perth', state: 'WA', postcode: '6000', radiusKm: 35 };
-  const search = () =>
-    scope.dispatch({ method: 'searchMarketplace', args: { query: 'desk', area }, expiresAt: now + 60000 });
+  const search = (enhanced = false) =>
+    scope.dispatch({
+      method: 'searchMarketplace',
+      args: { query: 'desk', area, enhanced },
+      expiresAt: now + 60000,
+    });
   try {
     markup =
       '<button>Perth WA 6000 · 35 km</button><a href="https://www.facebook.com/marketplace/item/42/?ref=x">$42<br>Desk</a><a href="https://evil.invalid/marketplace/item/7/">Bad</a>';
@@ -67,6 +71,16 @@ test('actual Linux companion search against intercepted Chromium pages, with no 
     assert.equal(result.state, 'completed');
     assert.equal(result.items.length, 1);
     assert.equal(result.items[0].url, 'https://www.facebook.com/marketplace/item/42/');
+    assert.equal(result.items[0].priceCents, 4200);
+    const png = readFileSync('Web/platform/app-192.png').toString('base64');
+    markup = markup.replace(
+      '$42<br>Desk',
+      '<img src="data:image/png;base64,' + png + '">$42<br>Desk<br>Good condition',
+    );
+    assert.equal((await search()).items[0].photo, undefined);
+    const listing = (await search(true)).items[0];
+    assert.match(listing.photo, /^data:image\/jpeg;base64,/);
+    assert.match(listing.description, /Good condition/);
     markup =
       '<button>Perth WA 6000 · 5 km</button><a href="https://www.facebook.com/marketplace/item/42/">Desk</a>';
     now = Date.now();

@@ -426,3 +426,44 @@ test(
     }
   },
 );
+
+test(
+  'photo blocks use the selected API format and preserve automated billing and deduplication',
+  { skip: !testDatabase },
+  async () => {
+    const f = await automationFixture(),
+      photos = ['data:image/jpeg;base64,/9j/abcd'];
+    const bodies: any[] = [];
+    const conn = aiConnections(f.pool, f.seal, f.open, async (target, init) => {
+      bodies.push(JSON.parse(String(init?.body)));
+      if (String(target).endsWith('/chat/completions'))
+        return Response.json({ choices: [{ message: { content: 'analysis' } }] });
+      return providerSuccess(String(target));
+    });
+    try {
+      await conn(f.first, saveConnection(primary, 5));
+      await conn(f.first, { ...config, backup: null, fallbackEnabled: false });
+      const job = { ...automaticPrompt(), photos };
+      await conn(f.first, job);
+      await conn(f.first, job);
+      assert.equal(bodies.length, 1);
+      assert.equal(bodies[0].input[0].content[1].image_url, photos[0]);
+      await conn(f.first, { ...saveConnection(primary, 5), protocol: 'chat' });
+      await conn(f.first, { ...primary, action: 'prompt', prompt: 'check', photos });
+      assert.equal(bodies[1].messages[0].content[1].image_url.url, photos[0]);
+      await conn(f.first, saveConnection(backup, 5));
+      await conn(f.first, { ...backup, action: 'prompt', prompt: 'check', photos });
+      assert.equal(bodies[2].messages[0].content[1].source.data, '/9j/abcd');
+      await assert.rejects(
+        conn(f.first, {
+          ...backup,
+          action: 'prompt',
+          prompt: 'check',
+          photos: ['https://other.invalid/image'],
+        }),
+      );
+    } finally {
+      await f.stop();
+    }
+  },
+);

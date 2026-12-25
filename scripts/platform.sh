@@ -51,8 +51,8 @@ build() {
 }
 case ${1:-up} in
   build) build ;;
-  up)
-    build
+  up|resume)
+    if [[ ${1:-up} == up ]]; then build; fi
     docker compose up -d --wait --wait-timeout 120
     echo "Open ${PUBLIC_ORIGIN:-http://127.0.0.1:3100}/account/"
     ;;
@@ -110,5 +110,5 @@ for line in sys.stdin:
       docker compose down
     fi
     ;;
-  *) echo 'Usage: scripts/platform.sh [build|up|bootstrap EMAIL|cli-login EMAIL codex|cli-login EMAIL claude|maintenance|recovery-db|down]' >&2; exit 2 ;;
+  *) echo 'Usage: scripts/platform.sh [build|up|resume|bootstrap EMAIL|cli-login EMAIL codex|cli-login EMAIL claude|maintenance|recovery-db|down]' >&2; exit 2 ;;
 esac

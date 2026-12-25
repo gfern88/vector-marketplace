@@ -6,7 +6,13 @@ import { validId } from './lifecycle.ts';
 // network gets an affirmative answer. It never receives cookies or DB credentials.
 export function permissionServer(
   allowed: (id: string) => Promise<boolean>,
-  review?: (id: string, requestId: string, titles: string[]) => Promise<unknown>,
+  review?: (
+    id: string,
+    requestId: string,
+    titles: string[],
+    details?: { context: string; photos: string[] },
+  ) => Promise<unknown>,
+  notify?: (id: string, alert: { fresh: number; drops: number }) => Promise<void>,
 ) {
   return createServer(async (req, res) => {
     const id = req.url?.slice(1) || '';
@@ -23,12 +29,24 @@ export function permissionServer(
           if (
             !review ||
             req.headers['content-type'] !== 'application/json' ||
-            !(Number(req.headers['content-length']) <= 16000)
+            !(Number(req.headers['content-length']) <= 300000)
           )
             throw Error();
           const chunks: Buffer[] = [];
           for await (const chunk of req) chunks.push(chunk);
-          const { requestId, titles } = JSON.parse(Buffer.concat(chunks).toString());
+          const { requestId, titles, alert, details } = JSON.parse(Buffer.concat(chunks).toString());
+          if (alert) {
+            const { fresh, drops } = alert;
+            if (
+              !notify ||
+              ![fresh, drops].every((n) => Number.isInteger(n) && n >= 0 && n <= 50) ||
+              fresh + drops < 1
+            )
+              throw Error();
+            await notify(id, { fresh, drops });
+            res.writeHead(204).end();
+            return;
+          }
           if (
             typeof requestId !== 'string' ||
             !validId(requestId) ||
@@ -38,7 +56,14 @@ export function permissionServer(
             titles.some((t) => typeof t !== 'string' || t.length > 240)
           )
             throw Error();
-          const outcome = await review(id, requestId, titles);
+          if (
+            details != null &&
+            (typeof details.context !== 'string' ||
+              Buffer.byteLength(details.context) > 11000 ||
+              !Array.isArray(details.photos))
+          )
+            throw Error();
+          const outcome = await review(id, requestId, titles, details);
           res.writeHead(200, { 'content-type': 'application/json' }).end(JSON.stringify(outcome));
           return;
         }

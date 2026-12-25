@@ -265,3 +265,130 @@
     color: var(--muted);
   }
 }
+
+#linux-workspace #vector-worker {
+  & [hidden] {
+    display: none !important;
+  }
+  & .search-timing {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 155px), 1fr));
+    gap: 0 10px;
+  }
+  & .search-timing label {
+    min-width: 0;
+  }
+  & .search-timing :is(select, input) {
+    display: block;
+    box-sizing: border-box;
+    width: 100%;
+    min-width: 0;
+    min-height: 44px;
+    border-radius: 8px;
+    border: 1px solid var(--control-edge);
+    padding: 7px;
+    background: var(--raised);
+    font: 500 16px var(--font);
+    color: var(--ink);
+  }
+  & .search-schedule {
+    padding: 14px;
+    background: var(--raised);
+    border-radius: 12px;
+    margin: 10px 0;
+  }
+  & .search-schedule button {
+    margin: 3px 6px 0 0;
+  }
+}
+
+#linux-workspace #listing-analysis {
+  background: var(--surface);
+  color: var(--ink);
+  border: 0;
+  padding: clamp(18px, 4vw, 30px);
+  width: min(560px, 94vw);
+  box-sizing: border-box;
+  border-radius: 16px;
+  max-height: 90dvh;
+  margin: auto;
+  overflow: auto;
+  overscroll-behavior: contain;
+  font: 400 16px/1.45 var(--font);
+  overflow-wrap: anywhere;
+  &::backdrop {
+    background: var(--day-scrim);
+  }
+  & [data-close] {
+    float: right;
+  }
+  & h2 {
+    font-size: 26px;
+    line-height: 1.1;
+  }
+  & section {
+    background: var(--raised);
+    padding: 16px;
+    border-radius: 12px;
+  }
+  & h3,
+  & p {
+    margin: 6px 0 10px;
+  }
+  & [data-stats] {
+    font-weight: 600;
+  }
+  & ul {
+    padding-left: 20px;
+  }
+  & a {
+    color: var(--plum);
+    text-decoration: underline;
+  }
+  & small {
+    display: block;
+    color: var(--muted);
+    font-size: 14px;
+  }
+  & label {
+    display: block;
+    font-weight: 600;
+    margin: 14px 0;
+  }
+  & :is(input, select, textarea, button) {
+    display: block;
+    min-width: 0;
+    width: 100%;
+    box-sizing: border-box;
+    padding: 10px;
+    min-height: 44px;
+    border: 1px solid var(--control-edge);
+    border-radius: 9px;
+    color: var(--ink);
+    font: 400 16px var(--font);
+    background: var(--raised);
+  }
+  & button {
+    font-weight: 600;
+    cursor: pointer;
+    width: auto;
+  }
+  & button[type='submit'] {
+    color: white;
+    background: var(--plum);
+    width: 100%;
+  }
+  & button:disabled {
+    opacity: 0.55;
+  }
+  & [data-answer]:not(:empty) {
+    white-space: pre-wrap;
+    background: var(--raised);
+    padding: 14px;
+    border-left: 3px solid var(--plum);
+    margin: 16px 0;
+  }
+}
+#linux-workspace #vector-worker [data-jobs] p {
+  white-space: pre-wrap;
+}

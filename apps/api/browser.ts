@@ -123,12 +123,20 @@ export async function startBrowserBridge(path = process.env.VECTOR_SOCKET): Prom
 
 export type MarketplaceSearchResult = {
   state: 'completed' | 'offline' | 'challenge' | 'location' | 'failed';
-  items?: { title: string; url: string }[];
+  items?: { title: string; url: string; priceCents?: number; description?: string; photo?: string }[];
 };
-export async function searchMarketplace(query: string, area?: Area): Promise<MarketplaceSearchResult> {
+export async function searchMarketplace(
+  query: string,
+  area?: Area,
+  enhanced = false,
+): Promise<MarketplaceSearchResult> {
   const clean = query.trim();
   if (!clean || clean.length > 120) return { state: 'failed' };
-  const value = await browserRequest('searchMarketplace', { query: clean, area });
+  const value = await browserRequest('searchMarketplace', {
+    query: clean,
+    area,
+    ...(enhanced ? { enhanced: true } : {}),
+  });
   if (!value || typeof value !== 'object') return { state: 'offline' };
   const result = value as Record<string, unknown>;
   if (result.connected === false) return { state: 'offline' };
@@ -138,7 +146,13 @@ export async function searchMarketplace(query: string, area?: Area): Promise<Mar
   const items: NonNullable<MarketplaceSearchResult['items']> = [];
   for (const item of result.items.slice(0, 50)) {
     if (typeof item?.title === 'string' && typeof item?.url === 'string') {
-      items.push({ title: item.title, url: item.url });
+      items.push({
+        title: item.title,
+        url: item.url,
+        ...(Number.isSafeInteger(item.priceCents) ? { priceCents: item.priceCents } : {}),
+        ...(typeof item.description === 'string' ? { description: item.description } : {}),
+        ...(enhanced && typeof item.photo === 'string' ? { photo: item.photo } : {}),
+      });
     }
   }
   return { state: 'completed', items };

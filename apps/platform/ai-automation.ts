@@ -1,3 +1,4 @@
+import { reviewPhotos } from './ai-media.ts';
 import { createHash } from 'node:crypto';
 import type { Pool, PoolClient } from 'pg';
 import { inTransaction } from './db.ts';
@@ -142,7 +143,13 @@ class Blocked extends Error {}
 
 export function aiAutomation(
   pool: Pool,
-  dispatch: (choice: Choice, owner: string, connected: Connected, prompt: string) => Promise<ProviderResult>,
+  dispatch: (
+    choice: Choice,
+    owner: string,
+    connected: Connected,
+    prompt: string,
+    photos: string[],
+  ) => Promise<ProviderResult>,
 ) {
   async function policy(db: Pool | PoolClient, id: string): Promise<Policy> {
     return (
@@ -171,6 +178,7 @@ export function aiAutomation(
     user: User,
     requestId: string,
     prompt: string,
+    photos: string[],
     backup: boolean,
     blockedChoice?: Choice,
   ) {
@@ -237,6 +245,7 @@ export function aiAutomation(
       reservation.owner,
       reservation.connection,
       prompt,
+      photos,
     ).catch(() => ({ reason: 'provider_error' as const }));
     return { ...result, selected: reservation.selected, dispatched: true };
   }
@@ -252,7 +261,10 @@ export function aiAutomation(
     ) {
       throw new Error('A valid job ID and bounded prompt are required.');
     }
-    const hash = createHash('sha256').update(prompt).digest('hex');
+    const photos = reviewPhotos(args.photos);
+    const hash = createHash('sha256')
+      .update(photos.length ? JSON.stringify([prompt, photos]) : prompt)
+      .digest('hex');
     const claim = await pool.query(
       `
       INSERT INTO api_ai_operations(user_id,request_id,prompt_hash) VALUES($1,$2,$3)
@@ -278,7 +290,7 @@ export function aiAutomation(
       );
     }
 
-    const primary = await attempt(user, requestId, prompt, false);
+    const primary = await attempt(user, requestId, prompt, photos, false);
     const currentPolicy = await policy(pool, user.id);
     const backup = currentPolicy.backup;
     const useFallback =
@@ -289,7 +301,9 @@ export function aiAutomation(
       backup !== null &&
       (backup.provider !== primary.selected?.provider || backup.source !== primary.selected?.source);
     if (useFallback) await activity(pool, user.id, requestId, 'primary_quota', primary.selected);
-    const result = useFallback ? await attempt(user, requestId, prompt, true, primary.selected) : primary;
+    const result = useFallback
+      ? await attempt(user, requestId, prompt, photos, true, primary.selected)
+      : primary;
     const fallbackUsed = useFallback && result.dispatched;
     const outcome: Outcome =
       'text' in result

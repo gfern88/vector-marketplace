@@ -15,7 +15,7 @@ from scripts.dr_postgres import Postgres
 MEMBER = "11111111-1111-4111-8111-111111111111"
 ARCHIVED = "22222222-2222-4222-8222-222222222222"
 PENDING = "33333333-3333-4333-8333-333333333333"
-TRANSIENT = ("sessions", "invitations", "auth_rate_limits", "api_ai_connections", "claude_cli_connections", "calendar_connections")
+TRANSIENT = ("sessions", "invitations", "auth_rate_limits", "api_ai_connections", "push_devices", "push_identity", "claude_cli_connections", "calendar_connections")
 
 
 def sql(statement):

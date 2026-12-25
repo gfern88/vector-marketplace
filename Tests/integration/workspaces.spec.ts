@@ -113,6 +113,9 @@ test('two isolated workspaces, live desktop revocation and persistent inventory'
     await expect(panel.locator('#calendars')).toContainText('Microsoft Outlook');
     await expect(panel.locator('#api-connections input[name=model]').first()).toHaveValue('fixture-model');
     // Exercise the mobile controls without sending any credentials to a live provider.
+    await expect(panel.locator('#alerts')).toBeVisible();
+    const push = await post(a, 'alerts', { action: 'status' }, first.id);
+    expect((await push.json()).publicKey).toHaveLength(87);
     const api = panel.locator('#api-connections article').first();
     await panel.setViewportSize({ width: 390, height: 844 });
     await api.locator('[name=baseUrl]').fill('https://example.invalid/v1');
@@ -271,6 +274,18 @@ test('two isolated workspaces, live desktop revocation and persistent inventory'
         await a.getByRole('button', { name: 'Discover', exact: true }).click();
         const dialog = a.locator('#vector-worker');
         await expect(dialog).toBeVisible();
+        await dialog.locator('[name=query]').fill('Weekly fixture');
+        await dialog.locator('[name=delay]').fill('90');
+        await dialog.locator('[name=repeat]').selectOption('10080');
+        await dialog.locator('[name=repeatConsent]').check();
+        await dialog.locator('[name=consent]').check();
+        await dialog.getByRole('button', { name: 'Save schedule' }).click();
+        await dialog.getByRole('button', { name: 'Pause schedule' }).click({ timeout: 10000 });
+        await expect(dialog.getByRole('button', { name: 'Resume schedule' })).toBeVisible();
+        await dialog.getByRole('button', { name: 'Remove', exact: true }).click();
+        await expect(dialog.locator('.search-schedule')).toHaveCount(0);
+        await dialog.locator('[name=repeat]').selectOption('0');
+        await dialog.locator('[name=delay]').fill('0');
         await dialog.locator('[name=query]').fill('Synthetic desk');
         await dialog.locator('[name=consent]').check();
         await expect(dialog.locator('[name=review]')).not.toBeChecked();
@@ -283,9 +298,9 @@ test('two isolated workspaces, live desktop revocation and persistent inventory'
         await b.goto('about:blank');
         await admin.goto('about:blank');
         fixture.stdin.end('finish');
-        await expect.poll(async () => (await queue(a, first.id)).jobs[0]?.state).toBe('completed');
+        await expect.poll(async () => (await queue(a, first.id)).jobs.at(-1)?.state).toBe('completed');
         await expect
-          .poll(async () => (await queue(a, first.id)).jobs[0]?.review?.reason)
+          .poll(async () => (await queue(a, first.id)).jobs.at(-1)?.review?.reason)
           .toBe('connection_missing');
         expect((await queue(b, second.id)).jobs).toEqual([]);
         await a.setViewportSize({ width: 1280, height: 800 });
@@ -293,7 +308,26 @@ test('two isolated workspaces, live desktop revocation and persistent inventory'
         await a.getByRole('button', { name: 'Find listings', exact: true }).click();
         await expect(dialog).toContainText('Fixture desk result');
         await a.screenshot({ path: 'build/worker-desktop.png' });
-        await dialog.getByRole('button', { name: 'Calculate deal' }).first().click();
+        await a.setViewportSize({ width: 390, height: 844 });
+        expect((await post(a, 'connections/ai', credential, first.id)).ok()).toBeTruthy();
+        await a.route('**/api/v1/connections/ai', async (route) => {
+          const args = route.request().postDataJSON();
+          if (args.action !== 'prompt') return route.continue();
+          expect(args.prompt).toContain('fixture condition');
+          expect(args.photos[0]).toMatch(/^data:image\/jpeg;base64,/);
+          await route.fulfill({ json: { text: 'Fixture resale range' } });
+        });
+        await dialog.getByRole('button', { name: 'Analyse deal' }).first().click({ timeout: 8000 });
+        const details = a.locator('#listing-analysis');
+        await details.locator('[name=description]').fill('fixture condition');
+        await details.locator('[name=images]').setInputFiles('Web/platform/app-192.png');
+        await details.locator('[name=billing]').selectOption('openai:personal', { timeout: 8000 });
+        await details.getByRole('button', { name: 'Analyse with AI' }).click();
+        await expect(details).toContainText('Fixture resale range');
+        expect(await details.evaluate((el) => el.scrollWidth <= el.clientWidth)).toBeTruthy();
+        await details.getByRole('button', { name: 'Calculate deal' }).click();
+        await a.unroute('**/api/v1/connections/ai');
+        await a.setViewportSize({ width: 1280, height: 800 });
         const deal = a.locator('#au-estimate');
         await expect(deal).toContainText('Fixture desk result');
         await deal.locator('[name=method]').selectOption('delivery');
@@ -363,7 +397,7 @@ test('two isolated workspaces, live desktop revocation and persistent inventory'
     await expect(a.getByText(name).first()).toBeVisible();
     expect((await queue(a, first.id)).paused).toBe(true);
     if (process.env.VECTOR_SYNTHETIC_COMPANION === 'yes')
-      expect((await queue(a, first.id)).jobs[0].items[0].title).toBe('Fixture desk result');
+      expect((await queue(a, first.id)).jobs.at(-1).items[0].title).toBe('Fixture desk result');
     expect((await worker(a, first.id, { action: 'resume' })).ok()).toBeTruthy();
     await a.goto(base + '/desktop/');
     await expect(a.locator('#status')).toHaveText('Connected to Chromium', { timeout: 15000 });

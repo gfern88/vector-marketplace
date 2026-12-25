@@ -753,7 +753,7 @@
     refreshApi = monitor('ai', 'AI providers', apiCards, loadApi);
     refreshAutomation = monitor('spending', 'AI spending', spending, loadAutomation);
     // Content above a deep link changes height as each independent check finishes.
-    const destination = ['#bookings', '#calendars', '#cli-connections', '#api-heading'].includes(
+    const destination = ['#bookings', '#calendars', '#alerts', '#cli-connections', '#api-heading'].includes(
       location.hash,
     )
       ? location.hash.slice(1)
@@ -767,6 +767,7 @@
     void refreshAutomation().then(alignDestination);
     if (!admin()) {
       get('cli-connections').hidden = false;
+      void window.setupAlerts?.(user);
       refreshCli = monitor('cli', 'CLI tools', cliCards, loadCli);
       void refreshCli().then(alignDestination);
       if (typeof window.initCalendar === 'function') await window.initCalendar(user);
