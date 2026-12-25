@@ -20,10 +20,69 @@
   const promptForm = get('integration-prompt-form');
   const output = get('integration-output');
   const choices = new Map();
+  let preferredConnection = '';
+  promptForm.elements.connection.onchange = (event) => {
+    preferredConnection = event.target.value;
+  };
   let user;
   let apiAvailable = [];
   let cliAvailable = {};
 
+  const admin = () => user.role === 'admin';
+  const ready = new Set();
+  const busy = new Set();
+  function syncControls() {
+    for (const button of apiCards.querySelectorAll('button'))
+      button.disabled = !ready.has('ai') || busy.has(apiCards);
+    for (const button of cliCards.querySelectorAll('button'))
+      button.disabled = !ready.has('cli') || busy.has(cliCards) || !cliAvailable[button.dataset.logout];
+    const spending = admin() ? sharedCapForm : automationForm;
+    const editable = ready.has('spending') && (admin() || ready.has('ai')) && !busy.has(spending);
+    get('review-reason').textContent =
+      !admin() && ready.has('spending') && !ready.has('ai')
+        ? 'Verify AI provider status above to edit these settings.'
+        : '';
+    for (const control of spending.elements) control.disabled = !editable;
+    promptForm.querySelector('button').disabled = !choices.size || busy.has(promptForm);
+    get('prompt-reason').textContent = choices.size ? '' : 'Connect an available provider to send a prompt.';
+  }
+
+  // Refresh only the affected service. Keep the last verified snapshot visible but inert on error.
+  function monitor(key, label, target, load) {
+    const message = document.createElement('p');
+    message.setAttribute('role', 'status');
+    message.tabIndex = -1;
+    const retry = document.createElement('button');
+    retry.type = 'button';
+    retry.textContent = 'Retry ' + label;
+    target.before(message, retry);
+    let verified = '';
+    async function refresh() {
+      ready.delete(key);
+      retry.hidden = true;
+      message.textContent = 'Checking ' + label + '…';
+      if (key !== 'spending') updateChoices();
+      syncControls();
+      try {
+        const summary = await load();
+        verified = summary + ' · Verified ' + new Date().toLocaleTimeString('en-AU');
+        ready.add(key);
+        message.textContent = verified;
+      } catch {
+        message.textContent =
+          label + ' unavailable. ' + (verified ? 'Last known state: ' + verified : 'No verified status yet.');
+        retry.hidden = false;
+      }
+      if (key !== 'spending') updateChoices();
+      syncControls();
+    }
+    retry.onclick = () => {
+      message.focus();
+      void refresh();
+    };
+    return refresh;
+  }
+  let refreshApi, refreshCli, refreshAutomation;
   const dollars = (value) => (value == null ? '' : (value / 100).toFixed(2));
   function parseAud(value, allowBlank = false) {
     const text = String(value).trim();
@@ -57,7 +116,13 @@
             choiceValue(item),
           ),
         );
-      if ([...select.options].some((o) => o.value === current)) select.value = current;
+      const selected = current || (!ready.has('spending') ? choiceValue(automationState?.[name]) : '');
+      if (selected && ![...select.options].some((o) => o.value === selected)) {
+        const missing = new Option('Unavailable provider · ' + selected, selected);
+        missing.disabled = true;
+        select.add(missing);
+      }
+      select.value = selected;
     }
   }
   function renderActivity(activity) {
@@ -96,14 +161,15 @@
     }
     container.append(list);
   }
-  async function refreshAutomation() {
+  async function loadAutomation() {
     automationState = await command('ai', { action: 'automationStatus' });
-    if (user.role === 'admin') {
-      get('ai-shared-cap').hidden = false;
+    if (!Object.hasOwn(automationState, 'sharedDailyCapCents')) throw Error();
+    if (admin()) {
       sharedCapForm.elements.dailyCap.value = dollars(automationState.sharedDailyCapCents);
-      return;
+      return 'Shared spending limit loaded';
     }
-    get('ai-automation').hidden = false;
+    if (typeof automationState.enabled !== 'boolean' || !Number.isSafeInteger(automationState.dailyCapCents))
+      throw Error();
     updateAutomationChoices();
     automationForm.elements.enabled.checked = !!automationState.enabled;
     automationForm.elements.fallbackEnabled.checked = !!automationState.fallbackEnabled;
@@ -113,6 +179,7 @@
     get('automation-spend').textContent =
       `Reserved today: A$${dollars(automationState.reservedTodayCents ?? 0)} · Shared daily cap: ${automationState.sharedDailyCapCents == null ? 'Not configured' : 'A$' + dollars(automationState.sharedDailyCapCents)} (UTC)`;
     renderActivity(automationState.activity);
+    return automationState.enabled ? 'Automatic reviews enabled' : 'Automatic reviews off';
   }
   automationForm.addEventListener('submit', (event) => {
     event.preventDefault();
@@ -168,16 +235,21 @@
         method: 'POST',
         headers: { 'Content-Type': 'application/json', 'X-Vector-Workspace': user.id },
         body: JSON.stringify(args),
+        signal: ['status', 'automationStatus'].includes(args.action) ? AbortSignal.timeout(15000) : undefined,
       }),
     );
   }
 
   async function perform(form, action) {
+    const group = form.closest('#api-connections, #cli-cards') || form;
+    if (busy.has(group) || form.querySelector('button').disabled) return;
+    busy.add(group);
     const controls = [...form.querySelectorAll('input, select, button, textarea')];
     const wasDisabled = controls.map((control) => control.disabled);
     controls.forEach((control) => {
       control.disabled = true;
     });
+    syncControls();
     announce('Working…');
     try {
       await action();
@@ -187,12 +259,14 @@
       controls.forEach((control, index) => {
         if (control.isConnected) control.disabled = wasDisabled[index];
       });
+      busy.delete(group);
+      syncControls();
     }
   }
 
   function updateChoices() {
     const select = promptForm.elements.connection;
-    const selected = select.value;
+    const selected = select.value || preferredConnection;
     choices.clear();
     select.replaceChildren();
     const option = document.createElement('option');
@@ -207,15 +281,14 @@
       select.append(element);
       choices.set(value, { service, provider, source });
     }
-    for (const connection of apiAvailable) {
+    for (const connection of ready.has('ai') ? apiAvailable : []) {
       const label = connection.source === 'shared' ? 'Shared billing' : 'Personal billing';
       add(`${apiProviders[connection.provider]} · ${label}`, 'ai', connection.provider, connection.source);
     }
     for (const [provider, label] of Object.entries(cliProviders)) {
-      if (cliAvailable[provider]) add(`${label} · Workspace CLI`, 'cli', provider);
+      if (ready.has('cli') && cliAvailable[provider]) add(`${label} · Workspace CLI`, 'cli', provider);
     }
     if (choices.has(selected)) select.value = selected;
-    promptForm.querySelector('button[type="submit"]').disabled = choices.size === 0;
   }
 
   function makeApiCard(provider, source, connection, readOnly = false) {
@@ -232,6 +305,9 @@
       form.remove();
       return card;
     }
+    form.oninput = () => {
+      form.dataset.dirty = 'true';
+    };
     if (connection) {
       form.elements.model.value = connection.model;
       form.elements.dailyCap.value = connection.dailyCap;
@@ -239,6 +315,7 @@
     }
     form.addEventListener('submit', (event) => {
       event.preventDefault();
+      if (!ready.has('ai') || busy.has(apiCards)) return;
       const body = {
         action: 'save',
         provider,
@@ -253,6 +330,7 @@
         if (body.maxRequestCostCents === 0)
           throw new Error('The per-request cost bound must be greater than zero.');
         await command('ai', body);
+        delete form.dataset.dirty;
         await refreshApi();
         announce(`${apiProviders[provider]} connection saved.`);
       });
@@ -262,6 +340,7 @@
     remove.addEventListener('click', () => {
       void perform(form, async () => {
         await command('ai', { action: 'remove', provider, source });
+        delete form.dataset.dirty;
         await refreshApi();
         announce(`${apiProviders[provider]} connection removed.`);
       });
@@ -269,39 +348,45 @@
     return card;
   }
 
-  async function refreshApi(redraw = true) {
+  async function loadApi() {
     const result = await command('ai', { action: 'status' });
-    apiAvailable = (result.connections || []).filter(
+    apiAvailable = result.connections.filter(
       (connection) =>
         Object.hasOwn(apiProviders, connection.provider) &&
         ['shared', 'personal'].includes(connection.source),
     );
-    if (redraw) {
-      const source = user.role === 'admin' ? 'shared' : 'personal';
-      apiCards.replaceChildren(
-        ...Object.keys(apiProviders).map((provider) =>
-          makeApiCard(
-            provider,
-            source,
-            apiAvailable.find(
-              (connection) => connection.provider === provider && connection.source === source,
-            ),
-          ),
+    const drafts = [...apiCards.querySelectorAll('form')];
+    const source = user.role === 'admin' ? 'shared' : 'personal';
+    apiCards.replaceChildren(
+      ...Object.keys(apiProviders).map((provider) =>
+        makeApiCard(
+          provider,
+          source,
+          apiAvailable.find((connection) => connection.provider === provider && connection.source === source),
         ),
-      );
-      const readonly =
-        source === 'personal' ? apiAvailable.filter((connection) => connection.source === 'shared') : [];
-      sharedCards.hidden = readonly.length === 0;
-      sharedCards.replaceChildren(
-        ...readonly.map((connection) => makeApiCard(connection.provider, 'shared', connection, true)),
-      );
-    }
-    updateChoices();
+      ),
+    );
+    apiCards.querySelectorAll('form').forEach((form, index) => {
+      const draft = drafts[index];
+      if (draft?.dataset.dirty) {
+        for (const input of draft.querySelectorAll('input')) form.elements[input.name].replaceWith(input);
+        form.dataset.dirty = 'true';
+      }
+    });
+    const readonly =
+      source === 'personal' ? apiAvailable.filter((connection) => connection.source === 'shared') : [];
+    sharedCards.hidden = readonly.length === 0;
+    sharedCards.replaceChildren(
+      ...readonly.map((connection) => makeApiCard(connection.provider, 'shared', connection, true)),
+    );
     updateAutomationChoices();
+    return apiAvailable.length + ' AI connections';
   }
 
-  async function refreshCli() {
-    cliAvailable = await command('cli', { action: 'status' });
+  async function loadCli() {
+    const result = await command('cli', { action: 'status' });
+    if (Object.keys(cliProviders).some((key) => typeof result[key] !== 'boolean')) throw Error();
+    cliAvailable = result;
     cliCards.replaceChildren(
       ...Object.entries(cliProviders).map(([provider, label]) => {
         const card = get('cli-card').content.firstElementChild.cloneNode(true);
@@ -311,6 +396,7 @@
         badge.dataset.ready = String(connected);
         badge.textContent = connected ? 'Available' : 'Unavailable';
         const logout = card.querySelector('[data-logout]');
+        logout.dataset.logout = provider;
         logout.disabled = !connected;
         logout.addEventListener('click', () => {
           void perform(card, async () => {
@@ -322,7 +408,7 @@
         return card;
       }),
     );
-    updateChoices();
+    return Object.keys(cliProviders).filter((key) => cliAvailable[key]).length + ' CLI tools available';
   }
 
   promptForm.addEventListener('submit', (event) => {
@@ -335,7 +421,7 @@
     void perform(promptForm, async () => {
       const { service, provider, source } = choice;
       const result = await command(service, { action: 'prompt', provider, source, prompt });
-      if (service === 'ai') await refreshApi().catch(() => {});
+      if (service === 'ai' && ready.has('ai') && !busy.has(apiCards)) await refreshApi();
       output.textContent = result.text;
       output.hidden = false;
       announce('Prompt completed.');
@@ -345,23 +431,38 @@
   async function init() {
     const result = await readResponse(await fetch('/api/v1/auth/me'));
     user = result.user;
-    if (!user || !user.id) throw new Error('Sign in from your account page to manage integrations.');
+    if (!user?.id || !['admin', 'user'].includes(user.role))
+      throw new Error('Sign in from your account page to manage integrations.');
     get('integration-session').textContent = user.email;
     get('billing-description').textContent =
       user.role === 'admin'
         ? 'Configure shared providers and set the total daily request cap for each one.'
         : 'Connect providers billed to you, or choose a shared connection for a prompt.';
     get('integration-controls').hidden = false;
-    const loading = [refreshApi().then(refreshAutomation)];
-    if (user.role !== 'admin') {
-      get('cli-connections').hidden = false;
-      loading.push(refreshCli());
-      if (typeof window.initCalendar === 'function')
-        loading.push(Promise.resolve().then(() => window.initCalendar(user)));
+    const spending = admin() ? sharedCapForm : automationForm;
+    spending.closest('section').hidden = false;
+    if (admin()) {
+      get('spending-link').href = '#ai-shared-cap';
+      document.querySelectorAll('[data-member]').forEach((link) => {
+        link.hidden = true;
+      });
     }
-    const results = await Promise.allSettled(loading);
-    if (results.some((result) => result.status === 'rejected')) {
-      announce('Some integration settings could not be loaded.', true);
+    refreshApi = monitor('ai', 'AI providers', apiCards, loadApi);
+    refreshAutomation = monitor('spending', 'AI spending', spending, loadAutomation);
+    // Content above a deep link changes height as each independent check finishes.
+    const destination = ['#bookings', '#calendars'].includes(location.hash) ? location.hash.slice(1) : '';
+    function alignDestination() {
+      const target = get(destination);
+      if (target && document.activeElement === target) target.scrollIntoView?.();
+    }
+    void refreshApi().then(alignDestination);
+    void refreshAutomation().then(alignDestination);
+    if (!admin()) {
+      get('cli-connections').hidden = false;
+      refreshCli = monitor('cli', 'CLI tools', cliCards, loadCli);
+      void refreshCli().then(alignDestination);
+      if (typeof window.initCalendar === 'function') await window.initCalendar(user);
+      alignDestination();
     }
   }
 

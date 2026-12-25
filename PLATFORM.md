@@ -25,6 +25,14 @@ The launcher generates a private database password at `$XDG_STATE_HOME/vector/<p
 4. **Stop** preserves the account and its sessions but closes access to the workspace until **Start**. **Suspend** revokes all sessions and stops the workspace. **Resume** starts it again and requires a fresh sign-in. **Archive** permanently disables the account, reserves its email and removes its containers and networks. Named volumes remain. There is no restore, purge or password-reset UI yet.
 5. Use `./scripts/platform.sh down` to remove the gateway, workspace containers and control services while retaining data. Use `up` again to rebuild and reconcile enabled workspaces. Avoid running bare Compose teardown on the control project while member projects are active.
 
+## Dashboard navigation
+
+**Discover**, **Activity** and **Find listings** open the same find-only queue. Use **Set up search area** if the queue has no saved locality and radius. **Open Facebook browser** opens the workspace desktop. **Connections** and **AI & calendars** open the same settings, and **Pickups** jumps to confirmed bookings. The Linux inventory editor supports local stock management. It does not publish listings, message sellers or research prices.
+
+Status checks run independently for API connections, spending controls, CLI tools and calendars. If a check fails, use the retry control in that section. A last verified status is informational. Unverified connections are unavailable for new actions. Retrying a status check does not repeat a prompt or calendar write.
+
+On narrow screens, switch between **Cards** and **Table**. Focus the table and use the arrow keys or swipe to see more columns. **Backup** offers a download to the current device or a backup on the host.
+
 ## Australian workspace
 
 1. Open **Location & costs**. Search by locality, state or four-digit postcode and choose the matching result. Check the suggested time zone, enter a radius in kilometres and indicate whether you can collect purchases. **Save preferences** stores these settings and the current transport fields in your private workspace. The pickup setting describes the buyer. Confirm seller availability separately.

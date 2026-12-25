@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html lang="en-AU">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
@@ -24,6 +24,14 @@
         </header>
         <p id="integration-status" role="status" aria-live="polite"></p>
         <div id="integration-controls" hidden>
+          <nav class="integration-links" aria-label="Integration sections">
+            <a href="#api-heading">AI providers</a>
+            <a href="#ai-automation" id="spending-link">Spending</a>
+            <a href="#cli-connections" data-member>CLI</a>
+            <a href="#prompt-heading">Prompt</a>
+            <a href="#calendars" data-member>Availability</a>
+            <a href="#bookings" data-member>Bookings</a>
+          </nav>
           <section class="integration-section" aria-labelledby="api-heading">
             <div class="integration-section-heading">
               <h2 id="api-heading">AI providers</h2>
@@ -44,6 +52,7 @@
               set for that model, including failed requests. Provider bills can exceed your estimate. Limits
               reset at midnight UTC.
             </p>
+            <p id="review-reason" role="status"></p>
             <form id="automation-form" class="integration-form">
               <label><input type="checkbox" name="enabled" /> Enable automatic AI reviews</label>
               <label
@@ -67,7 +76,7 @@
                   placeholder="Enter a limit"
                   required
               /></label>
-              <button type="submit">Save AI review settings</button>
+              <button type="submit" disabled>Save AI review settings</button>
             </form>
             <p id="automation-spend" role="status"></p>
             <div id="automation-activity"></div>
@@ -85,7 +94,7 @@
                   inputmode="decimal"
                   placeholder="Enter a limit"
                   required /></label
-              ><button type="submit">Save shared limit</button>
+              ><button type="submit" disabled>Save shared limit</button>
             </form>
           </section>
           <section class="integration-section" id="cli-connections" aria-labelledby="cli-heading" hidden>
@@ -101,6 +110,7 @@
           <section class="integration-section integration-panel" aria-labelledby="prompt-heading">
             <h2 id="prompt-heading">Try a prompt</h2>
             <p>Your prompt goes to the provider and billing source you choose.</p>
+            <p id="prompt-reason" role="status">Checking available providers…</p>
             <form id="integration-prompt-form" class="integration-form">
               <label>Provider and billing source<select name="connection" required></select></label>
               <label
@@ -112,7 +122,7 @@
                   required
                 ></textarea>
               </label>
-              <div class="integration-actions"><button type="submit">Send prompt</button></div>
+              <div class="integration-actions"><button type="submit" disabled>Send prompt</button></div>
             </form>
             <pre id="integration-output" aria-live="polite" hidden></pre>
           </section>
@@ -155,8 +165,8 @@
               placeholder="Enter a bound"
           /></label>
           <div class="integration-actions">
-            <button type="submit">Save connection</button>
-            <button type="button" class="integration-secondary" data-remove hidden>Remove</button>
+            <button type="submit" disabled>Save connection</button>
+            <button type="button" class="integration-secondary" data-remove disabled hidden>Remove</button>
           </div>
         </form>
       </article>
@@ -168,7 +178,7 @@
           <span class="integration-badge"></span>
         </div>
         <div class="integration-actions">
-          <button type="button" class="integration-secondary" data-logout>Sign out</button>
+          <button type="button" class="integration-secondary" data-logout disabled>Sign out</button>
         </div>
       </article>
     </template>

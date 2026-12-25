@@ -42,7 +42,8 @@
   const post = (path, body = {}) => api(path, { method: 'POST', body: JSON.stringify(body) });
   function setError(error) {
     const el = document.getElementById('error');
-    if (el) el.textContent = error?.message || String(error);
+    const message = error?.message || String(error);
+    if (el && el.textContent !== message) el.textContent = message;
   }
   function showSession() {
     session.innerHTML = user
@@ -121,8 +122,11 @@
   async function workspace() {
     clearInterval(poll);
     app.innerHTML =
-      '<section class="workspace"><span class="eyebrow">Your workspace</span><h1>Getting things ready</h1><p class="sub">Your inventory and dedicated browser are kept in your workspace.</p><div class="panel"><div class="orb" aria-hidden="true"></div><div><h2 id="workspace-title">Checking status…</h2><p class="sub" id="workspace-detail">This may take a moment.</p><p class="error" id="error" role="alert"></p><button id="retry" hidden>Retry workspace</button></div></div></section>';
+      '<section class="workspace"><span class="eyebrow">Your workspace</span><h1>Getting things ready</h1><p class="sub">Your inventory and dedicated browser are kept in your workspace.</p><div class="panel"><div class="orb" aria-hidden="true"></div><div><h2 aria-live="polite" id="workspace-title">Checking status…</h2><p class="sub" id="workspace-detail">This may take a moment.</p><p class="error" id="error" role="alert"></p><button id="retry" hidden>Retry workspace</button></div></div></section>';
     const retry = document.getElementById('retry');
+    const heading = app.querySelector('h1');
+    const orb = app.querySelector('.orb');
+    let previousState;
     retry.onclick = async () => {
       retry.disabled = true;
       setError('');
@@ -142,6 +146,11 @@
       busy = true;
       try {
         const { state } = await api('/workspace');
+        setError('');
+        if (previousState === state) return;
+        previousState = state;
+        orb.hidden = state !== 'starting';
+        heading.textContent = state === 'starting' ? 'Getting things ready' : 'Workspace status';
         if (state === 'running') {
           finished = true;
           clearInterval(poll);
@@ -149,7 +158,7 @@
             location.replace('/');
             return;
           }
-          app.querySelector('h1').textContent = 'Account';
+          heading.textContent = 'Account';
           document.getElementById('workspace-title').textContent = 'Workspace running';
           document.getElementById('workspace-detail').innerHTML =
             '<a href="/" class="inherit-link">Return to inventory</a>';
@@ -165,7 +174,10 @@
             'Workspace stopped',
             'Your workspace was stopped by an administrator. Contact your administrator to start it.',
           ],
-          failed: ['Workspace needs attention', 'The workspace could not start. Retry when you’re ready.'],
+          failed: [
+            'Workspace needs attention',
+            'The workspace could not start. Retry now or contact your administrator if this continues.',
+          ],
           absent: [
             'Workspace not ready',
             'Your workspace has not been provisioned yet. Contact your administrator.',
@@ -194,8 +206,10 @@
   async function admin() {
     clearInterval(poll);
     app.innerHTML =
-      '<section><div class="intro"><div><span class="eyebrow">Administration</span><h1>Manage workspaces</h1><p>Invite people and monitor their workspace status.</p></div></div><p class="error" id="error" role="alert"></p><div class="grid"><section class="panel"><h2>People & workspaces</h2><p class="sub">Account access and workspace lifecycle.</p><div class="list" id="users">Loading…</div></section><div><section class="panel"><h2>Invite someone</h2><p class="sub">Create a private link for one person. Share it with them directly.</p><form id="invite-form"><label class="field">Email<input name="email" type="email" autocomplete="email" required></label><button class="primary" type="submit">Create invitation</button></form><div id="invite-result"></div></section><section class="panel invitations"><h2>Invitations</h2><p class="sub">Review or revoke pending invitations.</p><div class="list" id="invitations">Loading…</div></section></div></div></section>';
+      '<section><div class="intro"><div><span class="eyebrow">Administration</span><h1>Manage workspaces</h1><p>Invite people and monitor their workspace status.</p></div><a class="invite-jump" href="#invite-email">Invite someone</a></div><p class="error" id="error" role="alert"></p><div class="grid"><section class="panel"><h2>People & workspaces</h2><p class="sub">Stop keeps the account active. Suspend signs the member out and stops their workspace. Archive permanently disables access.</p><div class="list" id="users">Loading…</div></section><div><section class="panel"><h2>Invite someone</h2><p class="sub">Create a private link for one person. Share it with them directly.</p><form id="invite-form"><label class="field">Email<input id="invite-email" name="email" type="email" autocomplete="email" required></label><button class="primary" type="submit">Create invitation</button></form><div id="invite-result"></div></section><section class="panel invitations"><h2>Invitations</h2><p class="sub">Review or revoke pending invitations.</p><div class="list" id="invitations">Loading…</div></section></div></div></section>';
     const form = document.getElementById('invite-form');
+    app.querySelector('h1').tabIndex = -1;
+    app.querySelector('h1').focus();
     let displayedInvitation = null;
     const clearInvite = (id) => {
       if (displayedInvitation?.id === id) {
@@ -240,6 +254,7 @@
         output.innerHTML =
           '<div class="invite-result"><strong>Invitation link</strong><p class="sub">Copy this link now and share it privately.</p><input readonly aria-label="Invitation link"><button id="copy-invite" type="button">Copy link</button><p class="success" id="copy-status" role="status"></p></div>';
         output.querySelector('input').value = link;
+        document.getElementById('copy-invite').focus();
         document.getElementById('copy-invite').onclick = async () => {
           try {
             await navigator.clipboard.writeText(link);
@@ -257,7 +272,8 @@
         button.disabled = false;
       }
     };
-    let refreshing = false;
+    let refreshing = false,
+      lastSnapshot;
     async function refresh() {
       if (refreshing) return;
       refreshing = true;
@@ -265,11 +281,31 @@
         const [people, invites] = await Promise.all([api('/admin/users'), api('/admin/invitations')]);
         const users = document.getElementById('users'),
           list = document.getElementById('invitations');
+        const snapshot = JSON.stringify([
+          people.users,
+          invites.invitations,
+          invites.invitations.map(validInvite),
+        ]);
+        if (displayedInvitation) {
+          const current = invites.invitations.find((i) => i.id === displayedInvitation.id);
+          if ((current && !validInvite(current)) || !validInvite(displayedInvitation))
+            clearInvite(displayedInvitation.id);
+        }
+        if (snapshot === lastSnapshot) return;
+        lastSnapshot = snapshot;
+        // Keep keyboard focus on the same account, even if polling reorders the rows.
+        const previousFocus = document.activeElement;
+        const focusKey = previousFocus?.dataset.focusKey;
+        const rowKey = previousFocus?.closest('.row')?.dataset.rowKey;
         users.innerHTML = people.users.length
           ? people.users
               .map(
                 (p, index) =>
-                  '<div class="row"><div><strong>' +
+                  '<div class="row" tabindex="-1" role="group" data-row-key="p-' +
+                  escape(p.id) +
+                  '" aria-label="' +
+                  escape(p.email) +
+                  '"><div><strong>' +
                   escape(p.email) +
                   '</strong><div class="meta">Account: ' +
                   escape(p.status) +
@@ -281,7 +317,11 @@
                       (action) =>
                         '<button type="button" ' +
                         (action === 'archive' ? 'class="danger" ' : '') +
-                        'data-user="' +
+                        'data-focus-key="' +
+                        escape(p.id) +
+                        '-' +
+                        action +
+                        '" data-user="' +
                         index +
                         '" data-action="' +
                         action +
@@ -300,7 +340,15 @@
             (button.onclick = async () => {
               const person = people.users[Number(button.dataset.user)],
                 action = button.dataset.action;
-              if (action === 'archive' && !confirm('Archive ' + person.email + '?')) return;
+              if (
+                action === 'archive' &&
+                !confirm(
+                  'Permanently disable ' +
+                    person.email +
+                    '? Their stored data will remain on the host. This cannot be undone here.',
+                )
+              )
+                return;
               button.disabled = true;
               setError('');
               try {
@@ -313,16 +361,15 @@
               }
             }),
         );
-        if (displayedInvitation) {
-          const current = invites.invitations.find((i) => i.id === displayedInvitation.id);
-          if ((current && !validInvite(current)) || !validInvite(displayedInvitation))
-            clearInvite(displayedInvitation.id);
-        }
         list.innerHTML = invites.invitations.length
           ? invites.invitations
               .map(
                 (i, index) =>
-                  '<div class="row"><div><strong>' +
+                  '<div class="row" tabindex="-1" role="group" data-row-key="i-' +
+                  escape(i.id) +
+                  '" aria-label="' +
+                  escape(i.email) +
+                  '"><div><strong>' +
                   escape(i.email) +
                   '</strong><div class="meta">' +
                   (i.acceptedAt
@@ -334,12 +381,22 @@
                         : 'Expires ' + escape(new Date(i.expiresAt).toLocaleString())) +
                   '</div></div>' +
                   (validInvite(i)
-                    ? '<button type="button" data-revoke="' + index + '">Revoke</button>'
+                    ? '<button type="button" data-focus-key="invite-' +
+                      escape(i.id) +
+                      '" data-revoke="' +
+                      index +
+                      '">Revoke</button>'
                     : '') +
                   '</div>',
               )
               .join('')
           : '<p class="sub">No invitations yet.</p>';
+        if (focusKey || rowKey) {
+          const replacement =
+            [...app.querySelectorAll('[data-focus-key]')].find((el) => el.dataset.focusKey === focusKey) ||
+            [...app.querySelectorAll('[data-row-key]')].find((el) => el.dataset.rowKey === rowKey);
+          (replacement || app.querySelector('h1')).focus({ preventScroll: true });
+        }
         list.querySelectorAll('[data-revoke]').forEach(
           (button) =>
             (button.onclick = async () => {
@@ -371,12 +428,7 @@
       }
     }
     await refresh();
-    if (user?.role === 'admin')
-      poll = setInterval(() => {
-        const active = document.activeElement;
-        if (displayedInvitation || !active || (!active.closest('#users') && !active.closest('#invitations')))
-          void refresh();
-      }, 5000);
+    if (user?.role === 'admin') poll = setInterval(refresh, 5000);
   }
   async function init() {
     if (invitation) {

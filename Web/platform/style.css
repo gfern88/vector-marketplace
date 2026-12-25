@@ -337,3 +337,55 @@ button:disabled {
 .panel.invitations {
   margin-top: 18px;
 }
+:focus-visible {
+  outline: 3px solid #85f4e5;
+  outline-offset: 3px;
+}
+#app h1[tabindex="-1"]:focus {
+  outline: none;
+}
+.invite-jump {
+  display: none;
+}
+.row > div,
+.grid > *,
+.session {
+  min-width: 0;
+}
+.session span {
+  overflow-wrap: anywhere;
+}
+@media (max-width: 760px) {
+  .top {
+    flex-wrap: wrap;
+    height: auto;
+    min-height: 74px;
+    padding-block: 12px;
+    gap: 8px;
+  }
+  .session {
+    gap: 10px;
+  }
+  .invite-jump,
+  .session a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    color: #85f4e5;
+  }
+  #app .actions button,
+  #app button,
+  #session button {
+    min-height: 44px;
+  }
+  #app input {
+    font-size: 16px;
+    scroll-margin-block: 20px;
+  }
+  .brand-mark {
+    flex-shrink: 0;
+  }
+  .intro {
+    margin-bottom: 0;
+  }
+}

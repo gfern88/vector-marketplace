@@ -235,3 +235,32 @@ test('accepted invitation removes the previously displayed link on refresh', asy
   invite.acceptedAt = new Date().toISOString();
   await expect(page.getByLabel('Invitation link')).toHaveCount(0, { timeout: 8000 });
 });
+
+test('mobile administration keeps the same member focused after a list reorder', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 740 });
+  await page.route('**/api/v1/auth/me', (route) =>
+    route.fulfill({
+      json: { user: { id: 'a', email: 'admin@example.invalid', role: 'admin', status: 'active' } },
+    }),
+  );
+  const members = ['first', 'second'].map((id) => ({
+    id,
+    email: id + '-long-name-for-a-narrow-screen@example.invalid',
+    status: 'active',
+    state: 'running',
+  }));
+  await page.route('**/api/v1/admin/users', (route) => route.fulfill({ json: { users: members } }));
+  await page.route('**/api/v1/admin/invitations', (route) => route.fulfill({ json: { invitations: [] } }));
+  await page.goto(new URL('/account/', url!).href);
+  const jump = page.getByRole('link', { name: 'Invite someone' });
+  await expect(jump).toBeInViewport();
+  await jump.press('Enter');
+  await expect(page.getByLabel('Email')).toBeFocused();
+  const first = page.getByRole('group', { name: members[0].email });
+  const suspend = first.getByRole('button', { name: 'Suspend' });
+  await suspend.focus();
+  members.reverse();
+  await expect(page.locator('#users .row').first()).toContainText(members[0].email, { timeout: 8000 });
+  await expect(suspend).toBeFocused();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+});

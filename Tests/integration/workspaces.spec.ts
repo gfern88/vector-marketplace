@@ -142,7 +142,7 @@ test('two isolated workspaces, live desktop revocation and persistent inventory'
     await a.getByRole('button', { name: 'Preview rows' }).click();
     await a.getByRole('button', { name: 'Add 1 item', exact: true }).click();
     await expect(a.getByText(name).first()).toBeVisible();
-    await expect(a.locator('.mp-sample').first()).toHaveText('Saved locally');
+    await expect(a.locator('.mp-sample').first()).toHaveText('Saved on host');
     await expect(b.getByRole('button', { name: 'Add inventory' })).toBeVisible();
     const load = async (page: Page, id: string) =>
       (await (await post(page, 'bridge', { id: 'probe', method: 'load', args: {} }, id)).json()).value.state;

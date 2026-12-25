@@ -1,5 +1,7 @@
 # Marketplace AI · Linux UI and UX review
 
+[Phase 8 changes and verification](phase-8/README.md)
+
 25 December 2026 · linux-docker · Private Linux host · Admin and invited member
 
 **Recommendation — resolve the competing workflows before a member pilot.** A member can import an item, account for delivery and see the right profit. Finding the right place to start is harder. The same workspace offers two search paths, two connection screens and separate pickup and booking experiences. The older screens suggest capabilities the Linux workspace does not provide.

@@ -5,12 +5,13 @@ import { createRequire } from 'node:module';
 const require = createRequire(import.meta.url);
 const { JSDOM } = require('jsdom');
 
-test('platform worker requires consent and safely renders queue controls', async () => {
+test('platform worker requires consent and safely renders queue controls', async (t) => {
   const dom = new JSDOM(
     '<!doctype html><body><main id="dashboard">Inventory</main><div class="mp-sample"></div></body>',
     { url: 'http://localhost/', runScripts: 'outside-only' },
   );
   const w = dom.window;
+  t.after(() => w.close());
   w.VECTOR_PLATFORM = true;
   w.VECTOR_WORKSPACE_ID = 'workspace';
   let calls: any[] = [];
@@ -24,6 +25,8 @@ test('platform worker requires consent and safely renders queue controls', async
       json: async () => ({
         ok: true,
         value: {
+          place: { name: 'Perth', state: 'WA', postcode: '6000' },
+          settings: { radiusKm: 25, pickup: true },
           paused: false,
           reason: '',
           jobs: [
@@ -79,5 +82,4 @@ test('platform worker requires consent and safely renders queue controls', async
   assert.equal(w.document.activeElement, button);
   assert.equal(w.document.querySelector('#vector-worker'), null);
   assert.equal(w.document.querySelector('#dashboard').textContent, 'Inventory');
-  w.close();
 });

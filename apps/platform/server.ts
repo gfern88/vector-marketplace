@@ -101,7 +101,7 @@ export async function gateway(pool: Pool, perform: Provisioner = provision) {
       decorateReply: false,
       cacheControl: false,
     });
-  for (const file of ['australia.js', 'australia.css'])
+  for (const file of ['australia.js', 'australia.css', 'linux-layout.css'])
     app.get('/' + file, async (_req, reply) => reply.sendFile(file, web));
   app.get('/linux.js', async (_req, reply) => reply.sendFile('linux.js', web));
   app.get('/polish.css', async (_req, reply) => reply.sendFile('polish.css', web));

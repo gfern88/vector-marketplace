@@ -32,6 +32,7 @@
     const response = await fetch(bridge ? '/api/v1/bridge' : '/api/v1/connections/calendar', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', 'X-Vector-Workspace': id },
+      signal: ['status', 'booking_list'].includes(args.action) ? AbortSignal.timeout(15000) : undefined,
       body: JSON.stringify(bridge ? { id: 'zone', method: 'australia', args } : args),
     });
     const result = await response.json().catch(() => ({}));
@@ -63,13 +64,13 @@
     const root = document.getElementById('calendars');
     root.hidden = false;
     root.className = 'integration-section integration-panel';
-    root.innerHTML = `<h2>Pickup availability</h2><p>Check the primary calendars you connect. This read-only check includes both travel buffers and never books an event.</p><div class="integration-actions" data-buttons></div>
+    root.innerHTML = `<h2>Pickup availability</h2><p>Check the primary calendars you connect. This read-only check includes both travel buffers and never books an event.</p><p data-health aria-live="polite" tabindex="-1"></p><button type="button" data-retry hidden>Retry calendar status</button><div class="integration-actions" data-buttons></div>
  <p data-zone></p><form class="integration-form"><div class="integration-grid">
  <label>Pickup starts<input type="datetime-local" name="start" required></label>
  <label>Pickup ends<input type="datetime-local" name="end" required></label>
  <label>Travel before (min)<input type="number" name="before" min="0" max="1440" required></label>
  <label>Travel after (min)<input type="number" name="after" min="0" max="1440" required></label></div>
- <div class="integration-actions"><button disabled>Check availability</button></div></form><p role="status"></p><section data-booking><h3>Confirmed pickups</h3><p>Calendar changes are optional. Enable booking access separately, and confirm the agreed price, place and time before each change.</p><div data-write></div><div data-bookings></div><form class="integration-form" data-booking-form><h4 data-form-title>Book a confirmed pickup</h4><div class="integration-grid"><label>Calendar<select name="provider" required><option value="">Choose a calendar</option></select></label><label>Pickup starts<input name="start" type="datetime-local" required></label><label>Pickup ends<input name="end" type="datetime-local" required></label><label>Location<input name="location" maxlength="240" required></label><label>Agreed price (A$)<input name="price" inputmode="decimal" required></label><label>Conversation reference<input name="reference" maxlength="500" required></label><label>Travel before (minutes)<input name="before" type="number" min="0" max="1440" step="1" required></label><label>Travel after (minutes)<input name="after" type="number" min="0" max="1440" step="1" required></label><label>Reminder (minutes before)<input name="reminder" type="number" min="0" max="40320" step="1" required></label></div><label><input name="confirmed" type="checkbox" required> I confirm the other person agreed to the price, time and place.</label><p>When rescheduling, choose a new window that does not overlap the old one. Review any conflict before retrying.</p><div class="integration-actions"><button type="submit">Book pickup</button><button type="button" data-reset hidden>Cancel rescheduling</button></div></form><p data-booking-status role="status"></p></section>`;
+ <div class="integration-actions"><button disabled>Check availability</button></div></form><p role="status"></p><section data-booking id="bookings" tabindex="-1" aria-labelledby="bookings-heading"><h3 id="bookings-heading">Confirmed pickups</h3><p data-reason role="status"></p><a href="#calendars" data-check>Review calendar status</a><p>Calendar changes are optional. Enable booking access separately, and confirm the agreed price, place and time before each change.</p><div class="integration-actions" data-write></div><div data-bookings></div><form class="integration-form" data-booking-form><h4 data-form-title>Book a confirmed pickup</h4><div class="integration-grid"><label>Calendar<select name="provider" required><option value="">Choose a calendar</option></select></label><label>Pickup starts<input name="start" type="datetime-local" required></label><label>Pickup ends<input name="end" type="datetime-local" required></label><label>Location<input name="location" maxlength="240" required></label><label>Agreed price (A$)<input name="price" inputmode="decimal" required></label><label>Conversation reference<input name="reference" maxlength="500" required></label><label>Travel before (minutes)<input name="before" type="number" min="0" max="1440" step="1" required></label><label>Travel after (minutes)<input name="after" type="number" min="0" max="1440" step="1" required></label><label>Reminder (minutes before)<input name="reminder" type="number" min="0" max="40320" step="1" required></label></div><label><input name="confirmed" type="checkbox" required> I confirm the other person agreed to the price, time and place.</label><p>When rescheduling, choose a new window that does not overlap the old one. Review any conflict before retrying.</p><div class="integration-actions"><button type="submit" disabled>Book pickup</button><button type="button" data-reset hidden>Cancel rescheduling</button></div></form><p data-booking-status role="status"></p></section>`;
     const form = root.querySelector('form'),
       status = root.querySelector('[role=status]'),
       buttons = root.querySelector('[data-buttons]');
@@ -81,13 +82,60 @@
       status.textContent = '';
     };
     form.oninput = invalidate;
+    const health = root.querySelector('[data-health]');
+    const retry = root.querySelector('[data-retry]');
+    const reason = root.querySelector('[data-reason]');
+    const checkButton = form.querySelector('button');
+    let lastVerified = '',
+      refreshing = false;
+    retry.onclick = () => {
+      health.focus();
+      void refresh();
+    };
     async function refresh() {
+      if (refreshing) return;
+      refreshing = true;
+      retry.hidden = true;
+      health.textContent = reason.textContent = 'Checking calendar access…';
+      checkButton.disabled = true;
+      bookButton.disabled = true;
+      writeProviders = [];
+      root
+        .querySelectorAll('[data-buttons] button, [data-bookings] button, [data-write] button')
+        .forEach((button) => {
+          button.disabled = true;
+        });
+      try {
+        await loadCalendar();
+      } catch {
+        health.textContent =
+          'Calendar status unavailable. ' +
+          (lastVerified ? 'Last known state: ' + lastVerified : 'No verified status yet.');
+        if (checkButton.disabled)
+          reason.textContent = 'Calendar access unavailable. Retry calendar status before booking.';
+        retry.hidden = false;
+      } finally {
+        refreshing = false;
+      }
+    }
+    async function loadCalendar() {
       invalidate();
       const [{ providers }, { value }] = await Promise.all([
         call({ action: 'status' }),
         send(user.id, { action: 'status' }, true),
       ]);
+      if (
+        !Array.isArray(providers) ||
+        providers.some(
+          (p) =>
+            !Object.hasOwn(labels, p.provider) ||
+            typeof p.connected !== 'boolean' ||
+            typeof p.configured !== 'boolean',
+        )
+      )
+        throw Error();
       zone = value.settings.timezone;
+      if (zone) new Intl.DateTimeFormat('en-AU', { timeZone: zone });
       root.querySelector('[data-zone]').textContent = zone
         ? 'All times in ' + zone
         : 'Save your time zone in Location & costs first.';
@@ -116,12 +164,33 @@
         };
         buttons.append(button);
       }
-      form.querySelector('button').disabled = !zone || !providers.some((p) => p.connected);
-      await refreshBooking(providers);
+      const connected = providers.filter((p) => p.connected);
+      checkButton.disabled = !zone || !connected.length;
+      lastVerified =
+        connected.length +
+        ' calendars connected · ' +
+        connected.filter((p) => p.writeEnabled === true).length +
+        ' with booking access · Verified ' +
+        new Date().toLocaleTimeString('en-AU');
+      health.textContent =
+        lastVerified + (connected.length ? '' : '. Connect a calendar to check availability.');
+      try {
+        await refreshBooking(providers);
+        bookButton.disabled = !zone || !writeProviders.length;
+        reason.textContent = !zone
+          ? 'Save your time zone in Location & costs first.'
+          : !writeProviders.length
+            ? 'Connect a calendar and enable booking access to book a pickup.'
+            : 'Pickup times in ' + zone;
+      } catch {
+        reason.textContent = 'Could not load pickup bookings. Retry calendar status before booking.';
+        retry.hidden = false;
+      }
     }
     const bookingRoot = root.querySelector('[data-booking]'),
       bookingForm = root.querySelector('[data-booking-form]'),
       bookingStatus = root.querySelector('[data-booking-status]');
+    const bookButton = bookingForm.querySelector('button[type=submit]');
     let bookingId = null,
       previousBooking = null,
       requestId = crypto.randomUUID(),
@@ -174,7 +243,7 @@
     async function refreshBooking(providers) {
       const controls = bookingRoot.querySelector('[data-write]');
       controls.replaceChildren();
-      writeProviders = providers.filter((p) => p.connected && p.writeEnabled);
+      writeProviders = providers.filter((p) => p.connected && p.writeEnabled === true);
       const select = bookingForm.elements.provider,
         previous = select.value;
       select.replaceChildren(new Option('Choose a calendar', ''));
@@ -199,13 +268,15 @@
           }
         };
         controls.append(button);
-        if (provider.writeEnabled) select.add(new Option(labels[provider.provider], provider.provider));
+        if (provider.writeEnabled === true)
+          select.add(new Option(labels[provider.provider], provider.provider));
       }
       if ([...select.options].some((option) => option.value === previous)) select.value = previous;
-      bookingForm.querySelector('button[type=submit]').disabled = !zone || !writeProviders.length;
+
       const container = bookingRoot.querySelector('[data-bookings]');
-      container.replaceChildren();
       const result = await call({ action: 'booking_list' });
+      if (!Array.isArray(result.bookings)) throw Error();
+      container.replaceChildren();
       if (!result.bookings?.length) {
         container.textContent = 'No recorded pickup bookings.';
         return;
@@ -281,8 +352,12 @@
     }
     bookingForm.onsubmit = async (event) => {
       event.preventDefault();
-      const button = bookingForm.querySelector('button[type=submit]');
-      button.disabled = true;
+      if (
+        bookButton.disabled ||
+        !writeProviders.some((p) => p.provider === bookingForm.elements.provider.value)
+      )
+        return;
+      bookButton.disabled = true;
       bookingStatus.textContent = '';
       try {
         const f = bookingForm.elements;
@@ -323,12 +398,12 @@
             : 'Pickup booking saved. Verify it in your calendar.';
       } catch (error) {
         bookingStatus.textContent = error.message;
-      } finally {
-        button.disabled = !zone || !writeProviders.length;
+        bookButton.disabled = !zone || !writeProviders.length;
       }
     };
     form.onsubmit = async (event) => {
       event.preventDefault();
+      if (checkButton.disabled) return;
       const current = ++version;
       status.textContent = 'Checking calendars…';
       try {
@@ -350,6 +425,11 @@
         if (current === version) status.textContent = e.message;
       }
     };
+    root.tabIndex = -1;
+    const destination =
+      location.hash === '#bookings' ? bookingRoot : location.hash === '#calendars' ? root : null;
+    destination?.focus();
+    destination?.scrollIntoView?.();
     await refresh();
   };
 })();

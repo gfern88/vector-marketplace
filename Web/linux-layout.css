@@ -1,0 +1,229 @@
+/* Linux dashboard layout: preserve readable controls and keep tables usable on phones. */
+#linux-workspace #marketplace-flight-deck :is(button, a, input, select, textarea, summary):focus-visible,
+#vector-linux-preview :is(button, a):focus-visible {
+  outline: 3px solid #8ff5e8 !important;
+  outline-offset: 3px;
+}
+#linux-workspace #marketplace-flight-deck .inv-scroll {
+  position: relative;
+  overscroll-behavior-inline: contain;
+  scrollbar-width: thin;
+  scrollbar-color: #7babb4 #132630;
+}
+#linux-workspace #marketplace-flight-deck .inv-scroll:focus-visible {
+  outline: 3px solid #8ff5e8;
+  outline-offset: 3px;
+}
+@media (max-width: 760px) {
+  #linux-workspace #marketplace-flight-deck .mp-top {
+    padding: 10px 14px;
+    min-height: 52px;
+    gap: 8px;
+  }
+  #linux-workspace #marketplace-flight-deck .mp-shell {
+    display: block;
+  }
+  #linux-workspace #marketplace-flight-deck .mp-nav {
+    position: static;
+    display: flex;
+    flex-direction: row;
+    justify-content: flex-start;
+    flex-wrap: wrap;
+    max-height: none;
+    gap: 4px;
+    padding: 5px 10px;
+    border-right: 0;
+    border-bottom: 1px solid #29414c;
+    scrollbar-width: thin;
+  }
+  #linux-workspace #marketplace-flight-deck .mp-nav button {
+    flex: 1 1 auto;
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    min-width: auto;
+    min-height: 44px;
+    padding: 6px 9px;
+    white-space: normal;
+  }
+  #linux-workspace #marketplace-flight-deck .mp-nav-foot {
+    display: none;
+  }
+  #linux-workspace #marketplace-flight-deck .mp-heading {
+    min-height: 0;
+    padding: 14px 16px 8px;
+    gap: 8px;
+  }
+  #linux-workspace #marketplace-flight-deck .mp-heading h2 {
+    margin: 0;
+    font-size: 22px;
+    line-height: 1.2;
+  }
+  #linux-workspace #marketplace-flight-deck .mp-core {
+    display: none;
+  }
+  #linux-workspace #marketplace-flight-deck .mp-toolbar {
+    margin: 0 16px 10px;
+    gap: 6px;
+  }
+  #linux-workspace #marketplace-flight-deck .mp-toolbar button {
+    flex: 0 1 auto;
+    min-height: 44px;
+  }
+  #linux-workspace #marketplace-flight-deck .mp-body {
+    display: block;
+    min-height: 0;
+    margin: 0 16px;
+  }
+  #linux-workspace #marketplace-flight-deck .mp-business {
+    padding: 0;
+    min-width: 0;
+  }
+  #linux-workspace #marketplace-flight-deck .inv-top {
+    margin: 8px 0;
+    font-size: 12px;
+  }
+  #linux-workspace #marketplace-flight-deck .inv-bulk {
+    gap: 8px;
+    margin: 8px 0 12px;
+    flex-wrap: wrap;
+  }
+  #linux-workspace #marketplace-flight-deck .inv-cards {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+  }
+  #linux-workspace #marketplace-flight-deck .inv-card {
+    grid-template-columns: 64px minmax(0, 1fr);
+    gap: 12px;
+    padding: 14px;
+  }
+  #linux-workspace #marketplace-flight-deck .inv-card-photo {
+    width: 64px;
+    height: 80px;
+  }
+  #linux-workspace #marketplace-flight-deck .inv-card .mp-small-button {
+    min-height: 44px;
+    margin: 4px 6px 0 0;
+  }
+  #linux-workspace #marketplace-flight-deck .inv-card label {
+    overflow-wrap: anywhere;
+  }
+  #linux-workspace #marketplace-flight-deck .linux-stock-table {
+    scroll-padding-inline-start: 140px;
+  }
+  #linux-workspace #marketplace-flight-deck #mp-business,
+  #linux-workspace #marketplace-flight-deck .mp-body {
+    padding-inline: 0;
+  }
+  #linux-workspace #marketplace-flight-deck .inv-table {
+    min-width: 760px;
+    border-collapse: separate;
+    border-spacing: 0;
+  }
+  #linux-workspace #marketplace-flight-deck .linux-stock-table .inv-table th:first-child,
+  #linux-workspace #marketplace-flight-deck .linux-stock-table .inv-table td:first-child {
+    position: sticky;
+    left: 0;
+    z-index: 2;
+    background: #10212c;
+  }
+  #linux-workspace #marketplace-flight-deck .linux-stock-table .inv-table th:nth-child(2),
+  #linux-workspace #marketplace-flight-deck .linux-stock-table .inv-table td:nth-child(2) {
+    position: sticky;
+    left: 44px;
+    z-index: 2;
+    background: #10212c;
+    box-shadow: 6px 0 10px #07101899;
+    max-width: 135px;
+    overflow-wrap: anywhere;
+  }
+  #linux-workspace #marketplace-flight-deck .linux-stock-table .inv-table th:first-child,
+  #linux-workspace #marketplace-flight-deck .linux-stock-table .inv-table td:first-child {
+    width: 44px;
+    min-width: 44px;
+    max-width: 44px;
+    padding: 8px;
+  }
+  #linux-workspace #marketplace-flight-deck .inv-scroll::before {
+    content: 'Swipe or scroll for more columns';
+    display: block;
+    position: sticky;
+    left: 0;
+    width: max-content;
+    max-width: 100%;
+    color: #bcd5db;
+    font-size: 12px;
+    margin-bottom: 8px;
+  }
+  #linux-workspace #marketplace-flight-deck .mp-command {
+    position: static;
+    margin: 16px;
+    box-sizing: border-box;
+  }
+  #linux-workspace #marketplace-flight-deck .mp-settings {
+    padding: 16px;
+    overflow-wrap: anywhere;
+  }
+  #linux-workspace #marketplace-flight-deck input:not([type='checkbox']):not([type='radio']),
+  #linux-workspace #marketplace-flight-deck select,
+  #linux-workspace #marketplace-flight-deck textarea {
+    font-size: 16px;
+  }
+  #vector-linux-preview {
+    position: static !important;
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 6px 10px;
+    text-align: left !important;
+    padding: 8px 12px !important;
+  }
+  #vector-linux-preview :is(button, a) {
+    margin: 0 !important;
+    min-height: 40px;
+    display: inline-flex;
+    align-items: center;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  #linux-workspace #marketplace-flight-deck *,
+  #linux-workspace #marketplace-flight-deck *::before,
+  #linux-workspace #marketplace-flight-deck *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+#linux-workspace #marketplace-flight-deck [data-linux-unavailable] {
+  display: none !important;
+}
+
+@media (max-width: 360px) {
+  /* Let the selection column scroll away so the focused input fits alongside the item. */
+  #linux-workspace #marketplace-flight-deck .linux-stock-table {
+    scroll-padding-inline-start: 96px;
+  }
+  #linux-workspace #marketplace-flight-deck .linux-stock-table .inv-table :is(th, td):first-child {
+    position: static;
+  }
+  #linux-workspace #marketplace-flight-deck .linux-stock-table .inv-table :is(th, td):nth-child(2) {
+    left: 0;
+    max-width: 90px;
+  }
+}
+#vector-worker :focus-visible {
+  outline: 3px solid #8ff5e8;
+  outline-offset: 3px;
+}
+@media (max-width: 760px) {
+  #vector-worker input:not([type='checkbox']) {
+    font-size: 16px !important;
+  }
+  #vector-worker button {
+    min-height: 44px;
+  }
+}

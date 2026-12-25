@@ -27,7 +27,7 @@ test('inventory can be added and remains after reload', async ({ page }) => {
   await page.getByRole('button', { name: 'Add 1 item', exact: true }).click();
   await saved;
   await expect(page.getByText(name).first()).toBeVisible();
-  await expect(page.locator('.mp-sample').first()).toHaveText('Saved locally');
+  await expect(page.locator('.mp-sample').first()).toHaveText('Saved on host');
   await page.reload();
   await expect(page.getByText(name).first()).toBeVisible();
   await page.screenshot({ path: 'build/preview-desktop.png', fullPage: true });

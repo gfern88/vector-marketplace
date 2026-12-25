@@ -116,12 +116,16 @@
       );
     },
   };
-  function openWorker() {
+  function openLocation() {
+    window.openAustralia?.((args) => request({ id: 'au-' + Date.now(), method: 'australia', args }));
+  }
+
+  function openWorker(opener = document.activeElement) {
     if (document.getElementById('vector-worker')) return;
     const panel = document.createElement('dialog');
     panel.id = 'vector-worker';
     panel.setAttribute('role', 'dialog');
-    panel.setAttribute('aria-label', 'Find listings');
+    panel.setAttribute('aria-labelledby', 'vector-worker-title');
     Object.assign(panel.style, {
       position: 'fixed',
       inset: '6% 0',
@@ -145,7 +149,8 @@
     #vector-worker p{color:#aec4d0;margin:14px 0}
     #vector-worker button{background:#1f3a4b;border:1px solid #395766;color:white;cursor:pointer;padding:9px 13px;border-radius:8px;font:600 13px system-ui}
     #vector-worker button[type=submit]{background:#6de2cc;color:#09242b;border-color:transparent}
-    #vector-worker button:hover{filter:brightness(1.1)}
+    #vector-worker button:not(:disabled):hover{filter:brightness(1.1)}
+    #vector-worker button:disabled{background:#243746;color:#a9bdc5;cursor:default}
     #vector-worker form{border-block:1px solid #34515c;padding:16px 0;margin:18px 0}
     #vector-worker label{display:block;font:500 14px/1.6 system-ui;color:#c9dde4;margin-bottom:10px}
     #vector-worker input:not([type=checkbox]){display:block;margin-top:4px;box-sizing:border-box;width:100%;background:#081722;color:#fff;padding:10px;border-radius:7px;border:1px solid #42636d;font:16px system-ui}
@@ -156,20 +161,35 @@
     #vector-worker ul{padding-left:18px}
     #vector-worker li{margin:10px 0}
     #vector-worker li span{display:block;color:#adc7cf;user-select:all}
-    </style><button type="button" data-close style="float:right">Close</button><h2>Find Marketplace listings</h2><p>Find and review only. No seller messages are sent. Set the same location and radius in Marketplace before queuing a search.</p><p data-area></p><form><label>Search terms <input name="query" required maxlength="120"></label> <label>Delay in minutes <input name="delay" type="number" min="0" max="10080" value="0"></label><p><label><input type="checkbox" name="consent" required> I authorise this find-only search.</label></p><p><label><input type="checkbox" name="review"> Use my AI automation settings to review up to 10 listing titles. Provider charges may apply.</label></p><button type="submit">Queue search</button></form><p role="alert" data-error></p><p data-status>Loading…</p><button type="button" data-pause>Pause</button> <a href="/desktop/" style="color:#9bf5e8">Open browser for sign-in or verification</a><div data-jobs></div>`;
+    </style><button type="button" data-close style="float:right">Close</button><h2 id="vector-worker-title">Find Marketplace listings</h2><p>Find and review only. Set the same locality and radius in Marketplace before queuing a search.</p><p data-area>Checking saved search area…</p><button type="button" data-setup>Set up search area</button><form><label>Search terms <input name="query" required maxlength="120"></label> <label>Delay in minutes <input name="delay" type="number" min="0" max="10080" value="0"></label><p><label><input type="checkbox" name="consent" required> I authorise this find-only search.</label></p><p><label><input type="checkbox" name="review"> Use my AI automation settings to review up to 10 listing titles. Provider charges may apply.</label></p><button type="submit" disabled>Queue search</button></form><p role="alert" data-error></p><p role="status" data-status>Loading search queue…</p><button type="button" data-pause disabled>Pause</button> <a href="/desktop/" style="color:#9bf5e8">Open Facebook browser</a><div data-jobs></div>`;
     document.body.append(panel);
     panel.showModal?.();
     let timer,
       busy = false,
-      serial = 0;
+      serial = 0,
+      areaReady = false,
+      submitting = false;
     panel.querySelector('[data-close]').focus();
     panel.addEventListener('keydown', (event) => {
-      if (event.key === 'Escape') panel.querySelector('[data-close]').click();
+      if (event.key === 'Escape') {
+        event.preventDefault();
+        panel.querySelector('[data-close]').click();
+      }
+    });
+    panel.addEventListener('cancel', (event) => {
+      event.preventDefault();
+      panel.querySelector('[data-close]').click();
     });
     const error = panel.querySelector('[data-error]'),
       status = panel.querySelector('[data-status]'),
       jobs = panel.querySelector('[data-jobs]'),
-      pause = panel.querySelector('[data-pause]');
+      pause = panel.querySelector('[data-pause]'),
+      submit = panel.querySelector('button[type="submit"]'),
+      setup = panel.querySelector('[data-setup]');
+    setup.onclick = () => {
+      panel.querySelector('[data-close]').click();
+      openLocation();
+    };
     const call = async (args) => request({ id: 'worker-' + ++serial, method: 'worker', args });
     let lastJobs;
     const show = async () => {
@@ -179,7 +199,12 @@
         const state = await call({ action: 'status' });
         if (!panel.isConnected) return;
         const area = panel.querySelector('[data-area]');
-        area.textContent = state.place
+        const radius = state.settings?.radiusKm;
+        areaReady = Boolean(state.place && !state.place.postalOnly && Number.isFinite(radius) && radius > 0);
+        submit.disabled = !areaReady || submitting;
+        pause.disabled = state.paused && !areaReady;
+        setup.textContent = areaReady ? 'Edit search area' : 'Set up search area';
+        area.textContent = areaReady
           ? state.place.name +
             ', ' +
             state.place.state +
@@ -189,22 +214,34 @@
             state.settings.radiusKm +
             ' km · Local pickup ' +
             (state.settings.pickup ? 'available' : 'unavailable')
-          : 'Choose a search area in Location & costs.';
-        status.textContent = state.paused
-          ? 'Paused · ' +
-            ({
-              location: 'Check the area and kilometre radius in Marketplace, then resume.',
-              manual: 'Close the desktop before resuming.',
-              challenge: 'Sign in or complete verification, then resume.',
-            }[state.reason] || 'Resume when ready.')
-          : state.reason === 'offline'
-            ? 'Waiting for the companion. Connect in Chromium.'
-            : 'Search queue active';
+          : state.place?.postalOnly
+            ? 'Choose a geographic locality to queue searches.'
+            : 'Search area not configured. Save a locality and radius to queue searches.';
+        const nextStatus =
+          state.paused && !areaReady
+            ? 'Paused · Set up a search area before resuming.'
+            : state.paused
+              ? 'Paused · ' +
+                ({
+                  location: 'Check the area and kilometre radius in Marketplace, then resume.',
+                  manual: 'Close the desktop before resuming.',
+                  challenge: 'Sign in or complete verification, then resume.',
+                }[state.reason] || 'Resume when ready.')
+              : state.reason === 'offline'
+                ? 'Waiting for the companion. Connect in Chromium.'
+                : 'Search queue active';
+        if (status.textContent !== nextStatus) status.textContent = nextStatus;
         pause.textContent = state.paused ? 'Resume' : 'Pause';
         pause.dataset.action = state.paused ? 'resume' : 'pause';
-        const snapshot = JSON.stringify(state.jobs);
+        if (error.dataset.loadError) {
+          delete error.dataset.loadError;
+          error.textContent = '';
+        }
+        const snapshot = JSON.stringify([state.jobs, state.settings?.timezone]);
         if (snapshot === lastJobs) return;
         lastJobs = snapshot;
+        const active = document.activeElement;
+        const focusKey = jobs.contains(active) ? active?.dataset.workerFocus : null;
         jobs.replaceChildren();
         for (const job of state.jobs || []) {
           const card = document.createElement('article');
@@ -256,6 +293,8 @@
             const cancel = document.createElement('button');
             cancel.textContent = 'Cancel';
             cancel.type = 'button';
+            cancel.dataset.workerFocus = 'cancel:' + job.id;
+            cancel.setAttribute('aria-label', 'Cancel search for ' + job.query);
             cancel.style.marginLeft = '12px';
             cancel.onclick = () => act({ action: 'cancel', id: job.id });
             card.append(cancel);
@@ -285,6 +324,8 @@
               const calculate = document.createElement('button');
               calculate.type = 'button';
               calculate.textContent = 'Calculate deal';
+              calculate.dataset.workerFocus = 'deal:' + job.id + ':' + item.url;
+              calculate.setAttribute('aria-label', 'Calculate deal for ' + item.title);
               calculate.onclick = () => {
                 panel.querySelector('[data-close]').click();
                 window.openAustralia(
@@ -299,9 +340,20 @@
           card.append(list);
           jobs.append(card);
         }
-        error.textContent = '';
+        if (focusKey) {
+          const next = [...jobs.querySelectorAll('[data-worker-focus]')].find(
+            (button) => button.dataset.workerFocus === focusKey,
+          );
+          (next || pause).focus({ preventScroll: true });
+        }
       } catch (e) {
+        areaReady = false;
+        submit.disabled = true;
+        pause.disabled = true;
+        error.dataset.loadError = 'true';
         error.textContent = e.message;
+        if (status.textContent !== 'Search status unavailable. Retrying…')
+          status.textContent = 'Search status unavailable. Retrying…';
       } finally {
         busy = false;
       }
@@ -311,42 +363,184 @@
         error.textContent = '';
         await call(args);
         await show();
+        return true;
       } catch (e) {
         error.textContent = e.message;
+        return false;
       }
     };
     panel.querySelector('[data-close]').onclick = () => {
       clearInterval(timer);
       panel.close?.();
       panel.remove();
-      workerButtonFocus();
+      if (opener?.isConnected) opener.focus();
+      else document.querySelector('#vector-linux-preview [data-linux-search]')?.focus();
     };
-    function workerButtonFocus() {
-      [...document.querySelectorAll('#vector-linux-preview button')]
-        .find((b) => b.textContent === 'Find listings')
-        ?.focus();
-    }
-    pause.onclick = () => act({ action: pause.dataset.action });
-    panel.querySelector('form').onsubmit = (event) => {
+    pause.onclick = () => {
+      if (!pause.disabled) void act({ action: pause.dataset.action });
+    };
+    panel.querySelector('form').onsubmit = async (event) => {
       event.preventDefault();
-      const f = new FormData(event.currentTarget);
-      if (!f.get('consent')) return;
-      event.currentTarget.elements.consent.checked = false;
-      event.currentTarget.elements.review.checked = false;
-      act({
-        action: 'enqueue',
-        query: String(f.get('query')).trim(),
-        delayMinutes: Number(f.get('delay')),
-        permission: 'find_only',
-        review: f.has('review'),
-      });
+      if (!areaReady || submitting) return;
+      const form = event.currentTarget;
+      if (!form.reportValidity()) return;
+      const f = new FormData(form);
+      const query = String(f.get('query') || '').trim();
+      if (!f.get('consent') || !query) return;
+      submitting = true;
+      submit.disabled = true;
+      try {
+        if (
+          await act({
+            action: 'enqueue',
+            query,
+            delayMinutes: Number(f.get('delay')),
+            permission: 'find_only',
+            review: f.has('review'),
+          })
+        ) {
+          form.elements.consent.checked = false;
+          form.elements.review.checked = false;
+        }
+      } finally {
+        submitting = false;
+        submit.disabled = !areaReady;
+      }
     };
     void show();
     timer = setInterval(show, 3000);
   }
+  function setupLinuxDashboard() {
+    const dashboard = document.getElementById('marketplace-flight-deck');
+    if (!dashboard || dashboard.dataset.linuxNavigation) return;
+    dashboard.dataset.linuxNavigation = 'true';
+
+    const unavailable = [
+      '.mp-autopilot',
+      '#mp-core',
+      '#mp-command',
+      '#mp-activate',
+      '#mp-work-toggle',
+      '#native-sync',
+      '#native-stop',
+      '#native-data',
+      '#link-owned',
+      '#vx-monitor',
+      '#mp-manual-form',
+      '#inv-bulk-mode',
+      '#inv-apply',
+      '#inv-rules',
+      '#pricing-research',
+      '#pricing-research + p',
+      '.mp-nav [data-view="Buying"]',
+      '.mp-nav [data-view="Selling"]',
+    ].join(',');
+    const unavailableLabel =
+      /^(?:Import my listings|Finish import(?: \(\d+\))?|Organize with AI|Publish listing|Sync conversations|Open data folder|Open Marketplace ↗)$/i;
+    const unavailableForm = '#mp-command, #owned-form';
+    const connections = () => location.assign('/account/integrations.html');
+    const bookings = () => location.assign('/account/integrations.html#bookings');
+    const destinations = [
+      ['[data-view="Discover"], [data-section="Activity"]', openWorker],
+      ['[data-section="Connections"], #mp-provider', connections],
+      ['[data-section="Pickups"], #source-pickups', bookings],
+    ];
+    const isUnavailable = (button) =>
+      button.matches(unavailable) || unavailableLabel.test(button.textContent.trim());
+
+    function hide(element) {
+      if (element.hasAttribute('data-linux-unavailable')) return;
+      element.setAttribute('data-linux-unavailable', '');
+      element.hidden = true;
+    }
+
+    function decorate() {
+      if (typeof intakePolicy === 'object') intakePolicy.mode = 'store';
+      for (const select of dashboard.querySelectorAll(
+        '#inv-intake-mode, [data-row-mode], #inv-edit select[name="policy"]',
+      )) {
+        // Keep the prior policy intact when editing an existing record.
+        if (!select.closest('#inv-edit')) select.value = 'store';
+        hide(select.closest('label,td') || select);
+      }
+      const strategy = dashboard.querySelector('#pricing-strategy')?.closest('label');
+      if (strategy) hide(strategy);
+      for (const heading of dashboard.querySelectorAll('#inv-preview-rows th')) {
+        if (heading.textContent === 'Workflow') hide(heading);
+      }
+      dashboard.querySelectorAll(unavailable).forEach(hide);
+      for (const button of dashboard.querySelectorAll('button')) {
+        if (isUnavailable(button)) hide(button);
+        if (!window.VECTOR_PLATFORM && destinations.some(([selector]) => button.matches(selector)))
+          hide(button);
+      }
+      const backup = dashboard.querySelector('#native-export');
+      if (backup) {
+        if (backup.textContent !== 'Download backup') backup.textContent = 'Download backup';
+        const hostBackup = dashboard.querySelector('#native-backup');
+        if (hostBackup && hostBackup.textContent !== 'Back up on host')
+          hostBackup.textContent = 'Back up on host';
+        const copy = dashboard.querySelector('#mp-settings p');
+        const text =
+          'Your workspace is saved on the host. Download a backup to this device or create one on the host.';
+        if (copy && copy.textContent !== text) copy.textContent = text;
+      }
+      for (const region of dashboard.querySelectorAll('.inv-scroll:not([tabindex])')) {
+        region.tabIndex = 0;
+        region.setAttribute('role', 'region');
+        const title = region.closest('#inv-preview-rows')
+          ? 'Import preview'
+          : region.querySelector('[data-stock-edit]')
+            ? 'Inventory'
+            : 'Sales';
+        region.setAttribute('aria-label', title + ' table. Scroll horizontally for more columns.');
+        if (title === 'Inventory') region.classList.add('linux-stock-table');
+      }
+    }
+
+    dashboard.addEventListener(
+      'click',
+      (event) => {
+        const button = event.target.closest?.('button');
+        if (!button) return;
+        const destination = destinations.find(([selector]) => button.matches(selector));
+        if (!destination && !isUnavailable(button) && !button.closest('[data-linux-unavailable]')) return;
+        event.preventDefault();
+        event.stopImmediatePropagation();
+        if (destination && !button.closest('[data-linux-unavailable]')) destination[1](button);
+      },
+      true,
+    );
+    dashboard.addEventListener(
+      'submit',
+      (event) => {
+        if (!event.target.matches(unavailableForm)) return;
+        event.preventDefault();
+        event.stopImmediatePropagation();
+      },
+      true,
+    );
+    if (window.VECTOR_PLATFORM) {
+      window.openConnections = connections;
+      window.openPickups = bookings;
+      window.openActivity = () => openWorker();
+      window.openHunt = openLocation;
+      if (typeof window.navigate === 'function') {
+        const navigateDashboard = window.navigate;
+        window.navigate = (view, ...args) => {
+          if (view === 'Discover') return openWorker();
+          return navigateDashboard(view, ...args);
+        };
+      }
+    }
+    new MutationObserver(decorate).observe(dashboard, { subtree: true, childList: true });
+    decorate();
+  }
+
   window.vectorLinuxReady = () => {
     const notice = document.createElement('div');
-    notice.setAttribute('role', 'status');
+    notice.setAttribute('role', 'navigation');
+    notice.setAttribute('aria-label', 'Workspace shortcuts');
     notice.id = 'vector-linux-preview';
     notice.append(
       window.VECTOR_PLATFORM
@@ -372,8 +566,7 @@
       cursor: 'pointer',
       font: '600 13px system-ui',
     });
-    australia.onclick = () =>
-      window.openAustralia((args) => request({ id: 'au-' + Date.now(), method: 'australia', args }));
+    australia.onclick = openLocation;
     notice.append(australia);
     if (window.VECTOR_PLATFORM) {
       const workerButton = document.createElement('button');
@@ -390,7 +583,8 @@
         font: '600 13px system-ui',
       });
       notice.append(workerButton);
-      workerButton.onclick = openWorker;
+      workerButton.dataset.linuxSearch = 'true';
+      workerButton.onclick = () => openWorker(workerButton);
       const account = document.createElement('a');
       account.href = '/account/?manage';
       account.textContent = 'Account';
@@ -445,6 +639,7 @@
       textAlign: 'center',
     });
     document.body.prepend(notice);
+    setupLinuxDashboard();
     const status = document.querySelector('.mp-sample');
     if (status) status.textContent = 'Local preview';
   };
