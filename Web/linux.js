@@ -156,7 +156,7 @@
     #vector-worker ul{padding-left:18px}
     #vector-worker li{margin:10px 0}
     #vector-worker li span{display:block;color:#adc7cf;user-select:all}
-    </style><button type="button" data-close style="float:right">Close</button><h2>Find Marketplace listings</h2><p>Find and review only. No seller messages are sent. Set the same location and radius in Marketplace before queuing a search.</p><p data-area></p><form><label>Search terms <input name="query" required maxlength="120"></label> <label>Delay in minutes <input name="delay" type="number" min="0" max="10080" value="0"></label><p><label><input type="checkbox" name="consent" required> I authorise this find-only search.</label></p><button type="submit">Queue search</button></form><p role="alert" data-error></p><p data-status>Loading…</p><button type="button" data-pause>Pause</button> <a href="/desktop/" style="color:#9bf5e8">Open browser for sign-in or verification</a><div data-jobs></div>`;
+    </style><button type="button" data-close style="float:right">Close</button><h2>Find Marketplace listings</h2><p>Find and review only. No seller messages are sent. Set the same location and radius in Marketplace before queuing a search.</p><p data-area></p><form><label>Search terms <input name="query" required maxlength="120"></label> <label>Delay in minutes <input name="delay" type="number" min="0" max="10080" value="0"></label><p><label><input type="checkbox" name="consent" required> I authorise this find-only search.</label></p><p><label><input type="checkbox" name="review"> Use my AI automation settings to review up to 10 listing titles. Provider charges may apply.</label></p><button type="submit">Queue search</button></form><p role="alert" data-error></p><p data-status>Loading…</p><button type="button" data-pause>Pause</button> <a href="/desktop/" style="color:#9bf5e8">Open browser for sign-in or verification</a><div data-jobs></div>`;
     document.body.append(panel);
     panel.showModal?.();
     let timer,
@@ -237,6 +237,21 @@
                 })
               : '');
           card.append(heading);
+          if (job.review && job.state === 'completed') {
+            const note = document.createElement('p');
+            note.textContent = [
+              'AI review',
+              job.review.status,
+              job.review.provider,
+              job.review.source,
+              job.review.fallbackUsed ? 'backup provider' : '',
+              job.review.reason?.replaceAll('_', ' '),
+              job.review.text,
+            ]
+              .filter(Boolean)
+              .join(' · ');
+            card.append(note);
+          }
           if (['queued', 'running'].includes(job.state)) {
             const cancel = document.createElement('button');
             cancel.textContent = 'Cancel';
@@ -317,11 +332,13 @@
       const f = new FormData(event.currentTarget);
       if (!f.get('consent')) return;
       event.currentTarget.elements.consent.checked = false;
+      event.currentTarget.elements.review.checked = false;
       act({
         action: 'enqueue',
         query: String(f.get('query')).trim(),
         delayMinutes: Number(f.get('delay')),
         permission: 'find_only',
+        review: f.has('review'),
       });
     };
     void show();

@@ -1,13 +1,43 @@
 import type { Pool } from 'pg';
 import { inTransaction } from './db.ts';
+import {
+  aiAutomation,
+  automationSchema,
+  lockAiBudget,
+  reserveManualShared,
+  reserveRequestCount,
+  utcDay,
+  validCents,
+} from './ai-automation.ts';
 
 type Provider = 'openai' | 'anthropic';
 type Source = 'personal' | 'shared';
 type User = { id: string; role: string };
-type Connection = { model: string; daily_cap: number; ciphertext: string };
+type Connection = {
+  model: string;
+  daily_cap: number;
+  ciphertext: string;
+  max_request_cost_cents: number | null;
+};
 type Transform = (owner: string, value: string) => string;
 
-const day = "(statement_timestamp() AT TIME ZONE 'UTC')::date";
+class ProviderQuota extends Error {}
+
+function quotaError(provider: Provider, error: Record<string, unknown>) {
+  if (provider === 'anthropic') {
+    return error.type === 'rate_limit_error' && error.code !== 'schema_compilation_rate_limit_exceeded';
+  }
+  return (
+    [
+      'insufficient_quota',
+      'rate_limit_exceeded',
+      'credit_balance_exhausted',
+      'api_key_spend_limit_exceeded',
+      'organization_usage_limit_exceeded',
+    ].some((code) => error.code === code) ||
+    (error.code == null && error.type === 'insufficient_quota')
+  );
+}
 
 function object(value: unknown): Record<string, unknown> {
   return value && typeof value === 'object' && !Array.isArray(value)
@@ -48,7 +78,13 @@ async function requestText(
       },
     );
     if (!response.ok) {
-      await response.body?.cancel();
+      if (response.status === 429) {
+        const payload = object(await response.json().catch(() => null));
+        if (quotaError(provider, object(payload.error)))
+          throw new ProviderQuota('The AI provider reached its quota.');
+      } else {
+        await response.body?.cancel();
+      }
       throw new Error('Provider request failed.');
     }
     const payload = object(await response.json());
@@ -65,7 +101,8 @@ async function requestText(
       .trim();
     if (!text) throw new Error('No provider output.');
     return text.replaceAll(key, '[redacted]');
-  } catch {
+  } catch (error) {
+    if (error instanceof ProviderQuota) throw error;
     // Provider diagnostics can contain request content or credentials.
     throw new Error('The AI provider could not complete this prompt.');
   }
@@ -102,6 +139,7 @@ export function aiConnections(pool: Pool, seal: Transform, open: Transform, fetc
           PRIMARY KEY(user_id, owner, provider, day)
         );
       `);
+      await client.query(automationSchema);
     }).catch((error) => {
       initialized = undefined;
       throw error;
@@ -109,19 +147,43 @@ export function aiConnections(pool: Pool, seal: Transform, open: Transform, fetc
     return initialized;
   }
 
+  const automation = aiAutomation(pool, async (choice, owner, connection, prompt) => {
+    try {
+      return {
+        text: await requestText(
+          choice.provider,
+          connection.model,
+          open(`api-ai:${owner}:${choice.provider}`, connection.ciphertext),
+          prompt,
+          fetcher,
+        ),
+      };
+    } catch (error) {
+      return { reason: error instanceof ProviderQuota ? 'quota' : 'provider_error' };
+    }
+  });
+
   return async (user: User, args: Record<string, unknown>): Promise<unknown> => {
     const action = args.action;
     await init();
+    if (
+      action === 'automaticPrompt' ||
+      action === 'automationStatus' ||
+      action === 'saveAutomation' ||
+      action === 'saveSharedCap'
+    )
+      return automation(user, args);
     if (action === 'status') {
       const { rows } = await pool.query(
         `
         SELECT c.provider, CASE WHEN c.owner='shared' THEN 'shared' ELSE 'personal' END AS source,
-          c.model, c.daily_cap AS "dailyCap", COALESCE(u.used,0) AS "usedToday",
+          c.model, c.daily_cap AS "dailyCap", c.max_request_cost_cents AS "maxRequestCostCents",
+          COALESCE(u.used,0) AS "usedToday",
           COALESCE(w.used,0) AS "usedByYouToday"
         FROM api_ai_connections c LEFT JOIN api_ai_daily u
-          ON u.owner=c.owner AND u.provider=c.provider AND u.day=${day}
+          ON u.owner=c.owner AND u.provider=c.provider AND u.day=${utcDay}
         LEFT JOIN api_ai_workspace_daily w ON w.user_id=$1::uuid AND w.owner=c.owner
-          AND w.provider=c.provider AND w.day=${day}
+          AND w.provider=c.provider AND w.day=${utcDay}
         WHERE c.owner IN ($1::text,'shared') ORDER BY c.owner,c.provider
       `,
         [user.id],
@@ -148,7 +210,10 @@ export function aiConnections(pool: Pool, seal: Transform, open: Transform, fetc
       return { removed: true };
     }
     if (action === 'save') {
-      const { apiKey, dailyCap, model } = args;
+      const { apiKey, dailyCap, model, maxRequestCostCents } = args;
+      if (maxRequestCostCents != null && (!validCents(maxRequestCostCents) || maxRequestCostCents === 0)) {
+        throw new Error('The maximum request cost must be a positive number of AUD cents.');
+      }
       if (
         typeof model !== 'string' ||
         !/^[a-zA-Z0-9][a-zA-Z0-9._:-]{0,127}$/.test(model) ||
@@ -163,10 +228,12 @@ export function aiConnections(pool: Pool, seal: Transform, open: Transform, fetc
       }
       await pool.query(
         `
-        INSERT INTO api_ai_connections(owner,provider,model,daily_cap,ciphertext) VALUES($1,$2,$3,$4,$5)
-        ON CONFLICT(owner,provider) DO UPDATE SET model=EXCLUDED.model,daily_cap=EXCLUDED.daily_cap,ciphertext=EXCLUDED.ciphertext
+        INSERT INTO api_ai_connections(owner,provider,model,daily_cap,ciphertext,max_request_cost_cents)
+        VALUES($1,$2,$3,$4,$5,$6)
+        ON CONFLICT(owner,provider) DO UPDATE SET model=EXCLUDED.model,daily_cap=EXCLUDED.daily_cap,
+          ciphertext=EXCLUDED.ciphertext,max_request_cost_cents=EXCLUDED.max_request_cost_cents
       `,
-        [owner, provider, model, dailyCap, seal(scope, apiKey)],
+        [owner, provider, model, dailyCap, seal(scope, apiKey), maxRequestCostCents ?? null],
       );
       return { saved: true };
     }
@@ -175,31 +242,20 @@ export function aiConnections(pool: Pool, seal: Transform, open: Transform, fetc
     if (!prompt || Buffer.byteLength(prompt) > 16_000)
       throw new Error('Enter a prompt of up to 16000 bytes.');
     const connection = await inTransaction(pool, async (client) => {
+      if (source === 'shared') await lockAiBudget(client);
       const {
         rows: [connection],
       } = await client.query<Connection>(
         `
-        SELECT model,daily_cap,ciphertext FROM api_ai_connections WHERE owner=$1 AND provider=$2 FOR UPDATE
+        SELECT model,daily_cap,ciphertext,max_request_cost_cents FROM api_ai_connections WHERE owner=$1 AND provider=$2 FOR UPDATE
       `,
         [owner, provider],
       );
       if (!connection) throw new Error('This AI connection is unavailable.');
-      const reservation = await client.query(
-        `
-        INSERT INTO api_ai_daily(owner,provider,day,used) VALUES($1,$2,${day},1)
-        ON CONFLICT(owner,provider,day) DO UPDATE SET used=api_ai_daily.used+1
-        WHERE api_ai_daily.used < $3
-      `,
-        [owner, provider, connection.daily_cap],
-      );
-      if (!reservation.rowCount) throw new Error('This AI connection reached its daily request cap.');
-      await client.query(
-        `
-        INSERT INTO api_ai_workspace_daily(user_id,owner,provider,day,used) VALUES($1,$2,$3,${day},1)
-        ON CONFLICT(user_id,owner,provider,day) DO UPDATE SET used=api_ai_workspace_daily.used+1
-      `,
-        [user.id, owner, provider],
-      );
+      if (source === 'shared') await reserveManualShared(client, connection.max_request_cost_cents);
+      if (!(await reserveRequestCount(client, user.id, owner, provider, connection.daily_cap))) {
+        throw new Error('This AI connection reached its daily request cap.');
+      }
       return connection;
     });
     // Count dispatch attempts including failures. An ambiguous timeout might still be billed.

@@ -1,6 +1,6 @@
 # Multi-user Linux preview
 
-This is a development deployment for one trusted Linux host on a private network or VPN. Use test accounts and synthetic inventory. The original macOS build and [single-user preview](LINUX.md) remain separate. The dashboard supports inventory, a sandboxed Chromium desktop and a server-side queue for individual find-only searches. The search flow has been tested with simulated listings. Live Facebook behaviour remains unverified. Manual AI prompts and read-only calendar checks are available under **AI & calendars**. Seller contact, publication and automatic AI actions remain disabled.
+This is a development deployment for one trusted Linux host on a private network or VPN. Use test accounts and synthetic inventory. The original macOS build and [single-user preview](LINUX.md) remain separate. The dashboard supports inventory, a sandboxed Chromium desktop and a server-side queue for individual find-only searches. The search flow has been tested with simulated listings. Live Facebook behaviour remains unverified. Members can opt in to AI listing reviews and confirmed pickup bookings under **AI & calendars**. Seller contact and publication remain disabled.
 
 ## Start the host
 
@@ -49,7 +49,17 @@ The platform launcher creates a 32-byte connection key in the project state dire
 
 Administrators open **Connections** on the account page to configure a shared provider. Members use **AI & calendars** for personal providers. Supply a model identifier supported by the account and an explicit daily request cap. The gateway uses OpenAI Responses or Anthropic Messages. Each manual prompt requires a billing selection. Only the submitted prompt text is sent. A saved configuration is verified on its first real request.
 
-Shared caps cover all members together. Each personal cap belongs to its owner. Attempts are reserved before dispatch, reset at UTC midnight and include failed requests. Removing and re-adding a connection does not reset usage. These are request limits, not AUD spend limits. Provider fallback is off. No AI runs automatically against listings, conversations or inventory.
+Shared caps cover all members together. Each personal cap belongs to its owner. Attempts are reserved before dispatch, reset at UTC midnight and include failed requests. Removing and re-adding a connection does not reset usage. The request limits operate alongside the following monetary controls.
+
+#### Automated listing reviews
+
+1. Enter a maximum request cost in AUD for each API model used for automation. The gateway accepts up to 16,000 input bytes and requests at most 1,024 output tokens. Allow for the provider’s current billing terms, currency conversion and tax. Leave this field empty if you cannot bound the cost. Automatic calls without a bound are blocked.
+2. For a shared API, the administrator must also save a shared daily AUD cap. Once configured it applies across members, providers and manual shared API prompts. Zero stops shared API spending. Personal manual prompts and CLI requests are outside these AUD reservations.
+3. A member enables automatic review, chooses a primary API and payer, and sets a personal daily review limit. Shared requests must fit both the workspace and shared budgets. An optional, distinct backup may be used once for a quota block. A timeout, invalid credential, missing bound or insufficient budget stops the review. Automatic reviews do not invoke the CLIs.
+4. Under **Find listings**, explicitly select AI review for that search. The worker sends a fixed instruction with up to ten listing titles, which may include seller-entered information. It does not attach the search query, listing URLs, cookies, conversation history or inventory. The review appears under the completed search. Treat the text as unverified advice.
+5. Check **Recent AI activity** for reservations, fallback and failures. Each dispatched attempt reserves the full configured amount, even if it fails. The gateway keeps an operation record and the result in PostgreSQL, and the worker stores the review with the search. A lost acknowledgement is held for review. It never automatically repeats a search or a provider charge.
+
+**The AUD limit caps configured reservations.** It cannot guarantee the external invoice if a model’s configured bound is too low or pricing changes. Set provider-side billing controls as well.
 
 ### Codex and Claude Code
 
@@ -73,7 +83,15 @@ Register each provider as a web application and use the exact HTTPS origin from 
 
 Enable the Google Calendar API and configure the OAuth consent screen. Select supported Microsoft account types to match the tenant setting. Members connect each calendar from their own signed-in browser. OAuth requests use one-time state, a ten-minute expiry and PKCE. Disconnect removes the local authorization. Revoke any remaining grant in the provider account separately.
 
-Save a workspace time zone under **Location & costs**. Enter the proposed pickup start and end in that zone plus outbound and return minutes. Ambiguous or skipped daylight-saving times require another selection. The server checks the buffered interval on all connected primary calendars. A busy period, incomplete response or provider failure prevents a free result. Google supplies busy periods. Outlook is queried for cancellation and availability fields only. No event details are stored. This is a point-in-time check. Weekly scheduling, event creation, reminders, rescheduling and cancellation are outside this preview.
+Save a workspace time zone under **Location & costs**. Enter the proposed pickup start and end in that zone plus outbound and return minutes. Ambiguous or skipped daylight-saving times require another selection. The server checks the buffered interval on all connected primary calendars. A busy period, incomplete response or provider failure prevents a free result. Google supplies busy periods. Outlook is queried for cancellation and availability fields only. No event details are stored. This is a point-in-time check.
+
+#### Confirmed pickup bookings
+
+Read-only connections cannot book events. Choose **Enable booking** on one connected calendar and complete a separate consent flow for [Google Calendar event access](https://developers.google.com/workspace/calendar/api/v3/reference/events/insert) or [Microsoft Calendars.ReadWrite](https://learn.microsoft.com/en-us/graph/api/user-post-events?view=graph-rest-1.0). Disabling booking blocks future application writes and invalidates pending upgrades. Revoke the broader provider grant separately if needed.
+
+Enter the agreed AUD price, location, time, both travel buffers, reminder and a conversation reference. Verify that both parties agreed before confirming. The application records your confirmation without reading the conversation. It checks connected calendars and existing local bookings again before creating or moving an event. Price and conversation reference stay out of the event. The event covers the complete buffered window, so reminders are relative to departure.
+
+Only the member’s own application-created events can be moved or cancelled. Choose a new buffered window that does not overlap the original. A provider error after dispatch leaves the booking in **review**. Inspect the actual provider calendar before doing anything further. There is no automatic replay or reconciliation of uncertain writes. Bookings do not invite or message sellers. Recurring availability rules and automatic negotiation remain outside this phase.
 
 ## Optional driving routes
 
@@ -92,6 +110,8 @@ Keep these exports for subsequent operations including shutdown. Prepare updates
 Select a destination to estimate both driving legs between locality centres. Check the actual pickup address and route independently. Missing or identical map points, a failed route or an unavailable server require manual distances. Clear the destination to enter kilometres.
 
 ## Find-only searches
+
+For the offline Chromium fixture and the later operator-led live check, see [Supervised validation](SUPERVISED.md).
 
 1. Save an area in **Location & costs** and set matching filters in Marketplace via noVNC. Open **Find listings** in a member workspace. Enter a query of up to 120 characters. Choose a delay from zero to 10,080 whole minutes. Tick the permission box for this search and select **Queue search**. The worker accepts one-off searches only. Duplicate active queries share one job.
 2. The companion must have been explicitly connected in that workspace's Chromium popup. Without a connection the search stays queued and retries after 30 seconds. Use the disposable test below to exercise the flow without Facebook. Each job retains its original area and radius. The companion checks for a visible control with the requested locality, state or postcode, and kilometre radius. A missing or mismatched control pauses the queue. Adjust the filters manually and resume. This check cannot guarantee that individual listings fall inside the radius. Results are for review only.

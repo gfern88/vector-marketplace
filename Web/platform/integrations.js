@@ -24,6 +24,132 @@
   let apiAvailable = [];
   let cliAvailable = {};
 
+  const dollars = (value) => (value == null ? '' : (value / 100).toFixed(2));
+  function parseAud(value, allowBlank = false) {
+    const text = String(value).trim();
+    if (!text && allowBlank) return null;
+    if (!/^\d+(?:\.\d{1,2})?$/.test(text))
+      throw new Error('Enter an AUD amount with up to two decimal places.');
+    const [whole, fraction = ''] = text.split('.');
+    const amount = Number(whole) * 100 + Number((fraction + '00').slice(0, 2));
+    if (!Number.isSafeInteger(amount)) throw new Error('AUD amount is too large.');
+    return amount;
+  }
+  const automationForm = get('automation-form');
+  const sharedCapForm = get('shared-cap-form');
+  let automationState = null;
+  const choiceValue = (choice) => (choice ? choice.provider + ':' + choice.source : '');
+  function parseChoice(value) {
+    const [provider, source] = value.split(':');
+    return Object.hasOwn(apiProviders, provider) && ['personal', 'shared'].includes(source)
+      ? { provider, source }
+      : null;
+  }
+  function updateAutomationChoices() {
+    for (const name of ['primary', 'backup']) {
+      const select = automationForm.elements[name],
+        current = select.value;
+      select.replaceChildren(new Option(name === 'primary' ? 'Choose a provider' : 'No backup', ''));
+      for (const item of apiAvailable)
+        select.add(
+          new Option(
+            `${apiProviders[item.provider]} · ${item.source === 'shared' ? 'Shared billing' : 'Personal billing'}`,
+            choiceValue(item),
+          ),
+        );
+      if ([...select.options].some((o) => o.value === current)) select.value = current;
+    }
+  }
+  function renderActivity(activity) {
+    const container = get('automation-activity');
+    container.replaceChildren();
+    const heading = document.createElement('h3');
+    heading.textContent = 'Recent AI activity';
+    container.append(heading);
+    if (!activity?.length) {
+      const p = document.createElement('p');
+      p.textContent = 'No automatic reviews yet.';
+      container.append(p);
+      return;
+    }
+    const list = document.createElement('ul');
+    list.className = 'automation-activity';
+    for (const entry of activity) {
+      const item = document.createElement('li');
+      const time = entry.createdAt ? new Date(entry.createdAt).toLocaleString('en-AU') : '';
+      const payer =
+        entry.source === 'shared'
+          ? 'shared billing'
+          : entry.source === 'personal'
+            ? 'personal billing'
+            : 'payer not recorded';
+      item.textContent = [
+        time,
+        entry.provider || 'AI',
+        payer,
+        entry.event || 'unknown',
+        entry.cents == null ? '' : `A$${dollars(entry.cents)}`,
+      ]
+        .filter(Boolean)
+        .join(' · ');
+      list.append(item);
+    }
+    container.append(list);
+  }
+  async function refreshAutomation() {
+    automationState = await command('ai', { action: 'automationStatus' });
+    if (user.role === 'admin') {
+      get('ai-shared-cap').hidden = false;
+      sharedCapForm.elements.dailyCap.value = dollars(automationState.sharedDailyCapCents);
+      return;
+    }
+    get('ai-automation').hidden = false;
+    updateAutomationChoices();
+    automationForm.elements.enabled.checked = !!automationState.enabled;
+    automationForm.elements.fallbackEnabled.checked = !!automationState.fallbackEnabled;
+    automationForm.elements.primary.value = choiceValue(automationState.primary);
+    automationForm.elements.backup.value = choiceValue(automationState.backup);
+    automationForm.elements.dailyCap.value = dollars(automationState.dailyCapCents);
+    get('automation-spend').textContent =
+      `Reserved today: A$${dollars(automationState.reservedTodayCents ?? 0)} · Shared daily cap: ${automationState.sharedDailyCapCents == null ? 'Not configured' : 'A$' + dollars(automationState.sharedDailyCapCents)} (UTC)`;
+    renderActivity(automationState.activity);
+  }
+  automationForm.addEventListener('submit', (event) => {
+    event.preventDefault();
+    void perform(automationForm, async () => {
+      const enabled = automationForm.elements.enabled.checked,
+        fallbackEnabled = automationForm.elements.fallbackEnabled.checked;
+      const primary = parseChoice(automationForm.elements.primary.value),
+        backup = parseChoice(automationForm.elements.backup.value),
+        dailyCapCents = parseAud(automationForm.elements.dailyCap.value);
+      if (enabled && (!primary || dailyCapCents === 0))
+        throw Error('Choose a primary provider and a positive daily cap.');
+      if (fallbackEnabled && (!primary || !backup || choiceValue(primary) === choiceValue(backup)))
+        throw Error('Choose a different backup provider and payer.');
+      await command('ai', {
+        action: 'saveAutomation',
+        enabled,
+        primary,
+        backup: fallbackEnabled ? backup : null,
+        fallbackEnabled,
+        dailyCapCents,
+      });
+      await refreshAutomation();
+      announce('AI review settings saved.');
+    });
+  });
+  sharedCapForm.addEventListener('submit', (event) => {
+    event.preventDefault();
+    void perform(sharedCapForm, async () => {
+      await command('ai', {
+        action: 'saveSharedCap',
+        dailyCapCents: parseAud(sharedCapForm.elements.dailyCap.value),
+      });
+      await refreshAutomation();
+      announce('Shared AI spending limit saved.');
+    });
+  });
+
   function announce(message, error = false) {
     const status = get('integration-status');
     status.textContent = message;
@@ -109,6 +235,7 @@
     if (connection) {
       form.elements.model.value = connection.model;
       form.elements.dailyCap.value = connection.dailyCap;
+      form.elements.maxRequestCost.value = dollars(connection.maxRequestCostCents);
     }
     form.addEventListener('submit', (event) => {
       event.preventDefault();
@@ -122,6 +249,9 @@
       };
       form.elements.apiKey.value = '';
       void perform(form, async () => {
+        body.maxRequestCostCents = parseAud(form.elements.maxRequestCost.value, true);
+        if (body.maxRequestCostCents === 0)
+          throw new Error('The per-request cost bound must be greater than zero.');
         await command('ai', body);
         await refreshApi();
         announce(`${apiProviders[provider]} connection saved.`);
@@ -167,6 +297,7 @@
       );
     }
     updateChoices();
+    updateAutomationChoices();
   }
 
   async function refreshCli() {
@@ -221,7 +352,7 @@
         ? 'Configure shared providers and set the total daily request cap for each one.'
         : 'Connect providers billed to you, or choose a shared connection for a prompt.';
     get('integration-controls').hidden = false;
-    const loading = [refreshApi()];
+    const loading = [refreshApi().then(refreshAutomation)];
     if (user.role !== 'admin') {
       get('cli-connections').hidden = false;
       loading.push(refreshCli());

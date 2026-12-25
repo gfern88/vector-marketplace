@@ -34,9 +34,10 @@
       headers: { 'Content-Type': 'application/json', 'X-Vector-Workspace': id },
       body: JSON.stringify(bridge ? { id: 'zone', method: 'australia', args } : args),
     });
+    const result = await response.json().catch(() => ({}));
     if (!response.ok)
-      throw Error('Unable to verify availability. Check your account and reconnect the calendar.');
-    return response.json();
+      throw Error(result.error || 'Unable to complete the calendar request. Check your connection.');
+    return result;
   }
   const callback = location.pathname.match(/^\/account\/(google|microsoft)\.html$/);
   if (callback) {
@@ -68,7 +69,7 @@
  <label>Pickup ends<input type="datetime-local" name="end" required></label>
  <label>Travel before (min)<input type="number" name="before" min="0" max="1440" required></label>
  <label>Travel after (min)<input type="number" name="after" min="0" max="1440" required></label></div>
- <div class="integration-actions"><button disabled>Check availability</button></div></form><p role="status"></p>`;
+ <div class="integration-actions"><button disabled>Check availability</button></div></form><p role="status"></p><section data-booking><h3>Confirmed pickups</h3><p>Calendar changes are optional. Enable booking access separately, and confirm the agreed price, place and time before each change.</p><div data-write></div><div data-bookings></div><form class="integration-form" data-booking-form><h4 data-form-title>Book a confirmed pickup</h4><div class="integration-grid"><label>Calendar<select name="provider" required><option value="">Choose a calendar</option></select></label><label>Pickup starts<input name="start" type="datetime-local" required></label><label>Pickup ends<input name="end" type="datetime-local" required></label><label>Location<input name="location" maxlength="240" required></label><label>Agreed price (A$)<input name="price" inputmode="decimal" required></label><label>Conversation reference<input name="reference" maxlength="500" required></label><label>Travel before (minutes)<input name="before" type="number" min="0" max="1440" step="1" required></label><label>Travel after (minutes)<input name="after" type="number" min="0" max="1440" step="1" required></label><label>Reminder (minutes before)<input name="reminder" type="number" min="0" max="40320" step="1" required></label></div><label><input name="confirmed" type="checkbox" required> I confirm the other person agreed to the price, time and place.</label><p>When rescheduling, choose a new window that does not overlap the old one. Review any conflict before retrying.</p><div class="integration-actions"><button type="submit">Book pickup</button><button type="button" data-reset hidden>Cancel rescheduling</button></div></form><p data-booking-status role="status"></p></section>`;
     const form = root.querySelector('form'),
       status = root.querySelector('[role=status]'),
       buttons = root.querySelector('[data-buttons]');
@@ -116,7 +117,216 @@
         buttons.append(button);
       }
       form.querySelector('button').disabled = !zone || !providers.some((p) => p.connected);
+      await refreshBooking(providers);
     }
+    const bookingRoot = root.querySelector('[data-booking]'),
+      bookingForm = root.querySelector('[data-booking-form]'),
+      bookingStatus = root.querySelector('[data-booking-status]');
+    let bookingId = null,
+      previousBooking = null,
+      requestId = crypto.randomUUID(),
+      confirmedAt = null,
+      writeProviders = [];
+    const resetBooking = () => {
+      bookingId = null;
+      previousBooking = null;
+      requestId = crypto.randomUUID();
+      confirmedAt = null;
+      bookingForm.reset();
+      bookingRoot.querySelector('[data-form-title]').textContent = 'Book a confirmed pickup';
+      bookingForm.querySelector('button[type=submit]').textContent = 'Book pickup';
+      bookingForm.querySelector('[data-reset]').hidden = true;
+    };
+    bookingForm.querySelector('[data-reset]').onclick = resetBooking;
+    bookingForm.oninput = () => {
+      requestId = crypto.randomUUID();
+      confirmedAt = null;
+      bookingStatus.textContent = '';
+    };
+    const localTime = (iso) => {
+      const parts = Object.fromEntries(
+        new Intl.DateTimeFormat('en-CA', {
+          timeZone: zone,
+          year: 'numeric',
+          month: '2-digit',
+          day: '2-digit',
+          hour: '2-digit',
+          minute: '2-digit',
+          hourCycle: 'h23',
+        })
+          .formatToParts(new Date(iso))
+          .map((p) => [p.type, p.value]),
+      );
+      return `${parts.year}-${parts.month}-${parts.day}T${parts.hour}:${parts.minute}`;
+    };
+    const audit = (reference, when = new Date().toISOString()) => ({
+      kind: 'user-confirmed',
+      confirmedAt: when,
+      ...(reference ? { reference } : {}),
+    });
+    const priceCents = (value) => {
+      if (!/^\d+(?:\.\d{1,2})?$/.test(value)) throw Error('Enter an agreed price in dollars and cents.');
+      const [a, b = ''] = value.split('.');
+      const cents = Number(a) * 100 + Number((b + '00').slice(0, 2));
+      if (!Number.isSafeInteger(cents)) throw Error('Price is too large.');
+      return cents;
+    };
+    async function refreshBooking(providers) {
+      const controls = bookingRoot.querySelector('[data-write]');
+      controls.replaceChildren();
+      writeProviders = providers.filter((p) => p.connected && p.writeEnabled);
+      const select = bookingForm.elements.provider,
+        previous = select.value;
+      select.replaceChildren(new Option('Choose a calendar', ''));
+      for (const provider of providers.filter((p) => p.connected)) {
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.textContent =
+          (provider.writeEnabled ? 'Disable' : 'Enable') + ' booking on ' + labels[provider.provider];
+        button.onclick = async () => {
+          button.disabled = true;
+          try {
+            const result = await call({
+              action: 'calendar_booking_enable',
+              provider: provider.provider,
+              enabled: !provider.writeEnabled,
+            });
+            if (result.authorizationUrl) location.assign(result.authorizationUrl);
+            else await refresh();
+          } catch (error) {
+            bookingStatus.textContent = error.message;
+            button.disabled = false;
+          }
+        };
+        controls.append(button);
+        if (provider.writeEnabled) select.add(new Option(labels[provider.provider], provider.provider));
+      }
+      if ([...select.options].some((option) => option.value === previous)) select.value = previous;
+      bookingForm.querySelector('button[type=submit]').disabled = !zone || !writeProviders.length;
+      const container = bookingRoot.querySelector('[data-bookings]');
+      container.replaceChildren();
+      const result = await call({ action: 'booking_list' });
+      if (!result.bookings?.length) {
+        container.textContent = 'No recorded pickup bookings.';
+        return;
+      }
+      for (const booking of result.bookings) {
+        const row = document.createElement('article');
+        row.className = 'integration-panel';
+        const title = document.createElement('strong');
+        title.textContent = labels[booking.provider] + ' · ' + booking.status;
+        const details = document.createElement('p');
+        details.textContent =
+          localTime(booking.start) +
+          ' to ' +
+          localTime(booking.end) +
+          ' · ' +
+          booking.location +
+          ' · A$' +
+          (booking.agreedPriceCents / 100).toFixed(2);
+        row.append(title, details);
+        if (booking.status === 'review') {
+          const note = document.createElement('p');
+          note.textContent = 'Needs review. Check your calendar before making another change.';
+          row.append(note);
+        }
+        if (
+          booking.status !== 'cancelled' &&
+          booking.status !== 'review' &&
+          writeProviders.some((p) => p.provider === booking.provider)
+        ) {
+          const edit = document.createElement('button');
+          edit.type = 'button';
+          edit.textContent = 'Reschedule';
+          edit.onclick = () => {
+            bookingId = booking.bookingId;
+            previousBooking = booking;
+            requestId = crypto.randomUUID();
+            confirmedAt = null;
+            const f = bookingForm.elements;
+            f.provider.value = booking.provider;
+            f.start.value = localTime(booking.start);
+            f.end.value = localTime(booking.end);
+            f.location.value = booking.location;
+            f.price.value = (booking.agreedPriceCents / 100).toFixed(2);
+            f.before.value = booking.travelBeforeMinutes;
+            f.after.value = booking.travelAfterMinutes;
+            f.reminder.value = booking.reminderMinutes;
+            f.reference.value = '';
+            f.confirmed.checked = false;
+            bookingRoot.querySelector('[data-form-title]').textContent = 'Reschedule confirmed pickup';
+            bookingForm.querySelector('button[type=submit]').textContent = 'Save reschedule';
+            bookingForm.querySelector('[data-reset]').hidden = false;
+            bookingForm.scrollIntoView?.({ block: 'nearest' });
+          };
+          row.append(edit);
+          const cancel = document.createElement('button');
+          cancel.type = 'button';
+          cancel.textContent = 'Cancel booking';
+          cancel.onclick = async () => {
+            if (!confirm('Confirm cancellation of this pickup booking?')) return;
+            cancel.disabled = true;
+            try {
+              await call({ action: 'booking_cancel', bookingId: booking.bookingId, evidence: audit() });
+              await refresh();
+            } catch (error) {
+              bookingStatus.textContent = error.message;
+              cancel.disabled = false;
+            }
+          };
+          row.append(cancel);
+        }
+        container.append(row);
+      }
+    }
+    bookingForm.onsubmit = async (event) => {
+      event.preventDefault();
+      const button = bookingForm.querySelector('button[type=submit]');
+      button.disabled = true;
+      bookingStatus.textContent = '';
+      try {
+        const f = bookingForm.elements;
+        if (!f.confirmed.checked) throw Error('Confirm the pickup agreement first.');
+        const start = instant(f.start.value, zone),
+          end = instant(f.end.value, zone);
+        if (Date.parse(end) <= Date.parse(start)) throw Error('Pickup end must be after its start.');
+        const args = {
+          action: bookingId ? 'booking_reschedule' : 'booking_create',
+          provider: f.provider.value,
+          start,
+          end,
+          location: f.location.value.trim(),
+          agreedPriceCents: priceCents(f.price.value.trim()),
+          evidence: audit(f.reference.value.trim(), confirmedAt || (confirmedAt = new Date().toISOString())),
+          travelBeforeMinutes: Number(f.before.value),
+          travelAfterMinutes: Number(f.after.value),
+          reminderMinutes: Number(f.reminder.value),
+          idempotencyKey: requestId,
+        };
+        if (!args.location || !args.evidence.reference)
+          throw Error('Enter the agreed location and conversation reference.');
+        if (bookingId) {
+          const oldStart = Date.parse(previousBooking.start) - previousBooking.travelBeforeMinutes * 60000,
+            oldEnd = Date.parse(previousBooking.end) + previousBooking.travelAfterMinutes * 60000,
+            newStart = Date.parse(start) - args.travelBeforeMinutes * 60000,
+            newEnd = Date.parse(end) + args.travelAfterMinutes * 60000;
+          if (newStart < oldEnd && newEnd > oldStart)
+            throw Error('Choose a new pickup and travel window that does not overlap the old one.');
+          args.bookingId = bookingId;
+        }
+        const result = await call(args);
+        resetBooking();
+        await refresh();
+        bookingStatus.textContent =
+          result.status === 'review'
+            ? 'Booking needs review. Check your calendar before retrying.'
+            : 'Pickup booking saved. Verify it in your calendar.';
+      } catch (error) {
+        bookingStatus.textContent = error.message;
+      } finally {
+        button.disabled = !zone || !writeProviders.length;
+      }
+    };
     form.onsubmit = async (event) => {
       event.preventDefault();
       const current = ++version;

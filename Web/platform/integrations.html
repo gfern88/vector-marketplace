@@ -32,6 +32,62 @@
             <div id="api-connections" class="integration-grid"></div>
             <div id="shared-connections" class="integration-grid" hidden></div>
           </section>
+          <section
+            class="integration-section integration-panel"
+            id="ai-automation"
+            hidden
+            aria-labelledby="automation-heading"
+          >
+            <h2 id="automation-heading">AI for search reviews</h2>
+            <p>
+              Enable reviews here, then opt in on each search. Each attempt reserves the full AUD amount you
+              set for that model, including failed requests. Provider bills can exceed your estimate. Limits
+              reset at midnight UTC.
+            </p>
+            <form id="automation-form" class="integration-form">
+              <label><input type="checkbox" name="enabled" /> Enable automatic AI reviews</label>
+              <label
+                >Primary provider and payer<select name="primary">
+                  <option value="">Choose a provider</option>
+                </select></label
+              >
+              <label
+                ><input type="checkbox" name="fallbackEnabled" /> Use a backup only when the primary quota is
+                exhausted</label
+              >
+              <label
+                >Backup provider and payer<select name="backup">
+                  <option value="">No backup</option>
+                </select></label
+              >
+              <label
+                >Daily spending limit (A$)<input
+                  name="dailyCap"
+                  inputmode="decimal"
+                  placeholder="Enter a limit"
+                  required
+              /></label>
+              <button type="submit">Save AI review settings</button>
+            </form>
+            <p id="automation-spend" role="status"></p>
+            <div id="automation-activity"></div>
+          </section>
+          <section class="integration-section integration-panel" id="ai-shared-cap" hidden>
+            <h2>Shared AI spending limit</h2>
+            <p>
+              All shared API requests use this daily allowance, including manual prompts. Reservations use the
+              model cost you enter. Check your provider billing limits separately.
+            </p>
+            <form id="shared-cap-form" class="integration-form">
+              <label
+                >Shared daily limit (A$)<input
+                  name="dailyCap"
+                  inputmode="decimal"
+                  placeholder="Enter a limit"
+                  required /></label
+              ><button type="submit">Save shared limit</button>
+            </form>
+          </section>
           <section class="integration-section" id="cli-connections" aria-labelledby="cli-heading" hidden>
             <div class="integration-section-heading">
               <h2 id="cli-heading">AI command-line tools</h2>
@@ -91,6 +147,12 @@
               step="1"
               value="100"
               required
+          /></label>
+          <label
+            >Maximum estimated cost per request (A$, optional)<input
+              name="maxRequestCost"
+              inputmode="decimal"
+              placeholder="Enter a bound"
           /></label>
           <div class="integration-actions">
             <button type="submit">Save connection</button>

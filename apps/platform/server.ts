@@ -51,6 +51,7 @@ export async function gateway(pool: Pool, perform: Provisioner = provision) {
   const workspaces = await lifecycle(pool, perform, (id) => disconnect?.(id));
   const ready = async (id: string) => (await workspaces.state(id)) === 'running';
   disconnect = desktops(app, pool, origin, ready);
+  const review = registerConnections(app, pool, origin.origin, ready);
   if (process.env.VECTOR_WORKER_CONTROL === '1') {
     const control = permissionServer(async (id) => {
       const result = await pool.query(
@@ -59,7 +60,7 @@ export async function gateway(pool: Pool, perform: Provisioner = provision) {
         [id],
       );
       return result.rowCount === 1 && !disconnect.occupied(id);
-    });
+    }, review);
     app.addHook('onReady', async () => {
       control.listen(3101, '0.0.0.0');
       await once(control, 'listening');
@@ -76,7 +77,6 @@ export async function gateway(pool: Pool, perform: Provisioner = provision) {
       disconnect(undefined, req.headers.cookie);
   });
   await registerAuth(app, pool);
-  registerConnections(app, pool, origin.origin, ready);
   app.get('/healthz', async () => {
     await pool.query('SELECT 1');
     return { ok: true };
@@ -194,14 +194,12 @@ export async function gateway(pool: Pool, perform: Provisioner = provision) {
       try {
         return { id: body.id, ok: true, value: await estimateDeal(body.args, value.place) };
       } catch {
-        return reply
-          .code(400)
-          .send({
-            id: body.id,
-            ok: false,
-            error:
-              'Check your saved home and destination. Where map points are missing or identical, enter driving distances manually.',
-          });
+        return reply.code(400).send({
+          id: body.id,
+          ok: false,
+          error:
+            'Check your saved home and destination. Where map points are missing or identical, enter driving distances manually.',
+        });
       }
     }
     return reply.code(response.status).type('application/json').send(response.data);

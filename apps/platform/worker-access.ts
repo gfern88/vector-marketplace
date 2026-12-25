@@ -4,18 +4,44 @@ import { validId } from './lifecycle.ts';
 
 // This port is never published. Only the API on the matching private workspace
 // network gets an affirmative answer. It never receives cookies or DB credentials.
-export function permissionServer(allowed: (id: string) => Promise<boolean>) {
+export function permissionServer(
+  allowed: (id: string) => Promise<boolean>,
+  review?: (id: string, requestId: string, titles: string[]) => Promise<unknown>,
+) {
   return createServer(async (req, res) => {
     const id = req.url?.slice(1) || '';
     res.setHeader('Cache-Control', 'no-store');
     try {
       if (
-        req.method === 'GET' &&
+        (req.method === 'GET' || req.method === 'POST') &&
         validId(id) &&
         !req.headers.origin &&
         (await lookup('api-' + id, { family: 4 })).address === req.socket.remoteAddress &&
         (await allowed(id))
       ) {
+        if (req.method === 'POST') {
+          if (
+            !review ||
+            req.headers['content-type'] !== 'application/json' ||
+            !(Number(req.headers['content-length']) <= 16000)
+          )
+            throw Error();
+          const chunks: Buffer[] = [];
+          for await (const chunk of req) chunks.push(chunk);
+          const { requestId, titles } = JSON.parse(Buffer.concat(chunks).toString());
+          if (
+            typeof requestId !== 'string' ||
+            !validId(requestId) ||
+            !Array.isArray(titles) ||
+            !titles.length ||
+            titles.length > 10 ||
+            titles.some((t) => typeof t !== 'string' || t.length > 240)
+          )
+            throw Error();
+          const outcome = await review(id, requestId, titles);
+          res.writeHead(200, { 'content-type': 'application/json' }).end(JSON.stringify(outcome));
+          return;
+        }
         res.writeHead(204).end();
         return;
       }

@@ -57,8 +57,8 @@ This uses a disposable Compose project, generated test credentials and a synthet
 | Unattended worker | Explicit find-only searches in the multi-user deployment, tested with synthetic listings |
 | Australian location, time zone, local pickup and AUD travel costs | Integrated in both dashboards |
 | Trip allocation, sale costs and corrections | Integrated for single-unit stock |
-| Manual API and CLI prompts, Google and Outlook availability | [Multi-user deployment only](PLATFORM.md#provider-setup) |
-| Live Marketplace workflows and pickup scheduling | Pending |
+| Manual prompts, opt-in AI reviews, Google and Outlook availability and confirmed bookings | [Multi-user deployment only](PLATFORM.md#provider-setup) |
+| Live Marketplace verification and recurring pickup scheduling | Pending |
 | Live courier integrations | Deferred |
 
 The [implementation brief](LINUX-DOCKER-PLAN.md) describes the target release. Preserve the Mac build and its existing tests while introducing server ownership of jobs.

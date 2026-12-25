@@ -148,3 +148,20 @@
     padding-top: 32px;
   }
 }
+#ai-automation .integration-form label:has(input[type='checkbox']) {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  line-height: 1.5;
+}
+#ai-automation .integration-form input[type='checkbox'] {
+  width: auto;
+  accent-color: #75e3d8;
+  flex: 0 0 auto;
+}
+.automation-activity {
+  padding-left: 20px;
+  color: #b6cbd0;
+  line-height: 1.7;
+  overflow-wrap: anywhere;
+}

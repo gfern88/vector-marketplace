@@ -61,6 +61,22 @@ export function createApp({
         (query, area) => (area ? searchMarketplace(query, area) : Promise.resolve({ state: 'failed' })),
         permitted,
         au.area,
+        process.env.VECTOR_WORKSPACE
+          ? async (requestId, titles) => {
+              const response = await fetch(
+                'http://' + process.env.VECTOR_GATEWAY + ':3101/' + process.env.VECTOR_WORKSPACE,
+                {
+                  method: 'POST',
+                  headers: { 'Content-Type': 'application/json' },
+                  body: JSON.stringify({ requestId, titles }),
+                  redirect: 'error',
+                  signal: AbortSignal.timeout(75000),
+                },
+              );
+              if (!response.ok) throw Error('Review unavailable');
+              return response.json();
+            }
+          : undefined,
       )
     : undefined;
   app.addHook('onReady', async () => worker?.start());

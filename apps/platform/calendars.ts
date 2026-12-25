@@ -1,3 +1,4 @@
+import { booking, bookingDDL } from './bookings.ts';
 import { createHash, randomBytes } from 'node:crypto';
 import type { Pool } from 'pg';
 
@@ -40,11 +41,25 @@ function credentials(p: Provider) {
   if (!c.client || !c.secret) throw Error('Provider not configured');
   return { client_id: c.client, client_secret: c.secret };
 }
-async function exchange(p: Provider, fields: Record<string, string>) {
+const writeScope = (p: Provider) =>
+  p === 'google' ? 'https://www.googleapis.com/auth/calendar.events' : 'Calendars.ReadWrite';
+const grant = (p: Provider, write: boolean) =>
+  write
+    ? p === 'google'
+      ? cfg(p).scope + ' ' + writeScope(p)
+      : writeScope(p) + ' offline_access'
+    : cfg(p).scope;
+async function exchange(p: Provider, fields: Record<string, string>, write = false) {
   const c = cfg(p);
   const body = new URLSearchParams({ ...credentials(p), ...fields });
-  if (p === 'microsoft') body.set('scope', c.scope);
+  if (p === 'microsoft') body.set('scope', grant(p, write));
   const data = await fetchJson(c.token, { method: 'POST', body });
+  if (
+    write &&
+    typeof data.scope === 'string' &&
+    !data.scope.toLowerCase().split(' ').includes(writeScope(p).toLowerCase())
+  )
+    throw Error('Write permission not granted');
   const expires = Number(data.expires_in);
   if (
     typeof data.access_token !== 'string' ||
@@ -54,6 +69,7 @@ async function exchange(p: Provider, fields: Record<string, string>) {
   )
     throw Error('Invalid token response');
   return {
+    write,
     access: data.access_token,
     refresh: typeof data.refresh_token === 'string' ? data.refresh_token : fields.refresh_token,
     expires: Date.now() + expires * 1000,
@@ -91,7 +107,7 @@ export function calendars(pool: Pool, seal: Sealer, open: Opener, origin: string
  user_id uuid NOT NULL REFERENCES users(id) ON DELETE CASCADE,
  provider text NOT NULL CHECK(provider IN ('google','microsoft')),
  tokens text, state_hash text, verifier text, state_expires timestamptz,
- generation uuid NOT NULL DEFAULT gen_random_uuid(), PRIMARY KEY(user_id,provider))`,
+ generation uuid NOT NULL DEFAULT gen_random_uuid(), PRIMARY KEY(user_id,provider)); ${bookingDDL}`,
       )
       .then(() => {})
       .catch((e) => {
@@ -101,18 +117,41 @@ export function calendars(pool: Pool, seal: Sealer, open: Opener, origin: string
     const scope = (p: Provider) => 'calendar:' + user.id + ':' + p;
     if (args.action === 'status') {
       const r = await pool.query(
-        'SELECT provider FROM calendar_connections WHERE user_id=$1 AND tokens IS NOT NULL',
+        'SELECT provider,write_enabled FROM calendar_connections WHERE user_id=$1 AND tokens IS NOT NULL',
         [user.id],
       );
       return {
         providers: providers.map((provider) => ({
           provider,
           configured: !!cfg(provider).client && !!cfg(provider).secret,
+          writeEnabled: r.rows.some((row) => row.provider === provider && row.write_enabled),
           connected: r.rows.some((row) => row.provider === provider),
         })),
       };
     }
-    if (args.action === 'availability') {
+
+    async function accessFor(p: Provider, row: { generation: string; tokens: string }) {
+      const data = JSON.parse(open(scope(p), row.tokens));
+      if (!data.access || !Number.isFinite(data.expires)) throw Error('Calendar unavailable');
+      let access = data.access;
+      if (data.expires <= Date.now() + 60000) {
+        if (!data.refresh) throw Error('Reconnect calendar');
+        const next = await exchange(
+          p,
+          { grant_type: 'refresh_token', refresh_token: data.refresh },
+          data.write === true,
+        );
+        const updated = await pool.query(
+          'UPDATE calendar_connections SET tokens=$3 WHERE user_id=$1 AND provider=$2 AND generation=$4 AND tokens=$5',
+          [user.id, p, seal(scope(p), JSON.stringify(next)), row.generation, row.tokens],
+        );
+        if (!updated.rowCount) throw Error('Connection changed');
+        access = next.access;
+      }
+
+      return access as string;
+    }
+    async function availability(args: Record<string, unknown>) {
       const start = instant(args.start),
         end = instant(args.end);
       const minutes = (value: unknown) => {
@@ -130,19 +169,7 @@ export function calendars(pool: Pool, seal: Sealer, open: Opener, origin: string
       const results = [];
       for (const row of rows.rows) {
         const p = row.provider as Provider;
-        const data = JSON.parse(open(scope(p), row.tokens));
-        if (!data.access || !Number.isFinite(data.expires)) throw Error('Calendar unavailable');
-        let access = data.access;
-        if (data.expires <= Date.now() + 60000) {
-          if (!data.refresh) throw Error('Reconnect calendar');
-          const next = await exchange(p, { grant_type: 'refresh_token', refresh_token: data.refresh });
-          const updated = await pool.query(
-            'UPDATE calendar_connections SET tokens=$3 WHERE user_id=$1 AND provider=$2 AND generation=$4 AND tokens=$5',
-            [user.id, p, seal(scope(p), JSON.stringify(next)), row.generation, row.tokens],
-          );
-          if (!updated.rowCount) throw Error('Connection changed');
-          access = next.access;
-        }
+        const access = await accessFor(p, row);
         results.push({ provider: p, available: await free(p, access, from, to) });
       }
       const check = await pool.query(
@@ -154,7 +181,35 @@ export function calendars(pool: Pool, seal: Sealer, open: Opener, origin: string
         check.rows.some((v, i) => v.generation !== rows.rows[i].generation)
       )
         throw Error('Connection changed');
-      return { available: results.length > 0 && results.every((x) => x.available), providers: results };
+      const conflicts = await pool.query(
+        "SELECT 1 FROM pickup_bookings WHERE user_id=$1 AND status!='cancelled' AND from_at<$3 AND to_at>$2 LIMIT 1",
+        [user.id, from, to],
+      );
+      return {
+        available: !conflicts.rowCount && results.length > 0 && results.every((x) => x.available),
+        providers: results,
+      };
+    }
+    if (args.action === 'availability') return availability(args);
+    if (typeof args.action === 'string' && args.action.startsWith('booking_')) {
+      return booking(
+        pool,
+        user.id,
+        args,
+        seal,
+        open,
+        async (slot) => (await availability(slot)).available,
+        async (provider) => {
+          const {
+            rows: [row],
+          } = await pool.query(
+            'SELECT tokens,generation FROM calendar_connections WHERE user_id=$1 AND provider=$2 AND write_enabled AND tokens IS NOT NULL',
+            [user.id, provider],
+          );
+          if (!row) throw Error('Write access required');
+          return { access: await accessFor(provider, row), generation: row.generation };
+        },
+      );
     }
     const p = args.provider as Provider;
     if (!providers.includes(p)) throw Error('Invalid calendar');
@@ -165,7 +220,15 @@ export function calendars(pool: Pool, seal: Sealer, open: Opener, origin: string
     const c = cfg(p),
       redirect_uri = callbackUrl(origin, p);
     const hash = (s: string) => createHash('sha256').update(s).digest('base64url');
-    if (args.action === 'connect') {
+    const upgrade = args.action === 'calendar_booking_enable';
+    if (upgrade && args.enabled === false) {
+      await pool.query(
+        'UPDATE calendar_connections SET write_enabled=false,pending_write=false,generation=gen_random_uuid(),state_hash=NULL,verifier=NULL,state_expires=NULL WHERE user_id=$1 AND provider=$2',
+        [user.id, p],
+      );
+      return { provider: p, writeEnabled: false };
+    }
+    if (args.action === 'connect' || (upgrade && args.enabled === true)) {
       const state = randomBytes(32).toString('base64url'),
         verifier = randomBytes(48).toString('base64url');
       const url = new URL(c.auth);
@@ -173,7 +236,7 @@ export function calendars(pool: Pool, seal: Sealer, open: Opener, origin: string
         client_id: credentials(p).client_id,
         redirect_uri,
         response_type: 'code',
-        scope: c.scope,
+        scope: grant(p, upgrade),
         state,
         code_challenge: hash(verifier),
         code_challenge_method: 'S256',
@@ -183,10 +246,10 @@ export function calendars(pool: Pool, seal: Sealer, open: Opener, origin: string
         url.searchParams.set('prompt', 'consent');
       }
       await pool.query(
-        `INSERT INTO calendar_connections(user_id,provider,state_hash,verifier,state_expires)
- VALUES ($1,$2,$3,$4,now()+interval '10 minutes') ON CONFLICT(user_id,provider) DO UPDATE SET
- generation=gen_random_uuid(),state_hash=EXCLUDED.state_hash,verifier=EXCLUDED.verifier,state_expires=EXCLUDED.state_expires`,
-        [user.id, p, hash(state), seal(scope(p) + ':pkce', verifier)],
+        `INSERT INTO calendar_connections(user_id,provider,state_hash,verifier,state_expires,pending_write)
+ VALUES ($1,$2,$3,$4,now()+interval '10 minutes',$5) ON CONFLICT(user_id,provider) DO UPDATE SET
+ pending_write=EXCLUDED.pending_write,generation=gen_random_uuid(),state_hash=EXCLUDED.state_hash,verifier=EXCLUDED.verifier,state_expires=EXCLUDED.state_expires`,
+        [user.id, p, hash(state), seal(scope(p) + ':pkce', verifier), upgrade],
       );
       return { provider: p, authorizationUrl: url.href, state };
     }
@@ -197,18 +260,22 @@ export function calendars(pool: Pool, seal: Sealer, open: Opener, origin: string
       const {
         rows: [pending],
       } = await pool.query(
-        `UPDATE calendar_connections SET state_hash=NULL,state_expires=NULL WHERE user_id=$1 AND provider=$2 AND state_hash=$3 AND state_expires>now() RETURNING verifier,generation`,
+        `UPDATE calendar_connections SET state_hash=NULL,state_expires=NULL WHERE user_id=$1 AND provider=$2 AND state_hash=$3 AND state_expires>now() RETURNING verifier,generation,pending_write`,
         [user.id, p, hash(state)],
       );
       if (!pending) throw Error('Invalid state');
-      const tokens = await exchange(p, {
-        grant_type: 'authorization_code',
-        code,
-        redirect_uri,
-        code_verifier: open(scope(p) + ':pkce', pending.verifier),
-      });
+      const tokens = await exchange(
+        p,
+        {
+          grant_type: 'authorization_code',
+          code,
+          redirect_uri,
+          code_verifier: open(scope(p) + ':pkce', pending.verifier),
+        },
+        pending.pending_write,
+      );
       const result = await pool.query(
-        'UPDATE calendar_connections SET tokens=$3,verifier=NULL,generation=gen_random_uuid() WHERE user_id=$1 AND provider=$2 AND generation=$4',
+        'UPDATE calendar_connections SET tokens=$3,write_enabled=pending_write,pending_write=false,verifier=NULL,generation=gen_random_uuid() WHERE user_id=$1 AND provider=$2 AND generation=$4',
         [user.id, p, seal(scope(p), JSON.stringify(tokens)), pending.generation],
       );
       if (!result.rowCount) throw Error('Connection changed');

@@ -10,6 +10,7 @@ type Job = {
   state: 'queued' | 'running' | 'completed' | 'failed' | 'cancelled';
   dueAt: number;
   items: string;
+  review: string | null;
   area: string | null;
 };
 
@@ -49,6 +50,7 @@ export function createWorker(
   execute: (query: string, area: Area | null) => Promise<Result>,
   permitted: () => Promise<boolean>,
   area?: () => Area | null,
+  review?: (requestId: string, titles: string[]) => Promise<unknown>,
 ) {
   db.exec(`
     CREATE TABLE IF NOT EXISTS search_worker_control (
@@ -81,17 +83,29 @@ export function createWorker(
   ) {
     db.exec('ALTER TABLE search_worker_jobs ADD COLUMN area TEXT');
   }
+  if (
+    !db
+      .prepare('PRAGMA table_info(search_worker_jobs)')
+      .all()
+      .some((c) => c.name === 'review')
+  ) {
+    db.exec('ALTER TABLE search_worker_jobs ADD COLUMN review TEXT');
+  }
+  // Never re-run a browser search or resubmit a charge on ambiguous shutdown.
+  db.prepare(
+    "UPDATE search_worker_jobs SET review=? WHERE state='completed' AND review IS NOT NULL AND json_extract(review,'$.status') IN ('pending','running')",
+  ).run(JSON.stringify({ status: 'paused', reason: 'dispatch_uncertain' }));
   const control = db.prepare('SELECT paused,reason FROM search_worker_control WHERE singleton=1');
   const updateControl = db.prepare('UPDATE search_worker_control SET paused=?,reason=? WHERE singleton=1');
   const readJobs = db.prepare(
-    `SELECT id,query,state,due_at AS dueAt,items,area FROM search_worker_jobs
+    `SELECT id,query,state,due_at AS dueAt,items,area,review FROM search_worker_jobs
      WHERE state IN ('queued','running') OR rowid IN (
        SELECT rowid FROM search_worker_jobs WHERE state NOT IN ('queued','running') ORDER BY rowid DESC LIMIT 50
      ) ORDER BY rowid`,
   );
   const insert = db.prepare(`
-    INSERT INTO search_worker_jobs(id,query,query_key,state,due_at,area)
-    VALUES (?,?,?,'queued',?,?) ON CONFLICT DO NOTHING
+    INSERT INTO search_worker_jobs(id,query,query_key,state,due_at,area,review)
+    VALUES (?,?,?,'queued',?,?,?) ON CONFLICT DO NOTHING
   `);
   const cancel = db.prepare(
     "UPDATE search_worker_jobs SET state='cancelled' WHERE id=? AND state IN ('queued','running')",
@@ -101,7 +115,7 @@ export function createWorker(
     WHERE id = (SELECT id FROM search_worker_jobs WHERE state='queued' AND due_at<=? ORDER BY due_at,rowid LIMIT 1)
       AND NOT EXISTS (SELECT 1 FROM search_worker_jobs WHERE state='running')
       AND (SELECT paused FROM search_worker_control WHERE singleton=1)=0
-    RETURNING id,query,area
+    RETURNING id,query,area,review
   `);
   const due = db.prepare("SELECT 1 FROM search_worker_jobs WHERE state='queued' AND due_at<=? LIMIT 1");
   const saveResult = db.prepare(
@@ -115,6 +129,7 @@ export function createWorker(
     const { paused, reason } = control.get() as { paused: number; reason: string };
     const jobs = (readJobs.all() as Job[]).map((job) => ({
       ...job,
+      ...(job.review ? { review: JSON.parse(job.review) } : {}),
       area: job.area ? (JSON.parse(job.area) as Area) : null,
       items: JSON.parse(job.items) as Item[],
     }));
@@ -142,6 +157,7 @@ export function createWorker(
           query.toLowerCase(),
           Date.now() + delay * 60_000,
           area ? JSON.stringify(area()) : null,
+          input.review === true && review ? JSON.stringify({ status: 'pending' }) : null,
         );
         break;
       }
@@ -170,21 +186,21 @@ export function createWorker(
       .catch(() => false);
     if (closed || control.get()?.paused || !due.get(Date.now())) return;
     if (!allowed) return;
-    const job = claim.get(Date.now()) as { id: string; query: string; area: string | null } | undefined;
+    const job = claim.get(Date.now()) as
+      | { id: string; query: string; area: string | null; review: string | null }
+      | undefined;
     if (!job) return;
     const result = await Promise.resolve()
       .then(() => execute(job.query, job.area ? JSON.parse(job.area) : null))
       .catch((): Result => ({ state: 'failed' }));
+    const items = searchItems(result.items);
+    let analyse = false;
     const finished = result.state === 'completed' || result.state === 'failed';
     const next = result.state === 'offline' ? Date.now() + retryDelay : Date.now();
     db.exec('BEGIN IMMEDIATE');
     try {
-      const saved = saveResult.run(
-        finished ? result.state : 'queued',
-        next,
-        JSON.stringify(searchItems(result.items)),
-        job.id,
-      );
+      const saved = saveResult.run(finished ? result.state : 'queued', next, JSON.stringify(items), job.id);
+      analyse = Boolean(saved.changes && result.state === 'completed' && job.review && review);
       if ((result.state === 'challenge' || result.state === 'location') && control.get()?.reason !== 'manual')
         updateControl.run(1, result.state);
       else if (saved.changes && !control.get()?.paused)
@@ -193,6 +209,30 @@ export function createWorker(
     } catch (error) {
       db.exec('ROLLBACK');
       throw error;
+    }
+    if (analyse && review) {
+      const update = db.prepare("UPDATE search_worker_jobs SET review=? WHERE id=? AND state='completed'");
+      if (!items.length || closed || control.get()?.paused) {
+        update.run(
+          JSON.stringify({ status: 'paused', reason: items.length ? 'worker_paused' : 'no_listings' }),
+          job.id,
+        );
+        return;
+      }
+      update.run(JSON.stringify({ status: 'running' }), job.id);
+      // Browser control can resume while an already dispatched AI request finishes.
+      const task = Promise.resolve()
+        .then(() =>
+          review(
+            job.id,
+            items.slice(0, 10).map((item) => item.title),
+          ),
+        )
+        .catch(() => ({ status: 'paused', reason: 'dispatch_uncertain' }))
+        .then((outcome) => {
+          if (!closed) update.run(JSON.stringify(outcome), job.id);
+        });
+      task.catch(() => console.warn('Unable to record AI review.'));
     }
   }
 

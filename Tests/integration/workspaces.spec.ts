@@ -91,6 +91,19 @@ test('two isolated workspaces, live desktop revocation and persistent inventory'
     const own = await status(a, first.id);
     expect(own[0].model).toBe('fixture-model');
     expect(JSON.stringify(own)).not.toContain(credential.apiKey);
+    expect(
+      (
+        await post(
+          a,
+          'connections/ai',
+          { action: 'automaticPrompt', requestId: randomUUID(), prompt: 'blocked' },
+          first.id,
+        )
+      ).status(),
+    ).toBe(403);
+    expect(
+      (await post(a, 'connections/ai', { action: 'saveSharedCap', dailyCapCents: 9 }, first.id)).ok(),
+    ).toBeFalsy();
     const panel = a;
     await panel.goto(base + '/account/integrations.html');
     await expect(panel.locator('#cli-cards .integration-badge')).toHaveText(['Unavailable', 'Unavailable'], {
@@ -99,6 +112,13 @@ test('two isolated workspaces, live desktop revocation and persistent inventory'
     await expect(panel.locator('#calendars')).toContainText('Google Calendar');
     await expect(panel.locator('#calendars')).toContainText('Microsoft Outlook');
     await expect(panel.locator('#api-connections input[name=model]').first()).toHaveValue('fixture-model');
+    const automation = panel.locator('#automation-form');
+    await expect(automation.locator('[name=enabled]')).not.toBeChecked();
+    await automation.locator('[name=primary]').selectOption('openai:personal');
+    await automation.locator('[name=dailyCap]').fill('1.25');
+    await automation.locator('[name=enabled]').check();
+    await automation.getByRole('button').click();
+    await expect(panel.locator('#integration-status')).toContainText('AI review settings saved');
     await panel.setViewportSize({ width: 390, height: 844 });
     expect(await panel.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
     await panel.screenshot({ path: 'build/integrations-mobile.png', fullPage: true });
@@ -203,6 +223,8 @@ test('two isolated workspaces, live desktop revocation and persistent inventory'
         await expect(dialog).toBeVisible();
         await dialog.locator('[name=query]').fill('Synthetic desk');
         await dialog.locator('[name=consent]').check();
+        await expect(dialog.locator('[name=review]')).not.toBeChecked();
+        await dialog.locator('[name=review]').check();
         await a.screenshot({ path: 'build/worker-mobile.png' });
         expect(await dialog.evaluate((el) => el.scrollWidth <= el.clientWidth)).toBeTruthy();
         await dialog.getByRole('button', { name: 'Queue search' }).click();
@@ -212,6 +234,9 @@ test('two isolated workspaces, live desktop revocation and persistent inventory'
         await admin.goto('about:blank');
         fixture.stdin.end('finish');
         await expect.poll(async () => (await queue(a, first.id)).jobs[0]?.state).toBe('completed');
+        await expect
+          .poll(async () => (await queue(a, first.id)).jobs[0]?.review?.reason)
+          .toBe('connection_missing');
         expect((await queue(b, second.id)).jobs).toEqual([]);
         await a.setViewportSize({ width: 1280, height: 800 });
         await a.goto(base + '/');
