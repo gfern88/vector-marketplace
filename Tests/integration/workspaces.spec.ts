@@ -400,7 +400,10 @@ test('two isolated workspaces, live desktop revocation and persistent inventory'
       expect((await queue(a, first.id)).jobs.at(-1).items[0].title).toBe('Fixture desk result');
     expect((await worker(a, first.id, { action: 'resume' })).ok()).toBeTruthy();
     await a.goto(base + '/desktop/');
-    await expect(a.locator('#status')).toHaveText('Connected to Chromium', { timeout: 15000 });
+    // After resume, the gateway allows 45s to drain worker activity before the 15s desktop handshake.
+    await expect(a.locator('#status')).toHaveText('Connected to Chromium', { timeout: 45_000 + 15_000 });
+    expect((await queue(a, first.id)).reason).toBe('manual');
+    await expect(a.locator('canvas').first()).toBeVisible();
     expect((await post(a, 'auth/logout')).status()).toBe(200);
     await expect(a.locator('#status')).toHaveText('Disconnected', { timeout: 8000 });
   } finally {

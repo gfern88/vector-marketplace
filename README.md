@@ -75,7 +75,9 @@ This repository starts with a clean source history. It excludes development sess
 
 ## Testing and limitations
 
-The JavaScript suite covers simulated native/browser/AI flows, conversation identity, reply deduplication, spending rules, connection recovery, and UI state. Passing those tests does not prove a Facebook message was delivered. [TESTING.md](TESTING.md) describes the checks and a tester checklist. GitHub Actions runs the suite, builds a macOS app from source, and checks native persistence in an isolated workspace.
+The JavaScript suite covers simulated native/browser/AI flows, conversation identity, reply deduplication, spending rules, connection recovery, and UI state. Passing those tests does not prove a Facebook message was delivered. [TESTING.md](TESTING.md) describes the checks and a tester checklist.
+
+GitHub Actions runs the Linux Docker and recovery checks on pushes and pull requests. To include the macOS build and native persistence test, open **Actions → Build and test → Run workflow** and select **Also build and test the macOS preview**.
 
 ## Project layout
 

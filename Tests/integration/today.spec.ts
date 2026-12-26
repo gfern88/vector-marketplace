@@ -22,9 +22,14 @@ test('Today reconciles the trip estimate and saves a separate local pickup plan'
   await expect(page.getByRole('heading', { name: 'Today' })).toBeVisible();
   await button('Location & costs').click();
   const prefs = page.locator('#au-settings');
+  // The saved manual locality can re-check this box and disable search during startup.
+  await expect(prefs).toHaveJSProperty('inert', false);
   await prefs.locator('[name=custom]').uncheck();
+  await expect(prefs.locator('[name=homeSearch]')).toBeEditable();
   await prefs.locator('[name=homeSearch]').fill('Perth WA 6000');
   await prefs.locator('[name=home]').selectOption({ label: 'Perth, WA 6000' });
+  await expect(prefs.locator('[name=timezone]')).toHaveValue('Australia/Perth');
+  await prefs.locator('[name=radius]').fill('30');
   await prefs.locator('[name=pickup]').check();
   await prefs.locator('button[type=submit]').click();
   await expect(prefs.locator('[data-saved]')).toContainText('Saved');
@@ -42,6 +47,7 @@ test('Today reconciles the trip estimate and saves a separate local pickup plan'
   if (!(await hero.innerText()).includes(item)) await task('Review pickup costs').click();
   await button('Calculate travel').click();
   const deal = page.locator('#au-estimate');
+  await expect(deal).toHaveJSProperty('inert', false);
   await deal.locator('[name=method]').selectOption('petrol');
   for (const [name, value] of Object.entries({
     resale: 360,

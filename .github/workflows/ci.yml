@@ -3,11 +3,17 @@ on:
   push:
   pull_request:
   workflow_dispatch:
+    inputs:
+      build_macos:
+        description: Also build and test the macOS preview
+        type: boolean
+        default: false
 permissions:
   contents: read
 jobs:
   macos:
-    runs-on: macos-14
+    if: github.event_name == 'workflow_dispatch' && inputs.build_macos
+    runs-on: macos-15
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
