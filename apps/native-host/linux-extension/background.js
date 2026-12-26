@@ -162,13 +162,81 @@ function readCards(expected, area) {
       .slice(0, 160);
     if (!title || !a.getClientRects().length) continue;
     seen.add(href[1]);
-    items.push({ title, url: 'https://www.facebook.com/marketplace/item/' + href[1] + '/' });
+    const price = lines
+      .map((x) => x.trim().replaceAll(',', ''))
+      .find((x) => /^(?:A?\$\d+(?:\.\d{1,2})?|Free)$/i.test(x));
+    const priceCents = price
+      ? Math.round(Number(price.replace(/^A?\$/i, '').replace(/^free$/i, '0')) * 100)
+      : null;
+    const description = lines
+      .map((x) => x.trim())
+      .filter((line) => line && line !== title && line.replaceAll(',', '') !== price)
+      .join(' · ')
+      .replace(/https?:\/\/\S+/gi, '')
+      .slice(0, 360);
+    items.push({
+      title,
+      ...(description ? { description } : {}),
+      ...(priceCents != null ? { priceCents } : {}),
+      url: 'https://www.facebook.com/marketplace/item/' + href[1] + '/',
+    });
     if (items.length >= 50) break;
   }
 
   if (items.length || /no results found|no listings found/i.test(document.body?.innerText || ''))
     return { state: 'completed', items };
   return { state: 'waiting' };
+}
+
+// Recheck the active document. Only thumbnail pixels from visible listing cards
+// leave Chromium. Never relay source URLs, query parameters or browser credentials.
+async function readPhotos(expected, urls) {
+  if (
+    location.href !== expected ||
+    document.querySelector('input[type=password],input[autocomplete="one-time-code"]')
+  )
+    return [];
+  const links = [...document.querySelectorAll('a[href*="/marketplace/item/"]')];
+  return Promise.all(
+    urls.map(async (url) => {
+      const link = links.find(
+        (a) => a.href.split(/[?#]/)[0].replace(/\/?$/, '/') === url && a.getClientRects().length,
+      );
+      const image = link?.querySelector('img');
+      if (!image?.naturalWidth || !image.getClientRects().length) return null;
+      function encode(img) {
+        const canvas = document.createElement('canvas');
+        const scale = Math.min(1, 384 / Math.max(img.naturalWidth, img.naturalHeight));
+        canvas.width = Math.max(1, Math.round(img.naturalWidth * scale));
+        canvas.height = Math.max(1, Math.round(img.naturalHeight * scale));
+        canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
+        const data = canvas.toDataURL('image/jpeg', 0.72);
+        return data.length <= 85000 ? data : null;
+      }
+      try {
+        return encode(image);
+      } catch {}
+      try {
+        const src = new URL(image.currentSrc || image.src);
+        if (
+          src.protocol !== 'https:' ||
+          !src.hostname.endsWith('.fbcdn.net') ||
+          src.username ||
+          src.password ||
+          src.port
+        )
+          return null;
+        const copy = new Image();
+        copy.crossOrigin = 'anonymous';
+        copy.referrerPolicy = 'no-referrer';
+        copy.src = src.href;
+        await Promise.race([copy.decode(), new Promise((_, reject) => setTimeout(reject, 2500))]);
+        return encode(copy);
+      } catch {
+        return null;
+      }
+    }),
+  );
 }
 
 async function dispatch(m) {
@@ -229,6 +297,20 @@ async function dispatch(m) {
       if (read?.result?.state === 'location') {
         mismatch = true;
         continue;
+      }
+      if (read?.result?.state === 'completed' && m.args.enhanced === true && read.result.items?.length) {
+        const selected = read.result.items.slice(0, 3);
+        const [images] = await chrome.scripting
+          .executeScript({
+            target: { tabId: id },
+            func: readPhotos,
+            args: [expected, selected.map((x) => x.url)],
+          })
+          .catch(() => []);
+        if (!connected()) return { state: 'offline' };
+        selected.forEach((item, index) => {
+          if (images?.result?.[index]) item.photo = images.result[index];
+        });
       }
       if (read?.result?.state && read.result.state !== 'waiting') return read.result;
     }

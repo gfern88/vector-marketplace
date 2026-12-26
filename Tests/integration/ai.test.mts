@@ -372,3 +372,98 @@ test(
     }
   },
 );
+
+test(
+  'custom connections bind keys to the URL and use the selected protocol for manual and automatic requests',
+  { skip: !testDatabase },
+  async () => {
+    const f = await automationFixture();
+    const calls: string[] = [];
+    const root = 'https://models.example.invalid/api/v1';
+    const preset = {
+      ...saveConnection(primary, 5),
+      protocol: 'chat',
+      baseUrl: root + '/chat/completions',
+      model: 'org/model:latest',
+    };
+    const conn = aiConnections(f.pool, f.seal, f.open, async (target, init) => {
+      calls.push(String(target));
+      assert.equal(init?.redirect, 'error');
+      assert.equal(new Headers(init?.headers).get('authorization'), 'Bearer ' + preset.apiKey);
+      if (init?.method === 'GET')
+        return Response.json({
+          data: [{ id: preset.model }, { id: preset.model }, { id: preset.apiKey }, { id: '<bad>' }],
+        });
+      assert.equal(JSON.parse(String(init?.body)).model, preset.model);
+      return Response.json({ choices: [{ message: { content: 'Custom reply' } }] });
+    });
+    try {
+      assert.deepEqual(await conn(f.first, { ...preset, action: 'test' }), { count: 1, listed: true });
+      await conn(f.first, preset);
+      const saved = { ...preset, action: 'models', apiKey: '' };
+      assert.deepEqual(await conn(f.first, saved), { models: [preset.model] });
+      await assert.rejects(
+        conn(f.first, { ...saved, baseUrl: 'https://different.example.invalid/v1' }),
+        /original URL/,
+      );
+      await assert.rejects(conn(f.other, saved), /original URL/);
+      await assert.rejects(conn(f.first, { ...saved, source: 'shared' }), /admins/);
+      await conn(f.first, { ...saved, action: 'save' });
+      assert.deepEqual(await conn(f.first, { ...primary, action: 'prompt', prompt: 'hello' }), {
+        ...primary,
+        text: 'Custom reply',
+        model: preset.model,
+      });
+      await conn(f.first, { ...config, backup: null, fallbackEnabled: false });
+      const auto = (await conn(f.first, automaticPrompt())) as { text: string };
+      assert.equal(auto.text, 'Custom reply');
+      assert.deepEqual(
+        calls,
+        ['/models', '/models', '/chat/completions', '/chat/completions'].map((p) => root + p),
+      );
+    } finally {
+      await f.stop();
+    }
+  },
+);
+
+test(
+  'photo blocks use the selected API format and preserve automated billing and deduplication',
+  { skip: !testDatabase },
+  async () => {
+    const f = await automationFixture(),
+      photos = ['data:image/jpeg;base64,/9j/abcd'];
+    const bodies: any[] = [];
+    const conn = aiConnections(f.pool, f.seal, f.open, async (target, init) => {
+      bodies.push(JSON.parse(String(init?.body)));
+      if (String(target).endsWith('/chat/completions'))
+        return Response.json({ choices: [{ message: { content: 'analysis' } }] });
+      return providerSuccess(String(target));
+    });
+    try {
+      await conn(f.first, saveConnection(primary, 5));
+      await conn(f.first, { ...config, backup: null, fallbackEnabled: false });
+      const job = { ...automaticPrompt(), photos };
+      await conn(f.first, job);
+      await conn(f.first, job);
+      assert.equal(bodies.length, 1);
+      assert.equal(bodies[0].input[0].content[1].image_url, photos[0]);
+      await conn(f.first, { ...saveConnection(primary, 5), protocol: 'chat' });
+      await conn(f.first, { ...primary, action: 'prompt', prompt: 'check', photos });
+      assert.equal(bodies[1].messages[0].content[1].image_url.url, photos[0]);
+      await conn(f.first, saveConnection(backup, 5));
+      await conn(f.first, { ...backup, action: 'prompt', prompt: 'check', photos });
+      assert.equal(bodies[2].messages[0].content[1].source.data, '/9j/abcd');
+      await assert.rejects(
+        conn(f.first, {
+          ...backup,
+          action: 'prompt',
+          prompt: 'check',
+          photos: ['https://other.invalid/image'],
+        }),
+      );
+    } finally {
+      await f.stop();
+    }
+  },
+);

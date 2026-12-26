@@ -12,6 +12,7 @@ _TRANSIENT = (
     "invitations",
     "auth_rate_limits",
     "api_ai_connections",
+    "push_devices", "push_identity", "claude_cli_connections",
     "calendar_connections",
 )
 _DB = ("--no-password", "-U", "vector", "-d", "vector")

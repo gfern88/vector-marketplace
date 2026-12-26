@@ -58,23 +58,35 @@ export function createApp({
   const worker = permitted
     ? createWorker(
         workspace.database,
-        (query, area) => (area ? searchMarketplace(query, area) : Promise.resolve({ state: 'failed' })),
+        (query, area, enhanced) =>
+          area ? searchMarketplace(query, area, enhanced) : Promise.resolve({ state: 'failed' }),
         permitted,
         au.area,
         process.env.VECTOR_WORKSPACE
-          ? async (requestId, titles) => {
+          ? async (requestId, titles, details) => {
               const response = await fetch(
                 'http://' + process.env.VECTOR_GATEWAY + ':3101/' + process.env.VECTOR_WORKSPACE,
                 {
                   method: 'POST',
                   headers: { 'Content-Type': 'application/json' },
-                  body: JSON.stringify({ requestId, titles }),
+                  body: JSON.stringify({ requestId, titles, details }),
                   redirect: 'error',
                   signal: AbortSignal.timeout(75000),
                 },
               );
               if (!response.ok) throw Error('Review unavailable');
               return response.json();
+            }
+          : undefined,
+        process.env.VECTOR_WORKSPACE
+          ? async (alert) => {
+              await fetch('http://' + process.env.VECTOR_GATEWAY + ':3101/' + process.env.VECTOR_WORKSPACE, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ alert }),
+                redirect: 'error',
+                signal: AbortSignal.timeout(15000),
+              });
             }
           : undefined,
       )
@@ -154,7 +166,11 @@ export function createApp({
         try {
           return result({ ...worker.command(args), ...au.status() });
         } catch {
-          return invalid('Check the search, permission and delay before trying again.');
+          return invalid(
+            args.repeatMinutes
+              ? 'Check the start time, recurring permission and duplicate schedules.'
+              : 'Check the search, permission and delay before trying again.',
+          );
         }
       }
       case 'load': {

@@ -341,3 +341,41 @@
     gap: 4px 12px;
   }
 }
+.integrations [hidden] {
+  display: none !important;
+}
+.integration-form small,
+[data-feedback],
+[data-device] {
+  color: var(--muted);
+  font-size: 15px;
+  line-height: 1.4;
+}
+.integration-form small:empty,
+[data-feedback]:empty {
+  display: none;
+}
+.integration-form [data-result]:not(:empty),
+[data-feedback]:not(:empty) {
+  padding: 10px 12px;
+  background: var(--surface);
+  border-radius: 8px;
+}
+.integrations [data-error='true'] {
+  color: #942c28;
+}
+[data-device] [data-code] {
+  font-size: 24px;
+  letter-spacing: 0.06em;
+  color: var(--ink);
+}
+[data-device] a {
+  align-self: center;
+  padding: 10px 0;
+  color: var(--plum);
+  font-weight: 600;
+}
+.integration-panel :is(select, option, small) {
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}

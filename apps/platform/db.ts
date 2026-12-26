@@ -58,9 +58,11 @@ export async function openDatabase(): Promise<Pool> {
   if (!connectionString) throw new Error('DATABASE_URL is required.');
   const pool = new pg.Pool({ connectionString, connectionTimeoutMillis: 5_000 });
   // An idle connection can drop while another request still uses the pool.
-  pool.on('error', () => { console.error('An idle platform database connection closed unexpectedly.'); });
+  pool.on('error', () => {
+    console.error('An idle platform database connection closed unexpectedly.');
+  });
   try {
-    await inTransaction(pool, async client => {
+    await inTransaction(pool, async (client) => {
       await client.query('SELECT pg_advisory_xact_lock(20261224, 1)');
       await client.query('CREATE TABLE IF NOT EXISTS platform_migrations (version integer PRIMARY KEY)');
       const version = await client.query('SELECT version FROM platform_migrations WHERE version = 1');
@@ -68,6 +70,9 @@ export async function openDatabase(): Promise<Pool> {
         await client.query(authSchema);
         await client.query('INSERT INTO platform_migrations(version) VALUES (1)');
       }
+      await client.query(`CREATE TABLE IF NOT EXISTS claude_cli_connections (
+        user_id uuid PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE, ciphertext text NOT NULL
+      )`);
     });
     return pool;
   } catch (error) {
