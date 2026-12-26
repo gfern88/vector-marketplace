@@ -1,6 +1,7 @@
 import { test, expect } from '@playwright/test';
 
 const base = process.env.VECTOR_UI_URL || 'http://127.0.0.1:3052';
+test.use({ actionTimeout: 8000 });
 
 test('Today reconciles the trip estimate and saves a separate local pickup plan', async ({ page }) => {
   const item = 'Day desk ' + Date.now();
@@ -10,14 +11,20 @@ test('Today reconciles the trip estimate and saves a separate local pickup plan'
   const task = (title: string) =>
     page.locator('.day-row').filter({ hasText: item }).filter({ hasText: title });
   const hero = page.locator('.day-hero');
-  const saved = (record: string) =>
-    page.waitForResponse(
-      (r) =>
-        r.url().endsWith('/api/v1/bridge') &&
-        r.request().postDataJSON()?.method === 'save' &&
-        r.request().postDataJSON()?.args.state.includes(record) &&
-        r.ok(),
-    );
+  const save = async (action: string, matches: (row: any, photos: Record<string, string>) => boolean) => {
+    const [response] = await Promise.all([
+      page.waitForResponse((r) => {
+        if (!r.url().endsWith('/api/v1/bridge')) return false;
+        const body = r.request().postDataJSON();
+        if (body?.method !== 'save') return false;
+        const { rows, photos } = JSON.parse(body.args.state);
+        return rows.some((row: any) => row.name === item && matches(row, photos));
+      }, { timeout: 8000 }),
+      button(action).click(),
+    ]);
+    expect(response.ok(), action + ' returned HTTP ' + response.status()).toBeTruthy();
+    expect(await response.json()).toMatchObject({ ok: true, value: { saved: true } });
+  };
   await page.goto(base);
   await expect(page.getByRole('heading', { name: 'Today' })).toBeVisible();
   await button('Location & costs').click();
@@ -25,6 +32,8 @@ test('Today reconciles the trip estimate and saves a separate local pickup plan'
   await prefs.locator('[name=custom]').uncheck();
   await prefs.locator('[name=homeSearch]').fill('Perth WA 6000');
   await prefs.locator('[name=home]').selectOption({ label: 'Perth, WA 6000' });
+  await expect(prefs.locator('[name=timezone]')).toHaveValue('Australia/Perth');
+  await prefs.locator('[name=radius]').fill('30');
   await prefs.locator('[name=pickup]').check();
   await prefs.locator('button[type=submit]').click();
   await expect(prefs.locator('[data-saved]')).toContainText('Saved');
@@ -63,9 +72,7 @@ test('Today reconciles the trip estimate and saves a separate local pickup plan'
   await page.locator('#au-dialog [data-close]').click();
   if (!(await hero.innerText()).includes(item)) await task('Review pickup costs').click();
   await expect(hero.locator('output')).toHaveText('$168.00');
-  const confirmed = saved('"costReview"');
-  await button('Confirm estimate').click();
-  await confirmed;
+  await save('Confirm estimate', (row) => !!row.costReview);
   await page.reload();
   await expect(page.locator('.day-hero')).toBeVisible();
   await expect(task('Review pickup costs')).toHaveCount(0);
@@ -76,9 +83,7 @@ test('Today reconciles the trip estimate and saves a separate local pickup plan'
   await expect(hero.getByRole('alert')).toContainText('future');
   const date = new Date().getUTCFullYear() + 2 + '-01-12';
   await field.fill(date + 'T14:30');
-  const plan = saved(date + 'T06:30:00.000Z');
-  await button('Save pickup time').click();
-  await plan;
+  await save('Save pickup time', (row) => row.pickupPlan?.at === date + 'T06:30:00.000Z');
   await page.setViewportSize({ width: 320, height: 800 });
   await button('Pickups').click();
   await page.reload();
@@ -94,9 +99,7 @@ test('Today reconciles the trip estimate and saves a separate local pickup plan'
   await page
     .locator('#inv-edit-photo')
     .setInputFiles({ name: 'test-item.png', mimeType: 'image/png', buffer: image });
-  const photoSaved = saved('data:image/');
-  await button('Save item').click();
-  await photoSaved;
+  await save('Save item', (row, photos) => !!photos[row.photo]?.startsWith('data:image/'));
   await page.reload();
   await expect(page.locator('.inv-card').filter({ hasText: item })).toContainText('$12.00 · estimate');
   await button('Today').click();
